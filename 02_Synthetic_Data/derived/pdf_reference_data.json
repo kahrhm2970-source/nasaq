@@ -1,0 +1,91 @@
+{
+  "provenance": {
+    "source_pdf": "02_Synthetic_Data/Synthetic_Data_v1_1.pdf",
+    "document_version": "1.1",
+    "is_canonical_shared_bundle": false,
+    "artifact_type": "pdf_reference_extract",
+    "note_ar": "نقل للكتالوج والسيناريوهات المرجعية من PDF؛ ليس ملفات shared الأصلية ولا نتيجة تحليل أو مطابقة فعلية.",
+    "catalog_pages": [4, 5],
+    "project_pages": [2, 3, 8],
+    "demo_marker_note_ar": "مثال الخدمة في صفحة 5 يستخدم synthetic_demo، بينما العقد وقاعدة الجودة في صفحة 10 يستخدمان is_synthetic_demo. هذا الاستخراج يستخدم وسم العقد، ولا يدعي تعديل المخطط الحاكم."
+  },
+  "services": [
+    {"code": "film.scriptwriting", "name_ar": "كتابة السيناريو", "sector": "film", "notes_ar": "قد تكون مكتملة", "is_synthetic_demo": true},
+    {"code": "film.production_management", "name_ar": "إدارة الإنتاج", "sector": "film", "notes_ar": "مهمة في التنفيذ المتكامل", "is_synthetic_demo": true},
+    {"code": "film.directing", "name_ar": "الإخراج", "sector": "film", "notes_ar": "يتوقف على نطاق العمل", "is_synthetic_demo": true},
+    {"code": "film.cinematography", "name_ar": "التصوير السينمائي", "sector": "film", "notes_ar": "تصوير المشاهد والمقابلات", "is_synthetic_demo": true},
+    {"code": "film.location_sound", "name_ar": "تسجيل الصوت الميداني", "sector": "film", "notes_ar": "مختلف عن معالجة الصوت النهائية", "is_synthetic_demo": true},
+    {"code": "film.editing", "name_ar": "المونتاج", "sector": "film", "notes_ar": "مرحلة ما بعد الإنتاج", "is_synthetic_demo": true},
+    {"code": "film.color_grading", "name_ar": "تصحيح الألوان", "sector": "film", "notes_ar": "احتياج محتمل بحسب التسليم", "is_synthetic_demo": true},
+    {"code": "film.sound_post", "name_ar": "معالجة الصوت النهائية", "sector": "film", "notes_ar": "مزج وتنظيف وإعداد الصوت", "is_synthetic_demo": true},
+    {"code": "film.music_composition", "name_ar": "تأليف موسيقى", "sector": "film", "notes_ar": "ليس إلزاميًا لكل فيلم", "is_synthetic_demo": true},
+    {"code": "film.subtitling", "name_ar": "الترجمة النصية", "sector": "film", "notes_ar": "بحسب الجمهور المطلوب", "is_synthetic_demo": true},
+    {"code": "film.motion_graphics", "name_ar": "موشن جرافيك", "sector": "film", "notes_ar": "بحسب المحتوى", "is_synthetic_demo": true},
+    {"code": "film.production_logistics", "name_ar": "لوجستيات الإنتاج", "sector": "film", "notes_ar": "قد تشمل تجهيزات وتنظيم مواقع", "is_synthetic_demo": true},
+    {"code": "exhibition.spatial_design", "name_ar": "تصميم مساحات المعرض", "sector": "exhibition", "notes_ar": "مكتمل في السيناريو B", "is_synthetic_demo": true},
+    {"code": "exhibition.curatorial", "name_ar": "تنسيق المحتوى المعروضي", "sector": "exhibition", "notes_ar": "يعتمد على صاحب المشروع", "is_synthetic_demo": true},
+    {"code": "exhibition.fabrication", "name_ar": "تصنيع وتجهيز وحدات العرض", "sector": "exhibition", "notes_ar": "مطلوب صراحة في السيناريو B", "is_synthetic_demo": true},
+    {"code": "exhibition.installation", "name_ar": "تركيب التجهيزات", "sector": "exhibition", "notes_ar": "مطلوب صراحة", "is_synthetic_demo": true},
+    {"code": "exhibition.lighting", "name_ar": "إضاءة المعرض", "sector": "exhibition", "notes_ar": "مطلوب صراحة", "is_synthetic_demo": true},
+    {"code": "exhibition.transport", "name_ar": "نقل التجهيزات", "sector": "exhibition", "notes_ar": "يحتاج مراجعة بحسب نطاق المعرض", "is_synthetic_demo": true},
+    {"code": "exhibition.wayfinding", "name_ar": "لوحات التوجيه", "sector": "exhibition", "notes_ar": "اختياري بحسب تصميم التجربة", "is_synthetic_demo": true},
+    {"code": "exhibition.interactive_media", "name_ar": "وسائط تفاعلية", "sector": "exhibition", "notes_ar": "اختياري", "is_synthetic_demo": true},
+    {"code": "exhibition.exhibit_mounting", "name_ar": "تثبيت المعروضات", "sector": "exhibition", "notes_ar": "قد يتطلب تخصصًا خاصًا", "is_synthetic_demo": true},
+    {"code": "exhibition.conservation_support", "name_ar": "دعم حفظ القطع", "sector": "exhibition", "notes_ar": "ليس لكل معرض؛ يحتاج خبرة مناسبة", "is_synthetic_demo": true},
+    {"code": "exhibition.graphic_production", "name_ar": "إنتاج المواد الرسومية", "sector": "exhibition", "notes_ar": "بحسب التصميم المعتمد", "is_synthetic_demo": true},
+    {"code": "exhibition.project_logistics", "name_ar": "لوجستيات تنفيذ المعرض", "sector": "exhibition", "notes_ar": "نقل وترتيب وتنسيق التنفيذ", "is_synthetic_demo": true}
+  ],
+  "projects": [
+    {
+      "id": "PRJ-FILM-001",
+      "title_ar": "حكاية من نجد",
+      "description_ar": "أريد فيلمًا وثائقيًا مدته 15 دقيقة عن التراث العمراني في الرياض. السيناريو جاهز، وأحتاج التصوير وتسجيل الصوت والمونتاج. الميزانية 100 ألف ريال، والمدة ثلاثة أشهر، وأريد جهة واحدة تتولى الإنتاج حتى النسخة النهائية.",
+      "sector": "film",
+      "project_type": "documentary",
+      "city": "Riyadh",
+      "budget_sar": 100000,
+      "deadline_days": 90,
+      "delivery_preference": "end_to_end",
+      "explicit_service_codes": ["film.cinematography", "film.location_sound", "film.editing"],
+      "completed_service_codes": ["film.scriptwriting"],
+      "candidate_inferred_service_codes": ["film.production_management", "film.color_grading", "film.sound_post"],
+      "is_synthetic_demo": true
+    },
+    {
+      "id": "PRJ-EXH-001",
+      "title_ar": "معرض تراثي متنقل",
+      "description_ar": "لدي تصميم جاهز لمعرض متنقل عن تراث نجد، وأريد شركة تتولى تجهيز وحدات العرض والإضاءة والتركيب في الرياض خلال شهرين.",
+      "sector": "exhibition",
+      "project_type": "heritage_exhibition",
+      "city": "Riyadh",
+      "budget_sar": null,
+      "deadline_days": 60,
+      "delivery_preference": "end_to_end",
+      "explicit_service_codes": ["exhibition.fabrication", "exhibition.lighting", "exhibition.installation"],
+      "completed_service_codes": ["exhibition.spatial_design"],
+      "candidate_inferred_service_codes": [],
+      "is_synthetic_demo": true
+    }
+  ],
+  "reference_requirements_by_project_id": {
+    "PRJ-FILM-001": [
+      {"service_code": "film.scriptwriting", "source": "explicit", "state": "completed"},
+      {"service_code": "film.cinematography", "source": "explicit", "state": "confirmed"},
+      {"service_code": "film.location_sound", "source": "explicit", "state": "confirmed"},
+      {"service_code": "film.editing", "source": "explicit", "state": "confirmed"},
+      {"service_code": "film.production_management", "source": "inferred", "state": "proposed"},
+      {"service_code": "film.color_grading", "source": "inferred", "state": "proposed"},
+      {"service_code": "film.sound_post", "source": "inferred", "state": "proposed"}
+    ],
+    "PRJ-EXH-001": [
+      {"service_code": "exhibition.spatial_design", "source": "explicit", "state": "completed"},
+      {"service_code": "exhibition.fabrication", "source": "explicit", "state": "confirmed"},
+      {"service_code": "exhibition.lighting", "source": "explicit", "state": "confirmed"},
+      {"service_code": "exhibition.installation", "source": "explicit", "state": "confirmed"}
+    ]
+  },
+  "conditional_notes_by_project_id": {
+    "PRJ-FILM-001": [],
+    "PRJ-EXH-001": ["خدمات نقل أو حفظ مقتنيات أو تصاريح وفق طبيعة المعرض؛ لا تُفرض كمتطلبات مؤكدة."]
+  }
+}
