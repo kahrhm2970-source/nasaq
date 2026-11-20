@@ -150,12 +150,14 @@ class AgentRuntime:
                 note = r.get("difference_note") or (
                     "بديل أقل ترتيباً" if strong else "تطابق ضعيف؛ ليس تطابقاً كاملاً")
             recs.append(Recommendation(role, r["provider_id"], r["name"], r["score"], r["evidence"],
-                                       r.get("availability", "unknown"), r.get("price", "unknown"), note))
+                                       r.get("availability", "unknown"), r.get("price", "unknown"), note,
+                                       r.get("details", {})))
             seen.add(r["provider_id"])
         for alt in s.alternatives:
             if alt["provider_id"] not in seen:
                 recs.append(Recommendation("alternative", alt["provider_id"], alt["name"], None, [],
-                                           difference_note=alt.get("difference_note", "")))
+                                           difference_note=alt.get("difference_note", ""),
+                                           details=alt.get("details", {})))
         return recs
 
     def _result(self, run_id, status, s, log, recs, stop_reason) -> MatchResult:

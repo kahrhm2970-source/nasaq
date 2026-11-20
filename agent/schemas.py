@@ -67,6 +67,7 @@ class Recommendation:
     availability: str = "unknown"
     price: str = "unknown"
     difference_note: str = ""
+    details: dict = field(default_factory=dict)   # full engine row (constraint_checks, refs_evidence, ...)
 
     def to_dict(self) -> dict:
         return asdict(self)

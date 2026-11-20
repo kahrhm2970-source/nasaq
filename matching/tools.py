@@ -33,6 +33,10 @@ def search_providers(filters: dict, search_mode: Literal["tag_only", "portfolio_
 def inspect_provider(provider_id: str, *, repo: Optional[InMemoryRepository] = None) -> dict:
     if repo is None:
         repo = get_repo()
+    return inspect_provider_impl(repo, provider_id)
+
+
+def inspect_provider_impl(repo, provider_id: str) -> dict:
     p = repo.get_provider(provider_id)
     unknown = [k for k in ("price_min_sar", "available_from_days", "lead_time_days") if p.get(k) is None]
     return {**p, "portfolio": [dict(e) for e in repo.portfolio_for(provider_id)], "unknown_fields": unknown}

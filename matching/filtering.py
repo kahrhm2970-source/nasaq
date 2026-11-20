@@ -26,7 +26,9 @@ def check_constraints(provider: dict, project: dict) -> dict:
 
     # city (declared coverage is a record point, not availability)
     pc = project.get("city")
-    if not provider.get("city") and not provider.get("cities_served"):
+    if not pc:
+        city = _c("unknown", "مدينة المشروع غير محددة")
+    elif not provider.get("city") and not provider.get("cities_served"):
         city = _c("unknown", "لا توجد بيانات مدينة للجهة")
     elif provider.get("city") == pc:
         city = _c("met", f"مقرها في {pc} حسب السجل")
