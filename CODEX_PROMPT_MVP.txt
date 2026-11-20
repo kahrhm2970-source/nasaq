@@ -1,0 +1,9 @@
+I own BOTH the Matching Engine and the AI Agent for CulturaMatch. The folders are intended for a from-scratch implementation. Our urgent goal is a SIMPLE, REAL working MVP rather than a complete production platform.
+
+Read CODEX_TASK_MVP.md first, then existing repo instructions, the authoritative Contract v1.1 schema, the docs in 00_Shared_Contract, 03_Matching_Engine and 04_AI_Agent, and the current shared database. The original CODEX_TASK.md (if present) is a detailed reference, but use CODEX_TASK_MVP.md to prioritize a working vertical slice.
+
+Implement Phase A: minimal deterministic matching/ tools on the existing synthetic SQLite data, with offline tests and a small CLI. Then Phase B: a single LLM-powered agent/ with requirements analysis, explicit user confirmation boundary, real tool calling, conditional second search, safe stop, and honest schema-valid match results/events. Add focused offline tests, a runnable end-to-end CLI demo, and docs/BACKEND_HANDOFF.md.
+
+Do not touch frontend/backend or overwrite shared contracts or teammates' code. Do not fabricate provider attributes. Avoid unnecessary architecture. Execute tests and fix failures. If OPENAI_API_KEY is available run and report a REAL LLM tool-calling demo separately; otherwise state that live LLM behavior remains unverified.
+
+Begin implementation now, not only planning.
