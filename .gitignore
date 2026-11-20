@@ -36,3 +36,6 @@ coverage/
 Thumbs.db
 .idea/
 .vscode/
+
+# Agent demo run logs
+/agent/runs/
