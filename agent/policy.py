@@ -39,6 +39,7 @@ class RuleBasedPolicy:
                       {"service_codes": s.active_codes(),
                        "portfolio_terms": ctx.get("portfolio_terms", []),
                        "exclude_ids": list(s.inspected.keys()),
+                       "project_id": s.project_id, "level": s.mode_matching,
                        "reason": why},
                       why)
 
@@ -68,7 +69,8 @@ class RuleBasedPolicy:
                               "فتوسيع البحث إلى الأعمال السابقة ضمن الشروط المسموحة.")
                 return Action("providers_search",
                               {"mode_search": mode, "tags": tags, "portfolio_terms": terms,
-                               "service_codes": s.active_codes(), "level": s.mode_matching},
+                               "service_codes": s.active_codes(), "level": s.mode_matching,
+                               "project_id": s.project_id},
                               reason, meta={"attempt_key": self._key(mode, tags, terms)})
             # search options exhausted
             if s.search_attempts and s.failures.get("providers_search", 0) >= len(s.search_attempts):
@@ -94,11 +96,14 @@ class RuleBasedPolicy:
                           {"profiles": list(s.inspected.values()),
                            "tags": ctx.get("tags", []),
                            "portfolio_terms": ctx.get("portfolio_terms", []),
-                           "service_codes": s.active_codes()},
+                           "service_codes": s.active_codes(), "level": s.mode_matching,
+                           "project_id": s.project_id,
+                           "candidate_ids": list(s.inspected.keys())},
                           "ترتيب المرشحين الذين تم فحصهم وفق السياسة الثابتة.")
 
         top = s.ranked[0]["score"] if s.ranked else 0.0
-        if top >= limits.weak_score:
+        has_primary = bool(s.ranked) and s.ranked[0].get("eligible_primary", True) and top >= limits.weak_score
+        if has_primary:
             return Action.finish("completed", "نتائج كافية: يوجد مرشح أساسي مدعوم بأدلة.")
         if not s.alternatives_searched and not s.failures.get("alternatives_search"):
             return self._alt_action(s, f"أعلى درجة ({top}) أقل من الحد؛ البحث عن بدائل مفسرة.")

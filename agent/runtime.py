@@ -136,17 +136,19 @@ class AgentRuntime:
                     "تقييم كفاية نتيجة البحث قبل اختيار الخطوة التالية.", tool_name=a.tool)
 
     def _primary(self, s: AgentState) -> bool:
-        return bool(s.ranked) and s.ranked[0]["score"] >= self.limits.weak_score
+        return (bool(s.ranked) and s.ranked[0].get("eligible_primary", True)
+                and s.ranked[0]["score"] >= self.limits.weak_score)
 
     def _recs(self, s: AgentState) -> list:
         recs, seen = [], set()
         for i, r in enumerate(s.ranked):
-            strong = r["score"] >= self.limits.weak_score
+            strong = r["score"] >= self.limits.weak_score and r.get("eligible_primary", True)
             if i == 0 and strong:
-                role, note = "primary", ""
+                role, note = "primary", r.get("difference_note", "")
             else:
                 role = "alternative"
-                note = "بديل أقل ترتيباً" if strong else "تطابق ضعيف؛ ليس تطابقاً كاملاً"
+                note = r.get("difference_note") or (
+                    "بديل أقل ترتيباً" if strong else "تطابق ضعيف؛ ليس تطابقاً كاملاً")
             recs.append(Recommendation(role, r["provider_id"], r["name"], r["score"], r["evidence"],
                                        r.get("availability", "unknown"), r.get("price", "unknown"), note))
             seen.add(r["provider_id"])
