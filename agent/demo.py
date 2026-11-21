@@ -77,6 +77,16 @@ def main() -> int:
                 return 0
             proposal["delivery_preference"] = preference
         try:
+            if not proposal["project_type"]:
+                project_type = input("Project type [documentary/exhibition]: ").strip()
+                if project_type not in {"documentary", "exhibition"}:
+                    return 0
+                proposal["project_type"] = project_type
+            if proposal["delivery_preference"] == "unsure":
+                preference = input("Delivery preference [specialists/end_to_end]: ").strip()
+                if preference not in {"specialists", "end_to_end"}:
+                    return 0
+                proposal["delivery_preference"] = preference
             approval = input("Approve the explicit proposed requirements and delivery preference? [y/N] ")
         except EOFError:
             approval = ""

@@ -175,6 +175,77 @@ def test_openai_function_call_protocol_with_stubbed_http(database, monkeypatch):
     result = service.run_matching(confirmed(service, EDIT_DESCRIPTION), MatchingTools(database), "run")
     assert result["run_status"] == "completed"
     assert len(calls) == 4
+    assert all(call["tool_choice"] == "required" for call in calls[1:])
+    response_format = calls[0]["response_format"]["json_schema"]
+    assert response_format["strict"] is True
+    fields = response_format["schema"]["properties"]
+    assert "film.editing" in fields["requirements"]["items"]["properties"]["service_code"]["enum"]
+    assert fields["deadline_days"]["type"] == ["integer", "null"]
     assert calls[2]["messages"][-1]["tool_call_id"] == "call-2"
     assert json.loads(calls[2]["messages"][-1]["content"])[0]["provider_id"] == "PROV-011C"
     assert calls[3]["messages"][-1]["tool_call_id"] == "call-3"
+
+
+def test_model_stop_with_unverified_candidate_is_failure(database):
+    class StopsBeforeInspection(DemoModel):
+        def choose(self, history, options):
+            if options[0]["function"]["name"] == "inspect_provider":
+                return None
+            return super().choose(history, options)
+
+    service = AgentService(StopsBeforeInspection())
+    result = service.run_matching(confirmed(service, EDIT_DESCRIPTION),
+                                  MatchingTools(database), "early-stop")
+    assert result["run_status"] == "failed"
+    assert result["recommendations"] == []
+    assert result["agent_events"][-1]["status"] == "failed"
+
+
+@pytest.mark.parametrize("remove_all_evidence", [False, True])
+def test_declared_specialist_without_portfolio_is_not_recommended(database, remove_all_evidence):
+    with sqlite3.connect(database) as connection:
+        connection.execute("PRAGMA foreign_keys = ON")
+        connection.execute("DELETE FROM projects_portfolio WHERE provider_id = ?", ("PROV-011C",))
+        if remove_all_evidence:
+            connection.execute(
+                "DELETE FROM projects_portfolio WHERE id IN "
+                "(SELECT portfolio_id FROM services_portfolio WHERE service_code = ?)",
+                ("editing.film",),
+            )
+
+    service = AgentService(DemoModel())
+    project = confirmed(service, EDIT_DESCRIPTION)
+    result = service.run_matching(project, MatchingTools(database), "missing-portfolio")
+
+    assert any(event["event_type"] == "search_revised" for event in result["agent_events"])
+    if remove_all_evidence:
+        assert result["run_status"] == "no_suitable_match"
+        assert result["recommendations"] == []
+    else:
+        assert result["run_status"] == "completed"
+        recommendation, = result["recommendations"]
+        assert recommendation["provider_id"] != "PROV-011C"
+        assert recommendation["evidence_refs"]
+
+
+def test_openai_http_error_reports_safe_code_and_param(monkeypatch):
+    from io import BytesIO
+    from urllib.error import HTTPError
+
+    from agent.model import ModelError
+
+    model = object.__new__(OpenAIModel)
+    model.key, model.model = "test-key", "test-model"
+
+    def fake_http(request, timeout):
+        body = json.dumps({"error": {"code": "unsupported_parameter",
+                                     "param": "parallel_tool_calls",
+                                     "message": "private response with test-key"}}).encode()
+        raise HTTPError(request.full_url, 400, "Bad Request", {}, BytesIO(body))
+
+    monkeypatch.setattr("agent.model.urlopen", fake_http)
+    with pytest.raises(ModelError) as error:
+        model._complete([])
+    assert str(error.value) == (
+        "OpenAI request failed (HTTP 400, code=unsupported_parameter, param=parallel_tool_calls)."
+    )

@@ -16,7 +16,7 @@ class ExhibitionAnalyzer:
                          Requirement("exhibition.installation", "explicit", "proposed")], "level_project")
 
 
-def test_agent_with_real_engine_replans_and_is_not_simulated():
+def test_rule_based_agent_replans_with_real_engine():
     repo = fresh_repo()
     res = AgentRuntime(build_registry(repo)).run(TEXT, project_id="P-DOC-001")
     tools = [e.tool_name for e in res.events if e.event_type == "tool_call"]
@@ -24,7 +24,7 @@ def test_agent_with_real_engine_replans_and_is_not_simulated():
     assert res.status == "completed"
     assert res.recommendations[0].role == "primary" and res.recommendations[0].provider_id == "PROV-003F"
     assert res.recommendations[1].provider_id == "PROV-007J" and res.recommendations[1].role == "alternative"
-    assert all(e.is_simulated is False for e in res.events)
+    assert all(e.is_simulated and e.timestamp is None for e in res.events)
     assert res.recommendations[0].availability == "unknown" and res.recommendations[0].price == "unknown"
 
 

@@ -27,6 +27,8 @@ class EventLogger:
             reason_summary_ar=reason_summary_ar, status=status,
             is_simulated=self.is_simulated,
         )
+        if self.is_simulated:
+            ev.timestamp = None
         self.events.append(ev)
         if self.path:
             with open(self.path, "a", encoding="utf-8") as f:

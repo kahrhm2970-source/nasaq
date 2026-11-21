@@ -3,15 +3,19 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import uuid
 from typing import Callable, Optional
 
 from agent.analyzer import Analysis, KeywordAnalyzer
+from agent.model import ModelError
+from agent.service import AgentService, DELIVERY_MODES
 from agent.runtime import AgentRuntime
 from agent.schemas import Requirement
 from matching.agent_adapters import build_registry
+from matching.sqlite_tools import ALIASES, ENGINE_MODES, MatchingTools
 
-from .contracts.adapter import to_contract
+from .contracts.adapter import from_agent_service, to_contract, validate_agent_result
 from .contracts.validators import validate_match_result
 from .db.database import session, utc_now
 from .db.sqlite_repository import SqliteRepository
@@ -19,6 +23,7 @@ from .db.sqlite_repository import SqliteRepository
 MAX_DESCRIPTION = 2000
 REQ_STATES = ("proposed", "confirmed", "completed")
 MODES = ("level_project", "level_service")
+DELIVERY_BY_MODE = {ENGINE_MODES[mode]: preference for preference, mode in DELIVERY_MODES.items()}
 CITY_KEYWORDS = {"الرياض": "Riyadh", "جدة": "Jeddah", "الدمام": "Dammam"}
 
 
@@ -56,11 +61,20 @@ def _opt_number(body: dict, key: str, integer: bool = False):
 
 
 class MatchingService:
-    def __init__(self, db_path: str, registry_factory: Optional[Callable] = None, analyzer=None):
+    def __init__(self, db_path: str, registry_factory: Optional[Callable] = None, analyzer=None, agent_service: AgentService | None = None):
         self.db_path = db_path
         self.repo = SqliteRepository(db_path)
         self.registry_factory = registry_factory or (lambda repo: build_registry(repo))
         self.analyzer = analyzer or KeywordAnalyzer()
+        self.agent_service = agent_service
+        if self.agent_service is None and analyzer is None and registry_factory is None and os.getenv("OPENAI_API_KEY"):
+            self.agent_service = AgentService()
+
+    @staticmethod
+    def _storage_codes(codes) -> dict:
+        mapping = {ALIASES.get(code, code): code for code in codes}
+        mapping.update({code: code for code in codes if code not in ALIASES})
+        return mapping
 
     # ------------------------------------------------------------------ analyze
     def analyze_project(self, body: dict) -> dict:
@@ -75,32 +89,59 @@ class MatchingService:
         city = body.get("city")
         if city is not None and (not isinstance(city, str) or not city.strip() or len(city) > 60):
             raise ApiError(422, "invalid_input", "city must be a non-empty string (max 60)")
-        city = city.strip() if city else next((v for k, v in CITY_KEYWORDS.items() if k in desc), None)
+        city = city.strip() if city else None
         budget = _opt_number(body, "budget_sar")
         deadline = _opt_number(body, "deadline_days", integer=True)
         start = _opt_number(body, "start_in_days", integer=True)
 
-        analysis = self.analyzer.analyze(desc)
         project_id = f"PRJ-{uuid.uuid4().hex[:8].upper()}"
+        labels = {}
+        if self.agent_service:
+            try:
+                proposal = self.agent_service.analyze_project({"id": project_id, "description_ar": desc})
+            except ModelError as exc:
+                raise ApiError(502, "agent_analysis_failed", str(exc)) from exc
+            ptype = proposal["project_type"]
+            question = proposal["clarifying_question"]
+            mode = None if question else ENGINE_MODES.get(DELIVERY_MODES.get(proposal["delivery_preference"]))
+            city = city or proposal["city"]
+            if budget is None:
+                budget = _opt_number(proposal, "budget_sar")
+            if deadline is None:
+                deadline = _opt_number(proposal, "deadline_days", integer=True)
+            labels = self.agent_service.catalog
+            requirements = [Requirement(r["service_code"], r["source"], r["state"], r["note"])
+                            for r in proposal["requirements"]]
+        else:
+            analysis = self.analyzer.analyze(desc)
+            ptype, question, mode = analysis.project_type, analysis.clarifying_question, analysis.mode_matching
+            requirements = analysis.requirements
+            city = city or next((v for k, v in CITY_KEYWORDS.items() if k in desc), None)
+
         with session(self.db_path) as conn:
             known = {r["code"] for r in conn.execute("SELECT code FROM services")}
-            bad = [r.code for r in analysis.requirements if r.code not in known]
+            storage_codes = self._storage_codes(known)
+            if self.agent_service:
+                missing = {r.code for r in requirements if r.code not in storage_codes}
+                conn.executemany("INSERT OR IGNORE INTO services(code, label_ar) VALUES (?,?)",
+                                 [(code, labels[code]) for code in sorted(missing)])
+                known.update(missing)
+                requirements = [Requirement(storage_codes.get(r.code, r.code), r.origin, r.state, r.note)
+                                for r in requirements]
+            bad = [r.code for r in requirements if r.code not in known]
             if bad:
                 raise ApiError(422, "unknown_service_code", "analyzer produced codes outside the catalog", bad)
-            ptype = analysis.project_type
             conn.execute(
                 "INSERT INTO projects(id,description_ar,project_type,tags_type_project,city,budget_sar,"
                 "deadline_days,start_in_days,mode_matching,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
                 (project_id, desc, ptype, json.dumps([ptype] if ptype else []), city, budget,
-                 deadline, start, analysis.mode_matching, utc_now()))
+                 deadline, start, mode, utc_now()))
             conn.executemany(
                 "INSERT INTO requirements_project(project_id,service_code,origin,state,note) VALUES (?,?,?,?,?)",
-                [(project_id, r.code, r.origin, r.state, r.note) for r in analysis.requirements])
+                [(project_id, r.code, r.origin, r.state, r.note) for r in requirements])
         return {"project_id": project_id, "project_type": ptype, "city": city,
-                "mode_matching": analysis.mode_matching,
-                "requirements": [r.to_dict() for r in analysis.requirements],
-                "clarifying_question": analysis.clarifying_question,
-                "needs_confirmation": True}
+                "mode_matching": mode, "requirements": [r.to_dict() for r in requirements],
+                "clarifying_question": question, "needs_confirmation": True}
 
     # ------------------------------------------------------------------ confirm
     def confirm_requirements(self, project_id: str, body: dict) -> dict:
@@ -111,12 +152,24 @@ class MatchingService:
         mode = body.get("mode_matching", project["mode_matching"])
         if mode is not None and mode not in MODES:
             raise ApiError(422, "invalid_input", f"mode_matching must be one of {MODES}")
+        project_type = project["project_type"]
+        if self.agent_service and "project_type" in body:
+            project_type = body["project_type"]
+            if not isinstance(project_type, str) or not project_type.strip():
+                raise ApiError(422, "invalid_input", "project_type must be a non-empty string")
+            project_type = project_type.strip()
         catalog, seen, old = set(self.repo.catalog_codes()), set(), {r["code"]: r for r in project["requirements"]}
         rows = []
+        normalized_codes = self._storage_codes(catalog)
         for r in reqs:
             code, state = (r.get("code"), r.get("state")) if isinstance(r, dict) else (None, None)
+            if self.agent_service and isinstance(code, str):
+                code = normalized_codes.get(ALIASES.get(code, code), code)
             if not isinstance(code, str) or code not in catalog:
                 raise ApiError(422, "unknown_service_code", f"service code not in catalog: {code}")
+            if (self.agent_service and code not in old
+                    and ALIASES.get(code, code) not in self.agent_service.catalog):
+                raise ApiError(422, "unknown_service_code", f"service code not supported by the agent: {code}")
             if state not in REQ_STATES:
                 raise ApiError(422, "invalid_state", f"state must be one of {REQ_STATES}", {"code": code})
             if code in seen:
@@ -128,7 +181,9 @@ class MatchingService:
             conn.execute("DELETE FROM requirements_project WHERE project_id=?", (project_id,))
             conn.executemany("INSERT INTO requirements_project(project_id,service_code,origin,state,note) "
                              "VALUES (?,?,?,?,?)", rows)
-            conn.execute("UPDATE projects SET mode_matching=? WHERE id=?", (mode, project_id))
+            tags = project["tags_type_project"] if project_type == project["project_type"] else [project_type]
+            conn.execute("UPDATE projects SET mode_matching=?, project_type=?, tags_type_project=? WHERE id=?",
+                         (mode, project_type, json.dumps(tags), project_id))
         p = self.repo.get_project(project_id)
         return {"project_id": project_id, "mode_matching": p["mode_matching"], "requirements": p["requirements"]}
 
@@ -146,25 +201,44 @@ class MatchingService:
             conn.execute("INSERT INTO runs_matching(run_id,project_id,status_run,mode_matching,started_at) "
                          "VALUES (?,?,?,?,?)", (run_id, project_id, "running", project["mode_matching"], utc_now()))
 
-        reqs = [Requirement(r["code"], r["origin"], r["state"], r["note"]) for r in project["requirements"]]
         try:
-            registry = self.registry_factory(self.repo)
-            runtime = AgentRuntime(registry, analyzer=StoredAnalyzer(reqs, project["mode_matching"]))
-            result = runtime.run(project["description_ar"], confirm=lambda rs, m: rs, project_id=project_id)
-            contract = to_contract(result, project_id, registry.is_simulated)
-            contract["run_id"] = run_id
-            for e in contract["events"]:
-                e["run_id"] = run_id
-        except Exception as exc:                      # never fabricate a result
-            self._fail(run_id, "agent_failed", f"{type(exc).__name__}: {exc}")
-            raise ApiError(500, "agent_failed", "the agent run failed", {"run_id": run_id})
+            canonical_codes = {ALIASES.get(r["code"], r["code"]) for r in project["requirements"]}
+            if self.agent_service and canonical_codes <= self.agent_service.catalog.keys():
+                requirements = {
+                    ALIASES.get(r["code"], r["code"]): {
+                        "service_code": ALIASES.get(r["code"], r["code"]), "source": r["origin"],
+                        "state": r["state"], "note": r["note"],
+                    } for r in project["requirements"]
+                }
+                agent_project = dict(project, confirmation_status="confirmed",
+                                     delivery_preference=DELIVERY_BY_MODE[project["mode_matching"]],
+                                     requirements=list(requirements.values()))
+                result = self.agent_service.run_matching(agent_project, MatchingTools(self.db_path), run_id)
+                errors = validate_agent_result(result, self.repo, self.agent_service.catalog)
+                storage_codes = self._storage_codes(self.repo.catalog_codes())
+                contract = from_agent_service(result, self.agent_service.model.is_simulated, storage_codes)
+            else:
+                reqs = [Requirement(r["code"], r["origin"], r["state"], r["note"])
+                        for r in project["requirements"]]
+                registry = self.registry_factory(self.repo)
+                runtime = AgentRuntime(registry, analyzer=StoredAnalyzer(reqs, project["mode_matching"]))
+                result = runtime.run(project["description_ar"], confirm=lambda rs, m: rs, project_id=project_id)
+                contract = to_contract(result, project_id, is_simulated=True)
+                contract["run_id"] = run_id
+                for event in contract["events"]:
+                    event["run_id"] = run_id
+                errors = validate_match_result(contract, self.repo)
 
-        errors = validate_match_result(contract, self.repo)
-        if errors:
-            self._fail(run_id, "contract_validation_failed", errors)
-            raise ApiError(500, "contract_validation_failed", "result does not satisfy the contract",
-                           {"run_id": run_id, "errors": errors})
-        self._persist(run_id, contract)
+            if errors:
+                self._fail(run_id, "contract_validation_failed", errors)
+                raise ApiError(500, "contract_validation_failed", "result does not satisfy the contract",
+                               {"run_id": run_id, "errors": errors})
+            self._persist(run_id, contract)
+        except ApiError:
+            raise
+        except Exception as exc:
+            self._fail(run_id, "agent_failed", type(exc).__name__)
+            raise ApiError(500, "agent_failed", "the agent run failed", {"run_id": run_id}) from exc
         return contract
 
     def _fail(self, run_id: str, code: str, detail) -> None:
@@ -179,7 +253,7 @@ class MatchingService:
             conn.executemany(
                 "INSERT INTO events_agent VALUES (?,?,?,?,?,?,?,?,?)",
                 [(run_id, e["sequence"], e["event_type"], e["tool_name"], e["summary_ar"],
-                  e["reason_summary_ar"], e["status"], int(e["is_simulated"]), e["timestamp"])
+                  e["reason_summary_ar"], e["status"], int(e["is_simulated"]), e["timestamp"] or "")
                  for e in c["events"]])
             conn.executemany(
                 "INSERT INTO results_matching VALUES (?,?,?,?,?,?,?)",
@@ -198,7 +272,7 @@ class MatchingService:
             run = conn.execute("SELECT * FROM runs_matching WHERE run_id=?", (run_id,)).fetchone()
             if run is None:
                 raise ApiError(404, "run_not_found", f"unknown run_id: {run_id}")
-            events = [dict(e, is_simulated=bool(e["is_simulated"])) for e in conn.execute(
+            events = [dict(e, is_simulated=bool(e["is_simulated"]), timestamp=e["timestamp"] or None) for e in conn.execute(
                 "SELECT * FROM events_agent WHERE run_id=? ORDER BY sequence", (run_id,))]
             recs = [json.loads(r["payload_json"]) for r in conn.execute(
                 "SELECT payload_json FROM results_matching WHERE run_id=? ORDER BY rank_order", (run_id,))]

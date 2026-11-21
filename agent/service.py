@@ -68,7 +68,7 @@ class AgentService:
             if (not all(isinstance(value, str) for value in (code, source, state, note))
                     or code not in self.catalog or code in seen
                     or source not in REQUIREMENT_SOURCES or state not in states):
-                raise ValueError("Unknown, invalid, or duplicate requirement.")
+                raise ValueError("requirements contain an invalid or repeated service entry")
             seen.add(code)
             result.append({"service_code": code, "source": source, "state": state, "note": note})
         return result
@@ -80,6 +80,8 @@ class AgentService:
             raise ValueError("description_ar is required.")
         try:
             proposal = self.model.analyze(request, self.catalog)
+            if not isinstance(proposal, dict) or "requirements" not in proposal:
+                raise ValueError("missing requirements object")
             requirements = self._requirements(proposal["requirements"], {"proposed", "completed"})
             project = {"id": request["id"], "description_ar": request["description_ar"],
                        "requirements": requirements, "confirmation_status": "awaiting_confirmation"}
@@ -101,8 +103,19 @@ class AgentService:
                 preference = "unsure"
             project["delivery_preference"] = preference
             return project
-        except (KeyError, TypeError, ValueError, OverflowError) as exc:
-            raise ModelError("Invalid requirements analysis.") from exc
+        except ValueError as exc:
+            raise ModelError(f"Invalid requirements analysis: {exc}.") from exc
+        except (TypeError, OverflowError) as exc:
+            raise ModelError("Invalid requirements analysis: invalid field type or numeric range.") from exc
+
+    @staticmethod
+    def _best_by_target(ranked: list[dict], mode: str) -> dict:
+        eligible = {}
+        for row in ranked:
+            if row["eligible_primary"] and row["technical_fit_score"] >= SUFFICIENCY_SCORE:
+                target = row["target_service_code"] if mode == "service_level" else None
+                eligible.setdefault(target, row)
+        return eligible
 
     def run_matching(self, confirmed_project: dict, matching_tools: MatchingTools,
                      run_id: str, event_sink: Callable[[dict], None] | None = None) -> dict:
@@ -125,8 +138,6 @@ class AgentService:
 
         def emit(kind, summary, reason="", tool=None, status="completed"):
             event = log.log(kind, summary, reason, tool_name=tool, status=status).to_dict()
-            if event["is_simulated"]:
-                event["timestamp"] = None
             events.append(event)
             if event_sink:
                 event_sink(dict(event))
@@ -160,11 +171,7 @@ class AgentService:
         targets = {None} if mode == "project_level" else set(codes)
 
         for _ in range(MAX_TOOL_CALLS):
-            eligible = {}
-            for row in ranked or []:
-                if row["eligible_primary"] and row["technical_fit_score"] >= SUFFICIENCY_SCORE:
-                    target = row["target_service_code"] if mode == "service_level" else None
-                    eligible.setdefault(target, row)
+            eligible = self._best_by_target(ranked or [], mode)
             options = []
             if not search_modes:
                 next_search = "tag_only"
@@ -188,9 +195,7 @@ class AgentService:
             try:
                 decision = self.model.choose(history, options)
                 if decision is None:
-                    if not search_modes or (found and ranked is None):
-                        return finish("failed", "توقف النموذج قبل تقييم البحث.")
-                    break
+                    return finish("failed", "توقف النموذج قبل إكمال خطوات المطابقة المتاحة.")
                 call_id, name, args = decision
                 allowed = {option["function"]["name"]: option["function"]["parameters"]
                            for option in options}
@@ -198,7 +203,10 @@ class AgentService:
                 if (not spec or not isinstance(args, dict) or args.keys() != set(spec["required"])
                         or any(args[key] not in prop["enum"] for key, prop in spec["properties"].items())):
                     raise ModelError("Model requested an unavailable action.")
-            except (ModelError, ValueError, TypeError):
+            except ModelError as exc:
+                emit("evaluate", "تعذر اختيار خطوة المطابقة.", str(exc), status="failed")
+                return finish("failed", "تعذر اختيار خطوة المطابقة.")
+            except (ValueError, TypeError):
                 return finish("failed", "تعذر اختيار خطوة المطابقة.")
 
             try:
@@ -240,6 +248,12 @@ class AgentService:
                 {"role": "tool", "tool_call_id": call_id,
                  "content": json.dumps(output, ensure_ascii=False)},
             ])
+
+        if found and ranked is None:
+            return finish("failed", "توقفت المطابقة قبل ترتيب نتائج البحث.")
+        if any(row["provider_id"] not in profiles
+               for row in self._best_by_target(ranked or [], mode).values()):
+            return finish("failed", "توقفت المطابقة قبل التحقق من أدلة المرشحين.")
 
         verified_targets = set()
         try:

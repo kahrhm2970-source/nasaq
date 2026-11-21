@@ -32,3 +32,77 @@ def test_http_requires_confirmation_and_returns_persisted_result():
         got = client.get(f"/api/matching-runs/{result['run_id']}")
         assert got.status_code == 200
         assert got.json()["result"]["recommendations"] == result["recommendations"]
+
+
+def test_http_new_agent_analyzes_matches_and_persists():
+    from agent.demo import DemoModel, EDIT_DESCRIPTION, documentary
+    from agent.service import AgentService
+
+    service = new_service(agent_service=AgentService(DemoModel()))
+    with TestClient(create_app(service=service)) as client:
+        for description, expected in [
+            (EDIT_DESCRIPTION, "completed"),
+            (documentary()["description_ar"], "no_suitable_match"),
+        ]:
+            response = client.post("/api/projects/analyze", json={"description": description})
+            assert response.status_code == 201
+            proposal = response.json()
+            endpoint = f"/api/projects/{proposal['project_id']}"
+            assert client.post(f"{endpoint}/match").status_code == 409
+            requirements = [
+                {"code": row["code"], "state": "confirmed"
+                 if row["state"] == "proposed" and row["origin"] == "explicit" else row["state"]}
+                for row in proposal["requirements"]
+            ]
+            assert client.put(f"{endpoint}/requirements", json={"requirements": requirements}).status_code == 200
+            matched = client.post(f"{endpoint}/match")
+            assert matched.status_code == 200, matched.text
+            result = matched.json()
+            assert result["status_run"] == expected
+            assert result["is_simulated"]
+            assert all(event["timestamp"] is None for event in result["events"])
+            if expected == "completed":
+                assert result["recommendations"][0]["provider_id"] == "PROV-011C"
+                assert result["recommendations"][0]["refs_evidence"] == ["PF-011C-01"]
+            else:
+                assert result["recommendations"] == []
+                assert any(event["event_type"] == "search_revised" for event in result["events"])
+            assert client.get(f"/api/matching-runs/{result['run_id']}").json()["result"] == result
+
+
+def test_http_weak_search_expands_and_persists_evidence():
+    from agent.demo import DemoModel, EDIT_DESCRIPTION
+    from agent.service import AgentService
+    from backend.app.db.database import session
+
+    class IntegratedEditingModel(DemoModel):
+        def analyze(self, request, catalog):
+            return dict(super().analyze(request, catalog), delivery_preference="end_to_end")
+
+    service = new_service(agent_service=AgentService(IntegratedEditingModel()))
+    with session(service.db_path) as conn:
+        conn.execute("UPDATE providers SET tags_json = ? WHERE id = ?",
+                     ('["documentary"]', "PROV-001A"))
+        conn.execute("INSERT INTO services_provider VALUES (?, ?)", ("PROV-001A", "editing.film"))
+
+    with TestClient(create_app(service=service)) as client:
+        response = client.post("/api/projects/analyze", json={"description": EDIT_DESCRIPTION})
+        assert response.status_code == 201
+        proposal = response.json()
+        endpoint = f"/api/projects/{proposal['project_id']}"
+        approval = {"requirements": [{"code": proposal["requirements"][0]["code"],
+                                       "state": "confirmed"}]}
+        assert client.put(f"{endpoint}/requirements", json=approval).status_code == 200
+        matched = client.post(f"{endpoint}/match")
+        assert matched.status_code == 200, matched.text
+        result = matched.json()
+        assert result["status_run"] == "completed"
+        assert result["is_simulated"]
+        assert [event["tool_name"] for event in result["events"] if event["tool_name"]] == [
+            "search_providers", "rank_candidates", "search_providers", "rank_candidates",
+            "inspect_provider",
+        ]
+        recommendation, = result["recommendations"]
+        assert recommendation["provider_id"] == "PROV-003F"
+        assert recommendation["refs_evidence"]
+        assert client.get(f"/api/matching-runs/{result['run_id']}").json()["result"] == result

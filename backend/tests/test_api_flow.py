@@ -20,12 +20,12 @@ def test_film_end_to_end_from_sqlite_with_agentic_trace():
     assert analysis["mode_matching"] == "level_project"
     states = {r["code"]: r["state"] for r in analysis["requirements"]}
     assert states["scriptwriting.film"] == "completed"            # completed is never searched
-    assert res["status_run"] == "completed" and res["is_simulated"] is False
+    assert res["status_run"] == "completed" and res["is_simulated"] is True
     prim = [r for r in res["recommendations"] if r["recommendation_type"] == "primary"]
     assert prim[0]["provider_id"] == "PROV-003F" and prim[0]["availability"] == "unknown"
     searches = [e for e in res["events"] if e["tool_name"] == "providers_search" and e["event_type"] == "tool_call"]
     assert len(searches) == 2                                      # weak first search -> broader search
-    assert all(e["is_simulated"] is False for e in res["events"])
+    assert all(e["is_simulated"] is True and e["timestamp"] is None for e in res["events"])
     # evidence belongs to the same provider
     owned = {e["id"] for e in svc.repo.portfolio_for("PROV-003F")}
     assert prim[0]["refs_evidence"] and set(prim[0]["refs_evidence"]) <= owned
@@ -57,7 +57,7 @@ def test_run_is_persisted_and_readable():
     assert [e["sequence"] for e in got["events"]] == list(range(1, len(got["events"]) + 1))
     with connect(svc.db_path) as c:
         assert c.execute("SELECT COUNT(*) FROM events_agent WHERE run_id=? AND is_simulated=1",
-                         (res["run_id"],)).fetchone()[0] == 0
+                         (res["run_id"],)).fetchone()[0] == len(res["events"])
         assert c.execute("SELECT COUNT(*) FROM results_matching WHERE run_id=?", (res["run_id"],)).fetchone()[0] == len(res["recommendations"])
 
 

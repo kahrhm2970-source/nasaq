@@ -51,7 +51,7 @@ class AgentEvent:
     reason_summary_ar: str
     status: str                    # success | failed | waiting
     is_simulated: bool
-    timestamp: str = field(default_factory=utc_now)
+    timestamp: Optional[str] = field(default_factory=utc_now)
 
     def to_dict(self) -> dict:
         return asdict(self)
