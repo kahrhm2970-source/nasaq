@@ -5,6 +5,7 @@ import json
 import math
 import sqlite3
 from collections.abc import Callable
+from datetime import date
 from pathlib import Path
 
 from matching.sqlite_tools import ENGINE_MODES, MatchingTools
@@ -90,14 +91,20 @@ class AgentService:
                 if value is not None and not isinstance(value, str):
                     raise ValueError(key)
                 project[key] = value
-            for key in ("budget_sar", "deadline_days", "duration_minutes"):
+            for key in ("budget_sar", "deadline_days", "start_in_days", "duration_minutes"):
                 value = proposal.get(key)
                 if value is not None and (
                     type(value) not in (int, float) or not math.isfinite(value) or value < 0
-                    or (key == "deadline_days" and type(value) is not int)
+                    or (key in {"deadline_days", "start_in_days"} and type(value) is not int)
                 ):
                     raise ValueError(key)
                 project[key] = value
+            start_month = proposal.get("start_month")
+            if start_month is not None:
+                if not isinstance(start_month, str) or len(start_month) != 7:
+                    raise ValueError("start_month")
+                date.fromisoformat(f"{start_month}-01")
+            project["start_month"] = start_month if project["start_in_days"] is None else None
             preference = proposal.get("delivery_preference", "unsure")
             if preference not in (*DELIVERY_MODES, "unsure"):
                 preference = "unsure"

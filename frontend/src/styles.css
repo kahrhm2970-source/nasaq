@@ -99,7 +99,7 @@ svg { flex-shrink: 0; vertical-align: middle; }
   background-size: cover, cover;
   background-position: center, center 67%;
 }
-.start-card, .review-options, .requirement-group, .provider-card, .activity, .saved-card, .empty-state {
+.start-card, .review-options, .project-context, .requirement-group, .provider-card, .activity, .saved-card, .empty-state {
   background: var(--white);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -151,9 +151,9 @@ textarea::placeholder { color: #68756d; }
 .page-heading p { color: var(--muted); }
 .review-layout, .results-layout { display: grid; gap: 23px; grid-template-columns: minmax(0, 1.55fr) minmax(280px, .8fr); align-items: start; }
 .review-sections, .provider-list { display: grid; gap: 14px; }
-.requirement-group, .review-options, .activity, .provider-card, .empty-state { padding: clamp(17px, 2.5vw, 26px); }
+.requirement-group, .review-options, .project-context, .activity, .provider-card, .empty-state { padding: clamp(17px, 2.5vw, 26px); }
 .section-heading { display: flex; gap: 11px; align-items: flex-start; margin-bottom: 14px; }
-.section-heading h2, .review-options h2, .activity h2 { font-weight: 900; font-size: 1.24rem; }
+.section-heading h2, .review-options h2, .project-context h2, .activity h2 { font-weight: 900; font-size: 1.24rem; }
 .section-heading p { color: var(--muted); font-size: .9rem; }
 .section-icon { display: grid; place-items: center; width: 39px; height: 39px; border-radius: 12px; background: #f0ede5; color: var(--teal); }
 .inferred .section-icon { background: var(--accent-soft); color: var(--accent-dark); }
@@ -173,7 +173,9 @@ select { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid v
 .mode-switch label.active { background: var(--accent-soft); color: #7b3b26; }
 .mode-switch input { position: absolute; opacity: 0; }
 .mode-switch label:focus-within { outline: 2px solid var(--teal); }
-.location { display: flex; align-items: center; gap: 5px; color: var(--muted); margin-bottom: 12px; }
+.project-context dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 14px; margin: 14px 0 0; }
+.project-context dt { color: var(--muted); font-size: .85rem; }
+.project-context dd { font-weight: 800; margin: 3px 0 0; }
 .notice, .error { padding: 13px; display: flex; align-items: flex-start; gap: 9px; border-radius: 13px; background: var(--teal-soft); color: #2b514b; }
 .notice.compact { padding: 8px; margin-top: 12px; font-size: .83rem; align-items: center; }
 .error { color: #7d3324; background: #f8e4de; margin-bottom: 16px; }

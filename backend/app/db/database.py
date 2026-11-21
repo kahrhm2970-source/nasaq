@@ -95,6 +95,12 @@ def reset_demo_db(path: str, fixtures_path: str = None) -> None:
 def ensure_demo_db(path: str) -> None:
     if not os.path.exists(path):
         reset_demo_db(path)
+        return
+    with session(path) as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        fields = {row["name"] for row in conn.execute("PRAGMA table_info(projects)")}
+        if "start_month" not in fields:
+            conn.execute("ALTER TABLE projects ADD COLUMN start_month TEXT")
 
 
 if __name__ == "__main__":
