@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import {
   ArrowLeft, ArrowRight, BookOpen, BriefcaseBusiness, Building2, Check, ChevronDown,
   CircleHelp, Clapperboard, ClipboardList, Clock3, Compass, ExternalLink, FileCheck2, House,
-  Info, LoaderCircle, MapPin, Menu, Minus, Plus, Search, Sparkles, UserRound, X,
+  Info, LoaderCircle, Menu, Minus, Plus, Search, Sparkles, UserRound, X,
 } from 'lucide-react'
 import '@fontsource/tajawal/400.css'
 import '@fontsource/tajawal/500.css'
@@ -16,7 +16,7 @@ import { activityCopy } from './activity.js'
 
 const example = 'أحتاج متخصصًا مستقلًا للمونتاج فقط لفيلم وثائقي في الرياض.'
 const modes = { level_project: 'جهة واحدة', level_service: 'متخصصون' }
-const projectTypes = { documentary: 'فيلم وثائقي', exhibition: 'معرض ثقافي' }
+const projectTypes = { documentary: 'فيلم وثائقي', action_film: 'فيلم أكشن', film: 'فيلم', exhibition: 'معرض ثقافي' }
 const cities = { Riyadh: 'الرياض', Jeddah: 'جدة', Dammam: 'الدمام', Khobar: 'الخبر' }
 const services = {
   'production.film': 'إنتاج الأفلام',
@@ -48,6 +48,10 @@ const resultStates = {
   failed: 'توقفت المطابقة',
 }
 const arNumber = new Intl.NumberFormat('ar-SA', { maximumFractionDigits: 1 })
+const arMoney = new Intl.NumberFormat('ar-SA', { maximumFractionDigits: 2 })
+const arDays = new Intl.NumberFormat('ar-SA', { style: 'unit', unit: 'day', unitDisplay: 'long' })
+const arRelative = new Intl.RelativeTimeFormat('ar-SA', { numeric: 'auto' })
+const arMonth = new Intl.DateTimeFormat('ar-SA', { calendar: 'gregory', month: 'long', year: 'numeric', timeZone: 'UTC' })
 const serviceLabel = code => services[code] || code
 const constraintStatus = check => typeof check === 'string' ? check : check.status
 
@@ -191,6 +195,30 @@ function ModeSwitch({ mode, choose, disabled }) {
   )
 }
 
+function ProjectContext({ proposal }) {
+  const { project_type: type, city, budget_sar: budget, deadline_days: deadline,
+    start_in_days: start, start_month: month } = proposal
+  const startTiming = start != null ? arRelative.format(start, 'day')
+    : month ? arMonth.format(new Date(`${month}-01T00:00:00Z`)) : null
+  const facts = [
+    ['نوع المشروع', Object.hasOwn(projectTypes, type) ? projectTypes[type] : null],
+    ['المدينة', Object.hasOwn(cities, city) ? cities[city] : city],
+    ['الميزانية', budget != null && `${arMoney.format(budget)} ريال`],
+    ['موعد البدء', startTiming],
+    ['مهلة الإنجاز', deadline != null && arDays.format(deadline)],
+  ].filter(([, value]) => value)
+
+  if (!facts.length) return null
+  return (
+    <section className="project-context" aria-labelledby="project-context-heading">
+      <h2 id="project-context-heading">تفاصيل فهمها نسق من وصفك</h2>
+      <dl>
+        {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+      </dl>
+    </section>
+  )
+}
+
 function Review({ proposal, selected, toggle, mode, choose, projectType, setProjectType, submit, busy }) {
   const requested = proposal.requirements.filter(row => row.origin === 'explicit' && row.state !== 'completed')
   const inferred = proposal.requirements.filter(row => row.origin === 'inferred' && row.state !== 'completed')
@@ -207,6 +235,7 @@ function Review({ proposal, selected, toggle, mode, choose, projectType, setProj
       </div>
       <form className="review-layout" onSubmit={submit}>
         <div className="review-sections">
+          <ProjectContext proposal={proposal} />
           {proposal.clarifying_question && (
             <div className="notice"><Info size={20} /><p>{proposal.clarifying_question}</p></div>
           )}
@@ -228,7 +257,6 @@ function Review({ proposal, selected, toggle, mode, choose, projectType, setProj
             {Object.entries(types).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
           </select>
           <ModeSwitch mode={mode} choose={choose} disabled={busy} />
-          {proposal.city && <p className="location"><MapPin size={16} />{cities[proposal.city] || proposal.city}</p>}
           <Action className="full-width" icon={busy ? LoaderCircle : ArrowLeft} disabled={busy || !selected.length || !mode || !projectType}>
             {busy ? 'جارٍ البحث عن المزوّدين…' : 'تأكيد وابدأ البحث'}
           </Action>

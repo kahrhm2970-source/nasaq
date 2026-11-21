@@ -185,6 +185,9 @@ def test_openai_function_call_protocol_with_stubbed_http(database, monkeypatch, 
     fields = response_format["schema"]["properties"]
     assert "film.editing" in fields["requirements"]["items"]["properties"]["service_code"]["enum"]
     assert fields["deadline_days"]["type"] == ["integer", "null"]
+    assert fields["start_in_days"]["type"] == ["integer", "null"]
+    assert fields["start_month"]["type"] == ["string", "null"]
+    assert len(json.loads(calls[0]["messages"][-1]["content"])["saudi_date"]) == 10
     assert calls[2]["messages"][-1]["tool_call_id"] == "call-2"
     assert json.loads(calls[2]["messages"][-1]["content"])[0]["provider_id"] == "PROV-011C"
     assert calls[3]["messages"][-1]["tool_call_id"] == "call-3"

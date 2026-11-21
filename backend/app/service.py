@@ -93,6 +93,7 @@ class MatchingService:
         budget = _opt_number(body, "budget_sar")
         deadline = _opt_number(body, "deadline_days", integer=True)
         start = _opt_number(body, "start_in_days", integer=True)
+        start_month = None
 
         project_id = f"PRJ-{uuid.uuid4().hex[:8].upper()}"
         labels = {}
@@ -109,6 +110,9 @@ class MatchingService:
                 budget = _opt_number(proposal, "budget_sar")
             if deadline is None:
                 deadline = _opt_number(proposal, "deadline_days", integer=True)
+            if start is None:
+                start = _opt_number(proposal, "start_in_days", integer=True)
+                start_month = proposal["start_month"] if start is None else None
             labels = self.agent_service.catalog
             requirements = [Requirement(r["service_code"], r["source"], r["state"], r["note"])
                             for r in proposal["requirements"]]
@@ -133,14 +137,15 @@ class MatchingService:
                 raise ApiError(422, "unknown_service_code", "analyzer produced codes outside the catalog", bad)
             conn.execute(
                 "INSERT INTO projects(id,description_ar,project_type,tags_type_project,city,budget_sar,"
-                "deadline_days,start_in_days,mode_matching,created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                "deadline_days,start_in_days,start_month,mode_matching,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                 (project_id, desc, ptype, json.dumps([ptype] if ptype else []), city, budget,
-                 deadline, start, mode, utc_now()))
+                 deadline, start, start_month, mode, utc_now()))
             conn.executemany(
                 "INSERT INTO requirements_project(project_id,service_code,origin,state,note) VALUES (?,?,?,?,?)",
                 [(project_id, r.code, r.origin, r.state, r.note) for r in requirements])
         return {"project_id": project_id, "project_type": ptype, "city": city,
-                "mode_matching": mode, "requirements": [r.to_dict() for r in requirements],
+                "budget_sar": budget, "deadline_days": deadline, "start_in_days": start,
+                "start_month": start_month, "mode_matching": mode, "requirements": [r.to_dict() for r in requirements],
                 "clarifying_question": question, "needs_confirmation": True}
 
     # ------------------------------------------------------------------ confirm

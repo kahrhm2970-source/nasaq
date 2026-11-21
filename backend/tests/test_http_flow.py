@@ -128,3 +128,53 @@ def test_analysis_keeps_specialist_mode_and_role_note_with_clarification():
         assert proposal["requirements"][0]["note"] == "المطلوب مونتير مستقل."
         assert proposal["clarifying_question"]
         assert client.post(f"/api/projects/{proposal['project_id']}/match").status_code == 409
+
+
+def test_analysis_exposes_and_stores_action_film_constraints(tmp_path):
+    from agent.service import AgentService
+    from backend.app.db.database import reset_demo_db, session
+
+    class ActionFilmModel:
+        is_simulated = True
+
+        def analyze(self, request, catalog):
+            return {
+                "project_type": "action_film",
+                "city": "Jeddah",
+                "budget_sar": 100_000,
+                "deadline_days": 60,
+                "start_month": "2026-12",
+                "delivery_preference": "unsure",
+                "requirements": [{"service_code": "film.directing", "source": "inferred",
+                                  "state": "proposed"}],
+            }
+
+    path = str(tmp_path / "demo-legacy.sqlite")
+    reset_demo_db(path)
+    with session(path) as conn:
+        conn.execute("ALTER TABLE projects DROP COLUMN start_month")
+        original_projects = conn.execute("SELECT COUNT(*) FROM projects").fetchone()[0]
+
+    app = create_app(db_path=path)
+    service = app.state.service
+    service.agent_service = AgentService(ActionFilmModel())
+    with TestClient(app) as client:
+        body = {"description": "احتاج الى بناء فلم اكشن في جدة لدي ميزانية 100 الف "
+                               "وسوف ابدا الشهر القادم ولدي شهران لانجز الفلم"}
+        response = client.post("/api/projects/analyze", json=body)
+        assert response.status_code == 201, response.text
+        proposal = response.json()
+        expected = {"project_type": "action_film", "city": "Jeddah", "budget_sar": 100_000,
+                    "deadline_days": 60, "start_in_days": None, "start_month": "2026-12"}
+        stored = service.repo.get_project(proposal["project_id"])
+        assert {k: proposal[k] for k in expected} == expected
+        assert {k: stored[k] for k in expected} == expected
+        assert proposal["mode_matching"] is None
+        suggestion, = proposal["requirements"]
+        assert (suggestion["origin"], suggestion["state"]) == ("inferred", "proposed")
+        assert client.post(f"/api/projects/{proposal['project_id']}/match").status_code == 409
+
+        exact = client.post("/api/projects/analyze", json=dict(body, start_in_days=0)).json()
+        assert exact["start_in_days"] == 0 and exact["start_month"] is None
+    with session(path) as conn:
+        assert conn.execute("SELECT COUNT(*) FROM projects").fetchone()[0] == original_projects + 2

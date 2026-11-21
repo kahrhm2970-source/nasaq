@@ -16,6 +16,7 @@ CREATE TABLE projects (
   budget_sar REAL CHECK (budget_sar IS NULL OR budget_sar >= 0),
   deadline_days INTEGER CHECK (deadline_days IS NULL OR deadline_days >= 0),
   start_in_days INTEGER CHECK (start_in_days IS NULL OR start_in_days >= 0),
+  start_month TEXT,                                       -- Gregorian YYYY-MM when no day was specified
   mode_matching TEXT CHECK (mode_matching IS NULL OR mode_matching IN ('level_project','level_service')),
   created_at TEXT NOT NULL
 );
