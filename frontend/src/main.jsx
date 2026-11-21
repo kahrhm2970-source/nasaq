@@ -2,8 +2,8 @@ import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowLeft, ArrowRight, BookOpen, BriefcaseBusiness, Building2, Check, ChevronDown,
-  CircleHelp, Clapperboard, ClipboardList, Compass, ExternalLink, FileCheck2, House,
-  Info, LoaderCircle, MapPin, Menu, Plus, Search, Sparkles, UserRound, X,
+  CircleHelp, Clapperboard, ClipboardList, Clock3, Compass, ExternalLink, FileCheck2, House,
+  Info, LoaderCircle, MapPin, Menu, Minus, Plus, Search, Sparkles, UserRound, X,
 } from 'lucide-react'
 import '@fontsource/tajawal/400.css'
 import '@fontsource/tajawal/500.css'
@@ -27,6 +27,7 @@ const services = {
   'film.location_sound': 'الصوت الميداني',
   'film.sound_post': 'معالجة الصوت',
   'film.color_grading': 'تصحيح الألوان',
+  'film.music_composition': 'تأليف الموسيقى',
   'film.directing': 'الإخراج',
   'film.production_management': 'إدارة الإنتاج',
   'film.production_logistics': 'لوجستيات الإنتاج',
@@ -70,18 +71,21 @@ function Action({ children, icon: Icon = ArrowLeft, className = '', ...props }) 
   return <button className={`action ${className}`} {...props}>{children}<Icon size={18} aria-hidden="true" /></button>
 }
 
-function Progress({ stage }) {
+function Progress({ stage, resultStatus }) {
   const steps = ['وصف المشروع', 'مراجعة الاحتياجات', 'نتائج المطابقة']
   const active = stage === 'results' || stage === 'saved' ? 2 : stage === 'review' ? 1 : 0
   return (
     <ol className="progress" aria-label="مراحل المطابقة">
-      {steps.map((step, index) => (
-        <li key={step} className={index < active ? 'done' : index === active ? 'current' : ''}
-            aria-current={index === active ? 'step' : undefined}>
-          <span>{index < active ? <Check size={15} /> : arNumber.format(index + 1)}</span>
-          <small>{step}</small>
-        </li>
-      ))}
+      {steps.map((step, index) => {
+        const done = index < active || (index === 2 && active === 2 && resultStatus === 'completed')
+        return (
+          <li key={step} className={done ? 'done' : index === active ? 'current' : ''}
+              aria-current={index === active ? 'step' : undefined}>
+            <span>{done ? <Check size={15} aria-label="اكتملت الخطوة" /> : arNumber.format(index + 1)}</span>
+            <small>{step}</small>
+          </li>
+        )
+      })}
     </ol>
   )
 }
@@ -147,17 +151,24 @@ function RequirementGroup({ title, description, icon: Icon, rows, selected, togg
   return (
     <section className={`requirement-group ${kind}`}>
       <div className="section-heading"><span className="section-icon"><Icon size={20} /></span><div><h2>{title}</h2><p>{description}</p></div></div>
-      <div className="chips">
+      <ul className="requirement-list">
         {rows.map((row) => {
           const active = selected.includes(row.code)
-          return kind === 'completed'
-            ? <span className="chip active" key={row.code}><Check size={16} />{serviceLabel(row.code)}</span>
-            : <button type="button" className={`chip ${active ? 'active' : ''}`} key={row.code}
-                      aria-pressed={active} onClick={() => toggle(row.code)}>
-                {active ? <Check size={16} /> : <Plus size={16} />}{serviceLabel(row.code)}
-              </button>
+          const note = row.note?.trim()
+          const noteId = note ? `requirement-${row.code}` : undefined
+          return (
+            <li key={row.code}>
+              {kind === 'completed'
+                ? <span className="chip active"><Check size={16} />{serviceLabel(row.code)}</span>
+                : <button type="button" className={`chip ${active ? 'active' : ''}`} aria-pressed={active}
+                          aria-describedby={noteId} onClick={() => toggle(row.code)}>
+                    {active ? <Minus size={16} /> : <Plus size={16} />}{serviceLabel(row.code)}
+                  </button>}
+              {note && <p className="requirement-note" id={noteId}>{note}</p>}
+            </li>
+          )
         })}
-      </div>
+      </ul>
     </section>
   )
 }
@@ -267,6 +278,26 @@ function ProviderCard({ provider, onSelect }) {
   )
 }
 
+const activityStates = {
+  completed: { icon: Check, label: 'مكتمل', style: 'complete' },
+  success: { icon: Check, label: 'مكتمل', style: 'complete' },
+  failed: { icon: X, label: 'فشل', style: 'failed' },
+  waiting: { icon: Clock3, label: 'قيد الانتظار', style: 'waiting' },
+}
+const unknownActivity = { icon: Info, label: 'الحالة غير محددة', style: 'unknown' }
+
+function ActivityEvent({ event }) {
+  const { icon: Icon, label, style } = activityStates[event.status] || unknownActivity
+  return (
+    <li>
+      <span className={`event-dot ${style}`} role="img" aria-label={label} title={label}>
+        <Icon size={13} aria-hidden="true" />
+      </span>
+      <p>{event.summary_ar}</p>
+    </li>
+  )
+}
+
 function Results({ result, onSelect, revisit, newProject, canReview }) {
   const recommendations = result.recommendations || []
   return (
@@ -296,7 +327,7 @@ function Results({ result, onSelect, revisit, newProject, canReview }) {
           {result.is_simulated === true && <p className="notice compact"><Info size={17} /> نتائج تشغيل تجريبي</p>}
           <ol>
             {(result.events || []).map(event => (
-              <li key={event.sequence}><span className={`event-dot ${event.status}`}><Check size={13} /></span><p>{event.summary_ar}</p></li>
+              <ActivityEvent key={event.sequence} event={event} />
             ))}
           </ol>
           {recommendations.length > 0 && canReview && (
@@ -444,7 +475,7 @@ function App() {
                     onClick={() => navigate(stage === 'saved' ? 'results' : stage === 'results' && proposal?.project_id === result?.project_id ? 'review' : 'home')}>
               <ArrowRight size={17} /> رجوع
             </button>
-            <Progress stage={stage} />
+            <Progress stage={stage} resultStatus={result?.status_run} />
           </div>
         )}
         {error && <p className="error" role="alert"><Info size={19} />{error}</p>}
