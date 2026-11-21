@@ -39,6 +39,7 @@ export function activityCopy(event, resultStatus) {
   if (type === 'analyze') return ['حدّدت احتياجات المشروع من وصفك.', '']
   if (type === 'await_confirmation') return ['بانتظار موافقتك على الاحتياجات قبل البحث.', '']
   if (status === 'waiting') return ['هذه الخطوة بانتظار معلومات إضافية.', '']
+  if (tool === 'finish_matching') return [summary, reason]
   if (type === 'evaluate') {
     const count = summary.match(/(?:المرشحين|المؤهلة:)\s*(\d+)/)?.[1]
     const label = summary.includes('المؤهلة') ? 'عدد النتائج المؤهلة' : 'عدد المرشحين'
@@ -53,6 +54,7 @@ export function activityCopy(event, resultStatus) {
         : 'النتائج الأولى لم تكفِ، فوسّعت البحث ليشمل أعمال المزوّدين السابقة.'
       return [action, searchDetail(summary)]
     }
+    if (isSearch && reason.includes('بدأ البحث من سجلات')) return ['بحثت مباشرةً في الأعمال السابقة للمزوّدين.', searchDetail(summary)]
     const action = toolActions[tool]
     if (action) return [`${action[0]}.`, isSearch ? searchDetail(summary) : '']
   }

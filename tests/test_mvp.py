@@ -257,3 +257,47 @@ def test_openai_http_error_reports_safe_code_and_param(monkeypatch):
     assert str(error.value) == (
         "OpenAI request failed (HTTP 400, code=unsupported_parameter, param=parallel_tool_calls)."
     )
+
+
+def test_scope_review_replaces_an_unverifiable_quote(monkeypatch):
+    model = object.__new__(OpenAIModel)
+    responses = []
+
+    def complete(messages, **options):
+        responses.append(messages)
+        quote = "عبارة غير موجودة" if len(responses) == 1 else "مستقلاً للمونتاج فقط"
+        return {"content": json.dumps({"requirements": [{
+            "service_code": "film.editing", "source": "explicit", "state": "proposed",
+            "note": "مونتير مستقل", "evidence_quote": quote,
+        }]})}
+
+    monkeypatch.setattr(model, '_complete', complete)
+    result = AgentService(model).analyze_project({'id': 'project', 'description_ar': EDIT_DESCRIPTION})
+    assert len(responses) == 2
+    assert 'Audit this draft' in responses[1][-1]['content']
+    assert result['requirements'][0]['evidence_quote'] == 'مستقلاً للمونتاج فقط'
+
+
+def test_model_can_start_from_portfolio_and_stop_after_verifying_primary(database):
+    class SelectsPortfolioAndStops(DemoModel):
+        def choose(self, history, options):
+            tools = {option['function']['name']: option['function']['parameters'] for option in options}
+            if len(history) == 2:
+                assert tools['search_providers']['properties']['search_mode']['enum'] == [
+                    'tag_only', 'portfolio_and_capabilities',
+                ]
+                return 'portfolio', 'search_providers', {'search_mode': 'portfolio_and_capabilities'}
+            if 'finish_matching' in tools:
+                assert 'inspect_provider' in tools
+                return 'stop', 'finish_matching', {}
+            return super().choose(history, options)
+
+    service = AgentService(SelectsPortfolioAndStops())
+    result = service.run_matching(confirmed(service, EDIT_DESCRIPTION), MatchingTools(database), 'selection')
+    assert result['run_status'] == 'completed'
+    assert [row['provider_id'] for row in result['recommendations']] == ['PROV-011C']
+    calls = [event for event in result['agent_events'] if event['tool_name']]
+    assert [event['tool_name'] for event in calls] == ['search_providers', 'rank_candidates',
+                                                      'inspect_provider', 'finish_matching']
+    assert calls[0]['reason_summary_ar'] == 'بدأ البحث من سجلات الأعمال السابقة.'
+    assert not any(event['event_type'] == 'search_revised' for event in calls)

@@ -121,6 +121,17 @@ def ensure_demo_db(path: str) -> None:
         fields = {row["name"] for row in conn.execute("PRAGMA table_info(projects)")}
         if "start_month" not in fields:
             conn.execute("ALTER TABLE projects ADD COLUMN start_month TEXT")
+        requirement_fields = {row["name"] for row in conn.execute("PRAGMA table_info(requirements_project)")}
+        if "evidence_quote" not in requirement_fields:
+            schema = Path(SCHEMA_PATH).read_text(encoding="utf-8")
+            table = "CREATE TABLE requirements_project ("
+            start = schema.index(table)
+            end = schema.index("\n);", start) + 3
+            conn.execute("ALTER TABLE requirements_project RENAME TO requirements_project_legacy")
+            conn.execute(schema[start:end])
+            conn.execute("INSERT INTO requirements_project(project_id,service_code,origin,state,note) "
+                         "SELECT project_id,service_code,origin,state,note FROM requirements_project_legacy ORDER BY rowid")
+            conn.execute("DROP TABLE requirements_project_legacy")
         if "demo" in os.path.basename(path):
             add_showcase_data(conn)
 

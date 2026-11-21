@@ -63,3 +63,13 @@ def test_unknown_policy_and_ids_rejected():
             assert False
         except (ValueError, KeyError):
             pass
+
+
+def test_specialist_delivery_preference_is_scored_and_explained():
+    fresh_repo()
+    specialist, company = rank_candidates('P-EDIT-001', ['PROV-003F', 'PROV-011C'], 'documentary_v1')
+    assert specialist['provider_id'] == 'PROV-011C' and company['provider_id'] == 'PROV-003F'
+    assert specialist['technical_fit_score'] > company['technical_fit_score']
+    for row in (specialist, company):
+        delivery = next(item for item in row['score_criteria'] if item['label_ar'] == 'ملاءمة طريقة التنفيذ')
+        assert delivery['note_ar'] and delivery['points'] == 25 * row['score_breakdown']['delivery']

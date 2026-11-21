@@ -22,7 +22,8 @@ from .db.database import session, utc_now
 from .db.sqlite_repository import SqliteRepository
 
 MAX_DESCRIPTION = 2000
-REQ_STATES = ("proposed", "confirmed", "completed")
+REQ_STATES = ("proposed", "confirmed", "completed", "excluded", "conditional")
+INACTIVE_SCOPE = {"excluded", "conditional"}
 MODES = ("level_project", "level_service")
 DELIVERY_BY_MODE = {ENGINE_MODES[mode]: preference for preference, mode in DELIVERY_MODES.items()}
 CITY_KEYWORDS = {"الرياض": "Riyadh", "جدة": "Jeddah", "الدمام": "Dammam"}
@@ -95,11 +96,11 @@ class MatchingService:
         budget = _opt_number(body, "budget_sar")
         deadline = _opt_number(body, "deadline_days", integer=True)
         start = _opt_number(body, "start_in_days", integer=True)
-        start_month = None
+        start_month = duration_minutes = None
         project_type_label = None
 
         project_id = f"PRJ-{uuid.uuid4().hex[:8].upper()}"
-        labels = {}
+        labels, unmapped = {}, []
         if self.agent_service:
             try:
                 proposal = self.agent_service.analyze_project({"id": project_id, "description_ar": desc})
@@ -117,8 +118,10 @@ class MatchingService:
             if start is None:
                 start = _opt_number(proposal, "start_in_days", integer=True)
                 start_month = proposal["start_month"] if start is None else None
+            duration_minutes = proposal.get("duration_minutes")
             labels = self.agent_service.catalog
-            requirements = [Requirement(r["service_code"], r["source"], r["state"], r["note"])
+            unmapped = proposal.get("unmapped_requirements", [])
+            requirements = [Requirement(r["service_code"], r["source"], r["state"], r["note"], r.get("evidence_quote"))
                             for r in proposal["requirements"]]
         else:
             analysis = self.analyzer.analyze(desc)
@@ -134,7 +137,7 @@ class MatchingService:
                 conn.executemany("INSERT OR IGNORE INTO services(code, label_ar) VALUES (?,?)",
                                  [(code, labels[code]) for code in sorted(missing)])
                 known.update(missing)
-                requirements = [Requirement(storage_codes.get(r.code, r.code), r.origin, r.state, r.note)
+                requirements = [Requirement(storage_codes.get(r.code, r.code), r.origin, r.state, r.note, r.evidence_quote)
                                 for r in requirements]
             bad = [r.code for r in requirements if r.code not in known]
             if bad:
@@ -145,13 +148,14 @@ class MatchingService:
                 (project_id, desc, ptype, json.dumps([ptype] if ptype else []), city, budget,
                  deadline, start, start_month, mode, utc_now()))
             conn.executemany(
-                "INSERT INTO requirements_project(project_id,service_code,origin,state,note) VALUES (?,?,?,?,?)",
-                [(project_id, r.code, r.origin, r.state, r.note) for r in requirements])
+                "INSERT INTO requirements_project(project_id,service_code,origin,state,note,evidence_quote) VALUES (?,?,?,?,?,?)",
+                [(project_id, r.code, r.origin, r.state, r.note, r.evidence_quote) for r in requirements])
         return {"project_id": project_id, "project_type": ptype,
                 "project_type_label_ar": project_type_label, "city": city,
                 "budget_sar": budget, "deadline_days": deadline, "start_in_days": start,
-                "start_month": start_month, "mode_matching": mode, "requirements": [r.to_dict() for r in requirements],
-                "clarifying_question": question, "needs_confirmation": True}
+                "start_month": start_month, "duration_minutes": duration_minutes, "mode_matching": mode,
+                "requirements": [r.to_dict() for r in requirements],
+                "clarifying_question": question, "unmapped_requirements": unmapped, "needs_confirmation": True}
 
     # ------------------------------------------------------------------ confirm
     def confirm_requirements(self, project_id: str, body: dict) -> dict:
@@ -186,11 +190,16 @@ class MatchingService:
                 raise ApiError(422, "invalid_input", f"duplicate requirement: {code}")
             seen.add(code)
             prev = old.get(code, {})
-            rows.append((project_id, code, prev.get("origin", "explicit"), state, prev.get("note", "")))
+            if prev.get("state") in INACTIVE_SCOPE and state != prev["state"]:
+                raise ApiError(422, "inactive_requirement", "clarify the project scope before activating this requirement")
+            rows.append((project_id, code, prev.get("origin", "explicit"), state, prev.get("note", ""),
+                         prev.get("evidence_quote")))
+        rows.extend((project_id, code, prev["origin"], prev["state"], prev["note"], prev.get("evidence_quote"))
+                    for code, prev in old.items() if code not in seen and prev["state"] in INACTIVE_SCOPE)
         with session(self.db_path) as conn:
             conn.execute("DELETE FROM requirements_project WHERE project_id=?", (project_id,))
-            conn.executemany("INSERT INTO requirements_project(project_id,service_code,origin,state,note) "
-                             "VALUES (?,?,?,?,?)", rows)
+            conn.executemany("INSERT INTO requirements_project(project_id,service_code,origin,state,note,evidence_quote) "
+                             "VALUES (?,?,?,?,?,?)", rows)
             tags = project["tags_type_project"] if project_type == project["project_type"] else [project_type]
             conn.execute("UPDATE projects SET mode_matching=?, project_type=?, tags_type_project=? WHERE id=?",
                          (mode, project_type, json.dumps(tags), project_id))

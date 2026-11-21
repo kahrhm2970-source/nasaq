@@ -23,7 +23,8 @@ class SqliteRepository:
         p = rows[0]
         p["tags_type_project"] = json.loads(p["tags_type_project"])
         p["requirements"] = [
-            {"code": r["service_code"], "state": r["state"], "origin": r["origin"], "note": r["note"]}
+            {"code": r["service_code"], "state": r["state"], "origin": r["origin"], "note": r["note"],
+             "evidence_quote": r["evidence_quote"]}
             for r in self._rows("SELECT * FROM requirements_project WHERE project_id=? ORDER BY rowid",
                                 (project_id,))]
         return p

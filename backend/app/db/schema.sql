@@ -25,8 +25,9 @@ CREATE TABLE requirements_project (
   project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
   service_code TEXT NOT NULL REFERENCES services(code),
   origin TEXT NOT NULL DEFAULT 'explicit' CHECK (origin IN ('explicit','inferred')),
-  state TEXT NOT NULL DEFAULT 'proposed' CHECK (state IN ('proposed','confirmed','completed')),
+  state TEXT NOT NULL DEFAULT 'proposed' CHECK (state IN ('proposed','confirmed','completed','excluded','conditional')),
   note TEXT NOT NULL DEFAULT '',
+  evidence_quote TEXT,
   PRIMARY KEY (project_id, service_code)
 );
 

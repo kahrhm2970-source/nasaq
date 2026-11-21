@@ -25,8 +25,9 @@ def utc_now() -> str:
 class Requirement:
     code: str                      # service code from the catalog
     origin: str = "explicit"       # explicit | inferred
-    state: str = "proposed"        # proposed | confirmed | completed
+    state: str = "proposed"        # proposed | confirmed | completed | excluded | conditional
     note: str = ""
+    evidence_quote: Optional[str] = None
 
     def to_dict(self) -> dict:
         return asdict(self)
