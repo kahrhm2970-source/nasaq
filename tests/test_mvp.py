@@ -301,3 +301,62 @@ def test_model_can_start_from_portfolio_and_stop_after_verifying_primary(databas
                                                       'inspect_provider', 'finish_matching']
     assert calls[0]['reason_summary_ar'] == 'بدأ البحث من سجلات الأعمال السابقة.'
     assert not any(event['event_type'] == 'search_revised' for event in calls)
+
+
+def test_indexed_evidence_recovers_explicit_service_after_quote_rewording():
+    class IndexedModel(DemoModel):
+        def analyze(self, request, catalog):
+            return {'requirements': [{'service_code': 'film.editing', 'source': 'explicit', 'state': 'proposed',
+                                      'evidence_quote': 'المطلوب المونتاج فقط', 'evidence_segment': 1}]}
+
+    source = 'التصوير خلص. ما بقي غير ترتيب ومونتاج اللقطات.'
+    result = AgentService(IndexedModel()).analyze_project({'id': 'project', 'description_ar': source})
+    assert result['requirements'][0]['evidence_quote'] == 'ما بقي غير ترتيب ومونتاج اللقطات.'
+    assert result['clarifying_question'] is None
+
+
+@pytest.mark.parametrize('intent', ['requested', 'closed'])
+def test_optional_suggestions_follow_scope_and_preserve_completed_work(monkeypatch, intent):
+    model = object.__new__(OpenAIModel)
+    calls = []
+
+    def complete(messages, *, response_format):
+        name = response_format['json_schema']['name']
+        calls.append(name)
+        if name == 'optional_project_services':
+            items = response_format['json_schema']['schema']['properties']['suggestions']['items']
+            assert 'film.cinematography' not in items['properties']['service_code']['enum']
+            assert 'film.editing' not in items['properties']['service_code']['enum']
+            return {'content': json.dumps({'suggestions': [
+                {'service_code': 'film.cinematography', 'note': 'مكرر'},
+                {'service_code': 'film.color_grading', 'note': 'لتوحيد ألوان اللقطات المصورة.'},
+                {'service_code': 'film.color_grading', 'note': 'مكرر'},
+                {'service_code': 'made.up', 'note': 'غير مسجل'},
+            ]})}
+        requirements = [
+            {'service_code': 'film.cinematography', 'source': 'explicit', 'state': 'completed',
+             'evidence_quote': 'التصوير خلص'},
+            {'service_code': 'film.editing', 'source': 'explicit', 'state': 'proposed',
+             'evidence_quote': 'أبي مونتاج'},
+        ]
+        if intent == 'closed':
+            requirements.append({'service_code': 'film.color_grading', 'source': 'inferred',
+                                 'state': 'proposed', 'note': 'اقتراح خارج النطاق'})
+        return {'content': json.dumps({'suggestion_intent': intent, 'project_type': 'documentary',
+                                       'requirements': requirements})}
+
+    monkeypatch.setattr(model, '_complete', complete)
+    text = 'التصوير خلص. أبي مونتاج، واقترح تحسينات إذا فيه.' if intent == 'requested' else 'التصوير خلص. أبي مونتاج فقط.'
+    result = AgentService(model).analyze_project({'id': 'project', 'description_ar': text})
+    states = {r['service_code']: r['state'] for r in result['requirements']}
+    assert states['film.cinematography'] == 'completed'
+    assert states['film.editing'] == 'proposed'
+    inferred = [r for r in result['requirements'] if r['source'] == 'inferred']
+    if intent == 'requested':
+        assert calls == ['project_analysis', 'project_analysis', 'optional_project_services']
+        proposal, = inferred
+        assert proposal['service_code'] == 'film.color_grading' and proposal['state'] == 'proposed'
+        assert proposal['note'] == 'لتوحيد ألوان اللقطات المصورة.'
+    else:
+        assert calls == ['project_analysis', 'project_analysis']
+        assert inferred == []
