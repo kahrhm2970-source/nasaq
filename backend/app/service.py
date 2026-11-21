@@ -13,7 +13,8 @@ from agent.service import AgentService, DELIVERY_MODES
 from agent.runtime import AgentRuntime
 from agent.schemas import Requirement
 from matching.agent_adapters import build_registry
-from matching.sqlite_tools import ALIASES, ENGINE_MODES, MatchingTools
+from matching.filtering import check_constraints
+from matching.sqlite_tools import ALIASES, ENGINE_MODES, MatchingTools, constraint_context
 
 from .contracts.adapter import from_agent_service, to_contract, validate_agent_result
 from .contracts.validators import validate_match_result
@@ -213,6 +214,7 @@ class MatchingService:
         try:
             canonical_codes = {ALIASES.get(r["code"], r["code"]) for r in project["requirements"]}
             if self.agent_service and canonical_codes <= self.agent_service.catalog.keys():
+                comparison_project = constraint_context(project)
                 requirements = {
                     ALIASES.get(r["code"], r["code"]): {
                         "service_code": ALIASES.get(r["code"], r["code"]), "source": r["origin"],
@@ -227,6 +229,7 @@ class MatchingService:
                 storage_codes = self._storage_codes(self.repo.catalog_codes())
                 contract = from_agent_service(result, self.agent_service.model.is_simulated, storage_codes)
             else:
+                comparison_project = project
                 reqs = [Requirement(r["code"], r["origin"], r["state"], r["note"])
                         for r in project["requirements"]]
                 registry = self.registry_factory(self.repo)
@@ -244,12 +247,26 @@ class MatchingService:
                                {"run_id": run_id, "errors": errors})
             contract["is_synthetic_demo"] = self.is_synthetic_demo
             for recommendation in contract["recommendations"]:
+                provider_id = recommendation["provider_id"]
+                provider = self.repo.get_provider(provider_id)
+                for name, evaluation in check_constraints(provider, comparison_project).items():
+                    check = recommendation["constraint_checks"].get(name)
+                    if check and check["status"] == evaluation["status"]:
+                        check["note"] = evaluation["note"]
                 evidence_ids = set(recommendation["refs_evidence"])
                 recommendation["portfolio_evidence"] = [
-                    {key: item[key] for key in ("id", "title", "year")}
-                    for item in self.repo.portfolio_for(recommendation["provider_id"])
-                    if item["id"] in evidence_ids
+                    {"id": item["id"], "title": item["title"], "year": item["year"],
+                     "delivery": item["delivery"], "service_codes": item["services"]}
+                    for item in self.repo.portfolio_for(provider_id) if item["id"] in evidence_ids
                 ]
+                recommendation["constraint_values"] = {
+                    "budget_sar": project["budget_sar"] if contract["mode_matching"] == "level_project" else None,
+                    "minimum_price_sar": provider["price_min_sar"],
+                    "start_in_days": project["start_in_days"], "start_month": project.get("start_month"),
+                    "available_from_days": provider["available_from_days"],
+                    "deadline_days": project["deadline_days"], "lead_time_days": provider["lead_time_days"],
+                    "project_city": project["city"], "provider_city": provider["city"],
+                }
             self._persist(run_id, contract)
         except ApiError:
             raise

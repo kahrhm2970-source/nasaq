@@ -67,7 +67,8 @@ def from_agent_service(result: dict, is_simulated: bool, code_for_storage: dict)
             "constraint_checks": {name: {"status": state, "note": ""}
                                   for name, state in checks.items()},
             "reasons": row["reasons"], "tradeoffs": row["tradeoffs"],
-            "refs_evidence": row["evidence_refs"], "difference_note": None,
+            "refs_evidence": row["evidence_refs"],
+            "difference_note": row["tradeoffs"][0] if row["recommendation_type"] == "alternative" else None,
             "availability": checks["availability"], "price": checks["budget"],
             "is_simulated": is_simulated,
         })
