@@ -48,7 +48,10 @@ export function activityCopy(event, resultStatus) {
   const isSearch = tool === 'search_providers' || tool === 'providers_search'
   if (status === 'completed' || status === 'success') {
     if (type === 'search_revised' || (isSearch && reason.includes('توسيع البحث'))) {
-      return ['النتائج الأولى لم تكفِ، فوسّعت البحث ليشمل أعمال المزوّدين السابقة.', searchDetail(summary)]
+      const action = reason.includes('خيار آخر')
+        ? 'بحثت في أعمال سابقة عن خيار إضافي للمقارنة.'
+        : 'النتائج الأولى لم تكفِ، فوسّعت البحث ليشمل أعمال المزوّدين السابقة.'
+      return [action, searchDetail(summary)]
     }
     const action = toolActions[tool]
     if (action) return [`${action[0]}.`, isSearch ? searchDetail(summary) : '']

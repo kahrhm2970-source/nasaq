@@ -8,6 +8,7 @@ from collections.abc import Callable
 from datetime import date
 from pathlib import Path
 
+from matching.filtering import number_ar
 from matching.sqlite_tools import ENGINE_MODES, MatchingTools
 from nasaq_contract.validation import REQUIREMENT_SOURCES, REQUIREMENT_STATES, confirmed_service_codes
 
@@ -18,6 +19,7 @@ REFERENCE = Path(__file__).resolve().parents[1] / "02_Synthetic_Data/derived/pdf
 DELIVERY_MODES = {"end_to_end": "project_level", "specialists": "service_level"}
 MAX_TOOL_CALLS = 8
 SUFFICIENCY_SCORE = 0.4
+OPTIONS_PER_TARGET = 2
 
 
 def _spec(name: str, description: str, **properties) -> dict:
@@ -32,10 +34,28 @@ def _choice(values) -> dict:
     return {"type": "string", "enum": list(values)}
 
 
-def _recommendation(row: dict, profile: dict, mode: str) -> dict:
-    owned = {entry["id"] for entry in profile["portfolio"]}
-    if not set(row["refs_evidence"]) <= owned or profile["id"] != row["provider_id"]:
+def _recommendation(row: dict, profile: dict, mode: str, catalog: dict) -> dict:
+    owned = {entry["id"]: entry for entry in profile["portfolio"]}
+    refs = row["refs_evidence"]
+    if not refs or not set(refs) <= owned.keys() or profile["id"] != row["provider_id"]:
         raise ValueError("Evidence ownership could not be verified.")
+    covered = set(row["covered_service_codes"])
+    works = [owned[ref] for ref in refs]
+    checks = row["constraint_checks"]
+    if mode == "project_level":
+        work = next((item for item in works if item["delivery"] == "end_to_end"
+                     and covered <= set(item["services"])), None)
+        if work is None:
+            raise ValueError("Evidence does not support integrated delivery.")
+        reasons = [f"يوثّق سجل العمل «{work['title']}» تنفيذ الخدمات المعتمدة ضمن مشروع واحد."]
+    else:
+        service = row["target_service_code"]
+        work = next((item for item in works if service in item["services"]), None)
+        if work is None:
+            raise ValueError("Evidence does not support the requested service.")
+        reasons = [f"يُظهر العمل «{work['title']}» خبرة المزوّد في {catalog[service]}."]
+    if checks["city"]["status"] == "met":
+        reasons.append(checks["city"]["note"])
     return {
         "provider_id": profile["id"], "provider_name": profile["name"],
         "provider_type": profile.get("provider_type"), "base_city": profile.get("city"),
@@ -44,11 +64,31 @@ def _recommendation(row: dict, profile: dict, mode: str) -> dict:
         "covered_service_codes": row["covered_service_codes"],
         "gap_service_codes": row["gap_service_codes"],
         "technical_fit_score": round(100 * row["technical_fit_score"], 2),
-        "reasons": row["reasons"], "tradeoffs": row["tradeoffs"],
-        "constraint_checks": {name: check["status"]
-                              for name, check in row["constraint_checks"].items()},
-        "evidence_refs": row["refs_evidence"],
+        "reasons": reasons,
+        "tradeoffs": [item["note"] for item in checks.values() if item["status"] != "met"],
+        "constraint_checks": {name: check["status"] for name, check in checks.items()},
+        "evidence_refs": refs,
     }
+
+
+def _compare_options(best: dict, alternative: dict, profiles: dict) -> str:
+    first = profiles[best["provider_id"]]
+    second = profiles[alternative["provider_id"]]
+    best_fit = number_ar(best["technical_fit_score"] * 100)
+    other_fit = number_ar(alternative["technical_fit_score"] * 100)
+    parts = [f"الملاءمة الفنية لهذا الخيار {other_fit}٪ وللخيار الأقرب {best_fit}٪."
+             if best_fit != other_fit else "الملاءمة الفنية مماثلة للخيار الأقرب."]
+    if all(profile.get("price_min_sar") is not None for profile in (first, second)):
+        difference = second["price_min_sar"] - first["price_min_sar"]
+        if difference:
+            direction = "أعلى" if difference > 0 else "أقل"
+            parts.append(f"الحد الأدنى المسجّل {direction} بـ{number_ar(abs(difference))} ريال.")
+    if all(profile.get("available_from_days") is not None for profile in (first, second)):
+        difference = second["available_from_days"] - first["available_from_days"]
+        if difference:
+            direction = "أسبق" if difference < 0 else "متأخر"
+            parts.append(f"التوفّر المسجّل {direction} بـ{number_ar(abs(difference))} أيام.")
+    return " ".join(parts)
 
 
 class AgentService:
@@ -116,12 +156,14 @@ class AgentService:
             raise ModelError("Invalid requirements analysis: invalid field type or numeric range.") from exc
 
     @staticmethod
-    def _best_by_target(ranked: list[dict], mode: str) -> dict:
+    def _options_by_target(ranked: list[dict], mode: str) -> dict:
         eligible = {}
         for row in ranked:
             if row["eligible_primary"] and row["technical_fit_score"] >= SUFFICIENCY_SCORE:
                 target = row["target_service_code"] if mode == "service_level" else None
-                eligible.setdefault(target, row)
+                choices = eligible.setdefault(target, [])
+                if len(choices) < OPTIONS_PER_TARGET:
+                    choices.append(row)
         return eligible
 
     def run_matching(self, confirmed_project: dict, matching_tools: MatchingTools,
@@ -173,16 +215,19 @@ class AgentService:
             {"role": "user", "content": json.dumps({"project_type": project["project_type"],
                                                    "service_codes": codes, "matching_mode": mode})},
         ]
-        search_modes, found, profiles = set(), set(), {}
+        search_modes, found, profiles, unavailable_options = set(), set(), {}, set()
         ranked = None
         targets = {None} if mode == "project_level" else set(codes)
 
         for _ in range(MAX_TOOL_CALLS):
-            eligible = self._best_by_target(ranked or [], mode)
+            eligible = self._options_by_target(ranked or [], mode)
+            primary_ids = {rows[0]["provider_id"] for rows in eligible.values()}
             options = []
             if not search_modes:
                 next_search = "tag_only"
-            elif ("portfolio_and_capabilities" not in search_modes and eligible.keys() != targets
+            elif ("portfolio_and_capabilities" not in search_modes
+                  and (eligible.keys() != targets or (mode == "project_level"
+                       and len(eligible.get(None, [])) < OPTIONS_PER_TARGET))
                   and (not found or ranked is not None)):
                 next_search = "portfolio_and_capabilities"
             else:
@@ -192,7 +237,11 @@ class AgentService:
                                      search_mode=_choice([next_search])))
             if found and ranked is None:
                 options.append(_spec("rank_candidates", "Rank all returned provider IDs."))
-            inspect_ids = sorted({row["provider_id"] for row in eligible.values()} - profiles.keys())
+            inspect_ids = sorted(primary_ids - profiles.keys())
+            optional_inspection = not inspect_ids and not options
+            if optional_inspection:
+                inspect_ids = sorted({row["provider_id"] for rows in eligible.values() for row in rows[1:]}
+                                     - profiles.keys() - unavailable_options)
             if inspect_ids:
                 options.append(_spec("inspect_provider", "Verify the provider and its owned evidence.",
                                      provider_id=_choice(inspect_ids)))
@@ -202,7 +251,7 @@ class AgentService:
             try:
                 decision = self.model.choose(history, options)
                 if decision is None:
-                    return finish("failed", "توقف النموذج قبل إكمال خطوات المطابقة المتاحة.")
+                    raise ModelError("Model stopped before tool inspection.")
                 call_id, name, args = decision
                 allowed = {option["function"]["name"]: option["function"]["parameters"]
                            for option in options}
@@ -212,6 +261,8 @@ class AgentService:
                     raise ModelError("Model requested an unavailable action.")
             except ModelError as exc:
                 emit("evaluate", "تعذر اختيار خطوة المطابقة.", str(exc), status="failed")
+                if optional_inspection:
+                    break
                 return finish("failed", "تعذر اختيار خطوة المطابقة.")
             except (ValueError, TypeError):
                 return finish("failed", "تعذر اختيار خطوة المطابقة.")
@@ -230,19 +281,24 @@ class AgentService:
                 else:
                     provider_id = args["provider_id"]
                     output = matching_tools.inspect_provider(provider_id)
-                    for row in eligible.values():
-                        if row["provider_id"] == provider_id:
-                            _recommendation(row, output, mode)
+                    for rows in eligible.values():
+                        for row in rows:
+                            if row["provider_id"] == provider_id:
+                                _recommendation(row, output, mode, self.catalog)
                     profiles[provider_id] = output
             except (sqlite3.Error, OSError, KeyError, TypeError, ValueError, RuntimeError):
                 emit("failed_tool", "تعذر تنفيذ أداة المطابقة.", tool=name, status="failed")
+                if optional_inspection:
+                    unavailable_options.add(args["provider_id"])
+                    continue
                 return finish("failed", "تعذر إكمال المطابقة.")
 
             event_type = ("search_revised" if name == "search_providers"
                           and args["search_mode"] == "portfolio_and_capabilities" else "tool_call")
             count = len(output) if isinstance(output, list) else len(output["portfolio"])
             emit(event_type, f"اكتمل تنفيذ {name}. عدد السجلات: {count}.",
-                 "تم توسيع البحث بعد تقييم النتائج الأولية." if event_type == "search_revised" else "",
+                 ("توسيع البحث للعثور على خيار آخر يمكن مقارنته." if eligible.keys() == targets
+                  else "تم توسيع البحث بعد تقييم النتائج الأولية.") if event_type == "search_revised" else "",
                  tool=name)
             if name == "rank_candidates":
                 count = sum(row["eligible_primary"] and row["technical_fit_score"] >= SUFFICIENCY_SCORE
@@ -258,23 +314,25 @@ class AgentService:
 
         if found and ranked is None:
             return finish("failed", "توقفت المطابقة قبل ترتيب نتائج البحث.")
-        if any(row["provider_id"] not in profiles
-               for row in self._best_by_target(ranked or [], mode).values()):
+        eligible = self._options_by_target(ranked or [], mode)
+        if any(rows[0]["provider_id"] not in profiles for rows in eligible.values()):
             return finish("failed", "توقفت المطابقة قبل التحقق من أدلة المرشحين.")
 
-        verified_targets = set()
         try:
-            for row in ranked or []:
-                target = row["target_service_code"]
-                if (target not in verified_targets and row["eligible_primary"]
-                        and row["technical_fit_score"] >= SUFFICIENCY_SCORE
-                        and row["provider_id"] in profiles):
-                    recommendations.append(_recommendation(row, profiles[row["provider_id"]], mode))
-                    verified_targets.add(target)
+            for rows in eligible.values():
+                for index, row in enumerate(rows):
+                    profile = profiles.get(row["provider_id"])
+                    if profile is None:
+                        continue
+                    recommendation = _recommendation(row, profile, mode, self.catalog)
+                    if index > 0:
+                        recommendation["recommendation_type"] = "alternative"
+                        recommendation["tradeoffs"].insert(0, _compare_options(rows[0], row, profiles))
+                    recommendations.append(recommendation)
         except ValueError:
             recommendations.clear()
-            return finish("failed", "تعذر التحقق من ملكية الأدلة.")
-        if verified_targets == targets:
+            return finish("failed", "تعذر التحقق من أدلة المرشحين.")
+        if eligible.keys() == targets:
             return finish("completed", "اكتملت المطابقة بناءً على الأدلة المتاحة.")
         if recommendations:
             return finish("partial_results", "توجد نتائج موثقة لبعض الخدمات المعتمدة.")

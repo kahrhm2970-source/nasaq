@@ -39,7 +39,12 @@ const services = {
   'exhibition.lighting': 'الإضاءة',
 }
 const constraintLabels = { city: 'الموقع', budget: 'الميزانية', deadline: 'المهلة', availability: 'التوفّر' }
-const constraintStatuses = { met: 'مستوفى', failed: 'غير مستوفى', unknown: 'غير مؤكد' }
+const constraintStatuses = {
+  budget: { met: 'يحتاج عرض سعر', unknown: 'يحتاج عرض سعر', failed: 'يتجاوز الميزانية' },
+  availability: { met: 'متاح حسب السجل', unknown: 'التوفّر غير مؤكد', failed: 'يتأخر عن البدء' },
+  city: { met: 'يغطي مدينة المشروع', unknown: 'الموقع غير مؤكد', failed: 'خارج نطاق التغطية' },
+  deadline: { met: 'ضمن المهلة حسب السجل', unknown: 'مدة التنفيذ غير مؤكدة', failed: 'يتجاوز المهلة' },
+}
 const resultStates = {
   completed: 'تمت المطابقة',
   partial_results: 'تطابق جزئي',
@@ -298,31 +303,56 @@ function ProviderIcon({ type }) {
   return <span className={`provider-icon ${type === 'primary' ? 'primary' : ''}`}><Icon size={24} /></span>
 }
 
-function ProviderCard({ provider, onSelect }) {
+function ConstraintCard({ name, check }) {
+  if (!check) return null
+  const status = constraintStatus(check)
+  const style = name === 'budget' && status === 'met' ? 'unknown' : status
+  return (
+    <div className={`constraint-card ${style}`} data-constraint={name}>
+      <h3>{constraintLabels[name]}</h3>
+      <strong>{constraintStatuses[name][status]}</strong>
+      {check.note && <p>{check.note}</p>}
+    </div>
+  )
+}
+
+function ProviderCard({ provider, hasComparison, onSelect }) {
   const primary = provider.recommendation_type === 'primary'
   const score = provider.technical_fit_score
+  const closest = provider.target_service_code
+    ? `الأقرب لخدمة ${serviceLabel(provider.target_service_code)}`
+    : 'الخيار الأقرب حسب البيانات'
+  const role = primary ? (hasComparison ? closest : 'مطابقة أساسية') : 'خيار إضافي للمقارنة'
   const coverage = provider.covered_service_codes || []
   const evidence = provider.refs_evidence || []
   const evidenceDetails = provider.portfolio_evidence || []
-  const checks = Object.entries(provider.constraint_checks || {})
-  const failsConstraint = checks.some(([, check]) => constraintStatus(check) === 'failed')
+  const checks = provider.constraint_checks || {}
+  const failsConstraint = Object.values(checks).some(check => constraintStatus(check) === 'failed')
+  const evidenceReason = provider.reasons?.find(reason => (
+    evidenceDetails.some(work => reason.includes(`«${work.title}»`))
+  ))
+  const reason = evidenceReason || (evidenceDetails[0] && `من الأعمال السابقة «${evidenceDetails[0].title}»`)
   return (
     <article className={`provider-card ${primary ? 'primary' : ''}`}>
       <div className="provider-heading">
         <ProviderIcon type={provider.recommendation_type} />
-        <div><h2>{provider.name}</h2><p>{primary ? 'مطابقة أساسية' : 'بديل مقترح'}</p></div>
-        {typeof score === 'number' && <span className="score">ملاءمة {arNumber.format(score * 100)}٪</span>}
+        <div><h2>{provider.name}</h2><p>{role}</p></div>
+        {typeof score === 'number' && <span className="score">ملاءمة فنية {arNumber.format(score * 100)}٪</span>}
       </div>
-      {evidenceDetails[0] && <p className="provider-summary">من الأعمال السابقة «{evidenceDetails[0].title}»</p>}
+      {reason && <div className="match-reason"><h3>لماذا هذا الترشيح؟</h3><p>{reason}</p></div>}
+      {provider.difference_note && <p className="option-comparison">{provider.difference_note}</p>}
       {coverage.length > 0 && <ul className="service-list" aria-label="الخدمات المغطاة">{coverage.map(code => <li key={code}>{serviceLabel(code)}</li>)}</ul>}
       {provider.gap_service_codes?.length > 0 && <p className="gap-text">خدمات غير مغطاة · {provider.gap_service_codes.map(serviceLabel).join('، ')}</p>}
+      <div className="checks">
+        <ConstraintCard name="budget" check={checks.budget} />
+        <ConstraintCard name="availability" check={checks.availability} />
+      </div>
       <details>
-        <summary>الأدلة والقيود <ChevronDown size={16} /></summary>
-        {provider.reasons?.length > 0 && <ul className="detail-list">{provider.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul>}
-        <div className="checks">{checks.map(([name, check]) => {
-          const status = constraintStatus(check)
-          return <div key={name}><span>{constraintLabels[name] || name}</span><strong className={status}>{constraintStatuses[status] || status}</strong></div>
-        })}</div>
+        <summary>الأدلة والقيود <ChevronDown size={16} aria-hidden="true" /></summary>
+        <div className="checks">
+          <ConstraintCard name="city" check={checks.city} />
+          <ConstraintCard name="deadline" check={checks.deadline} />
+        </div>
         {evidenceDetails.length > 0 && (
           <div className="evidence">
             <strong>أعمال سابقة في الدليل</strong>
@@ -332,7 +362,6 @@ function ProviderCard({ provider, onSelect }) {
           </div>
         )}
         {evidence.length > 0 && <p className="evidence">مراجع الأعمال <bdi>{evidence.join('، ')}</bdi></p>}
-        {provider.difference_note && <p className="subtle">{provider.difference_note}</p>}
       </details>
       {failsConstraint
         ? <p className="gap-text">هذا البديل لا يستوفي أحد قيود المشروع.</p>
@@ -382,7 +411,11 @@ function Results({ result, onSelect, revisit, newProject, canReview }) {
             <div className="notice"><Info size={20} /><div><h2>لم نجد تطابقًا موثّقًا</h2><p>راجع قيود البدائل قبل الاختيار.</p></div></div>
           )}
           {recommendations.length
-            ? recommendations.map(row => <ProviderCard key={`${row.provider_id}-${row.target_service_code}`} provider={row} onSelect={onSelect} />)
+            ? recommendations.map(row => (
+                <ProviderCard key={`${row.provider_id}-${row.target_service_code}`} provider={row} onSelect={onSelect}
+                  hasComparison={recommendations.some(option => option.recommendation_type === 'alternative'
+                    && option.target_service_code === row.target_service_code)} />
+              ))
             : <div className="empty-state"><span className="accent-icon"><Search size={24} /></span>
                 <h2>{resultStates[result.status_run] || 'لا توجد نتائج'}</h2>
                 <p>{result.stop_reason_ar || 'بإمكانك مراجعة احتياجاتك أو بدء مشروع جديد.'}</p>

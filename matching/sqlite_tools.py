@@ -59,15 +59,16 @@ class ProjectRepository(ReadOnlyRepository):
         return entries
 
 
+def constraint_context(project: dict) -> dict:
+    return dict(project, minimum_price_is_estimate=True)
+
+
 class MatchingTools:
     def __init__(self, db_path: str | os.PathLike):
         self.db_path = os.fspath(db_path)
 
     def _repo(self, project: dict) -> ProjectRepository:
-        project = dict(project, minimum_price_is_estimate=True)
-        if project.get("mode_matching") == "level_service":
-            project["budget_sar"] = None
-        return ProjectRepository(self.db_path, project)
+        return ProjectRepository(self.db_path, constraint_context(project))
 
     def search_providers(self, project: dict, search_mode: SearchMode) -> list[dict]:
         repo = self._repo(project)
@@ -83,10 +84,22 @@ class MatchingTools:
 
     def rank_candidates(self, project: dict, candidate_ids: list[str]) -> list[dict]:
         policy = f"{project['project_type']}_v1"
-        rows = tools.rank_candidates(project["id"], sorted(set(candidate_ids)),
-                                     policy if policy in POLICIES else "documentary_v1",
-                                     repo=self._repo(project))
-        return [row for row in rows if not has_failed(row["constraint_checks"])]
+        repo = self._repo(project)
+        profiles = {provider_id: repo.get_provider(provider_id) for provider_id in set(candidate_ids)}
+        rows = tools.rank_candidates(project["id"], sorted(profiles),
+                                     policy if policy in POLICIES else "documentary_v1", repo=repo)
+        rows = [row for row in rows if not has_failed(row["constraint_checks"])]
+
+        def order(row):
+            profile = profiles[row["provider_id"]]
+            minimum = profile["price_min_sar"]
+            availability = profile["available_from_days"]
+            known_fit = sum(check["status"] == "met" for check in row["constraint_checks"].values())
+            return (not row["eligible_primary"], -(row["technical_fit_score"] or 0), -known_fit,
+                    minimum is None, minimum or 0, availability is None, availability or 0,
+                    row["provider_id"], row["target_service_code"] or "")
+
+        return sorted(rows, key=order)
 
     def search_alternatives(self, project: dict,
                             strategy: Literal["other_city", "partial_scope"]) -> list[dict]:

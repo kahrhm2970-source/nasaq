@@ -1,55 +1,82 @@
-"""constraint_checks: each of the 4 contract constraints is met | failed | unknown.
-`unknown` is shown to the user and is NEVER treated as met or failed."""
+"""Evaluate the four contract constraints against the directory records."""
 from __future__ import annotations
+
+
+_CITIES = {"Riyadh": "الرياض", "Jeddah": "جدة", "Dammam": "الدمام", "Khobar": "الخبر"}
+_DIGITS = str.maketrans("0123456789,.", "٠١٢٣٤٥٦٧٨٩٬٫")
+
+
+def number_ar(value) -> str:
+    return f"{value:,.2f}".rstrip("0").rstrip(".").translate(_DIGITS)
 
 
 def _c(status: str, note: str) -> dict:
     return {"status": status, "note": note}
 
 
+def _budget(provider: dict, project: dict) -> dict:
+    minimum = provider.get("price_min_sar")
+    cap = project.get("budget_sar") if project.get("mode_matching") != "level_service" else None
+    budget = f"ميزانية المشروع {number_ar(cap)} ريال. " if cap is not None else ""
+    if minimum is None:
+        return _c("unknown", budget + "لا يوجد سعر مسجّل للمزوّد. يلزم عرض سعر للنطاق المطلوب.")
+    prices = budget + f"الحد الأدنى المسجّل {number_ar(minimum)} ريال. "
+    if cap is not None and minimum > cap:
+        return _c("failed", prices + f"الحد الأدنى يتجاوز الميزانية بـ{number_ar(minimum - cap)} ريال.")
+    if cap is not None and minimum < cap:
+        prices += f"الفارق بين الميزانية والحد الأدنى {number_ar(cap - minimum)} ريال. "
+    status = "unknown" if cap is None or project.get("minimum_price_is_estimate") else "met"
+    return _c(status, prices + "التكلفة النهائية تحتاج عرض سعر للنطاق المطلوب.")
+
+
+def _availability(provider: dict, project: dict) -> dict:
+    available = provider.get("available_from_days")
+    start = project.get("start_in_days")
+    if available is None:
+        return _c("unknown", "لا توجد بيانات توفّر مسجّلة لهذا المزوّد.")
+    recorded = f"التوفّر المسجّل بعد {number_ar(available)} يومًا. " if available else "التوفّر المسجّل يبدأ اليوم. "
+    if start is None:
+        missing = "حددت شهر البدء. يلزم تحديد اليوم لمقارنة التوفّر." if project.get("start_month") else "يلزم موعد بدء لمقارنة التوفّر."
+        return _c("unknown", recorded + missing)
+    target = f"موعد بدء المشروع بعد {number_ar(start)} يومًا." if start else "موعد بدء المشروع اليوم."
+    return _c("met" if available <= start else "failed", recorded + target)
+
+
+def _city(provider: dict, project: dict) -> dict:
+    project_city = project.get("city")
+    provider_city = provider.get("city")
+    areas = provider.get("cities_served", [])
+    if not project_city:
+        return _c("unknown", "مدينة المشروع غير محددة.")
+    if not provider_city and not areas:
+        return _c("unknown", "لا توجد بيانات مدينة لهذا المزوّد.")
+    city = _CITIES.get(project_city, project_city)
+    if provider_city == project_city:
+        return _c("met", f"مقر المزوّد في {city} حسب الدليل.")
+    if project_city in areas:
+        return _c("met", f"المزوّد يعلن تغطية {city} حسب الدليل.")
+    return _c("failed", f"تغطية {city} غير مسجّلة لهذا المزوّد.")
+
+
+def _deadline(provider: dict, project: dict) -> dict:
+    lead = provider.get("lead_time_days")
+    deadline = project.get("deadline_days")
+    if lead is None:
+        return _c("unknown", "مدة تنفيذ المزوّد غير مسجّلة.")
+    recorded = f"مدة التنفيذ المسجّلة {number_ar(lead)} يومًا. "
+    if deadline is None:
+        return _c("unknown", recorded + "مهلة المشروع غير محددة.")
+    return _c("met" if lead <= deadline else "failed", recorded + f"المهلة المطلوبة {number_ar(deadline)} يومًا.")
+
+
 def check_constraints(provider: dict, project: dict) -> dict:
-    # budget
-    if project.get("budget_sar") is None or provider.get("price_min_sar") is None:
-        budget = _c("unknown", "السعر غير مثبت (قد يتطلب عرضاً مخصصاً)")
-    elif provider["price_min_sar"] <= project["budget_sar"]:
-        if project.get("minimum_price_is_estimate"):
-            budget = _c("unknown", "الحد الأدنى المعلن لا يثبت تكلفة النطاق المطلوب")
-        else:
-            budget = _c("met", "الحد الأدنى المعلن ضمن الميزانية")
-    else:
-        budget = _c("failed", "الحد الأدنى المعلن أعلى من الميزانية")
-
-    # availability
-    if provider.get("available_from_days") is None or project.get("start_in_days") is None:
-        availability = _c("unknown", "لا يوجد تاريخ توفر مؤكد")
-    elif provider["available_from_days"] <= project["start_in_days"]:
-        availability = _c("met", "التوفر المعلن يسبق موعد البدء")
-    else:
-        availability = _c("failed", "التوفر المعلن بعد موعد البدء")
-
-    # city (declared coverage is a record point, not availability)
-    pc = project.get("city")
-    if not pc:
-        city = _c("unknown", "مدينة المشروع غير محددة")
-    elif not provider.get("city") and not provider.get("cities_served"):
-        city = _c("unknown", "لا توجد بيانات مدينة للجهة")
-    elif provider.get("city") == pc:
-        city = _c("met", f"مقرها في {pc} حسب السجل")
-    elif pc in provider.get("cities_served", []):
-        city = _c("met", f"مقرها في {provider.get('city')} وتعلن تغطية {pc}؛ الترتيبات غير مؤكدة")
-    else:
-        city = _c("failed", f"لا تعلن تغطية {pc}")
-
-    # deadline
-    if provider.get("lead_time_days") is None or project.get("deadline_days") is None:
-        deadline = _c("unknown", "مدة التنفيذ غير مثبتة")
-    elif provider["lead_time_days"] <= project["deadline_days"]:
-        deadline = _c("met", "مدة التنفيذ المعلنة ضمن الموعد")
-    else:
-        deadline = _c("failed", "مدة التنفيذ المعلنة تتجاوز الموعد")
-
-    return {"budget": budget, "availability": availability, "city": city, "deadline": deadline}
+    return {
+        "budget": _budget(provider, project),
+        "availability": _availability(provider, project),
+        "city": _city(provider, project),
+        "deadline": _deadline(provider, project),
+    }
 
 
 def has_failed(checks: dict) -> bool:
-    return any(v["status"] == "failed" for v in checks.values())
+    return any(value["status"] == "failed" for value in checks.values())

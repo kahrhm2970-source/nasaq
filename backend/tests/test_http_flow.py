@@ -65,7 +65,11 @@ def test_http_new_agent_analyzes_matches_and_persists():
                 assert result["recommendations"][0]["provider_id"] == "PROV-011C"
                 assert result["recommendations"][0]["refs_evidence"] == ["PF-011C-01"]
                 evidence, = result["recommendations"][0]["portfolio_evidence"]
-                assert evidence == {"id": "PF-011C-01", "title": "مونتاج وثائقي (تجريبي)", "year": 2024}
+                assert evidence == {"id": "PF-011C-01", "title": "مونتاج وثائقي (تجريبي)", "year": 2024,
+                                    "delivery": "specialist", "service_codes": ["editing.film"]}
+                values = result["recommendations"][0]["constraint_values"]
+                assert values["budget_sar"] is None and values["minimum_price_sar"] is None
+                assert values["available_from_days"] is None and values["provider_city"] == "Riyadh"
                 assert result["is_synthetic_demo"]
             else:
                 assert result["recommendations"] == []
@@ -183,3 +187,48 @@ def test_analysis_exposes_and_stores_action_film_constraints(tmp_path):
         assert exact["start_in_days"] == 0 and exact["start_month"] is None
     with session(path) as conn:
         assert conn.execute("SELECT COUNT(*) FROM projects").fetchone()[0] == original_projects + 2
+
+
+def test_action_match_compares_verified_options_and_budget(tmp_path):
+    from agent.demo import DemoModel
+    from agent.service import AgentService
+
+    class ActionFilmModel(DemoModel):
+        def analyze(self, request, catalog):
+            return {
+                "project_type": "action_film", "city": "Jeddah", "delivery_preference": "end_to_end",
+                "budget_sar": 100_000, "deadline_days": 60, "start_in_days": 21,
+                "requirements": [{"service_code": code, "source": "explicit", "state": "proposed"}
+                                 for code in ("film.directing", "film.cinematography", "film.editing")],
+            }
+
+    app = create_app(db_path=str(tmp_path / "demo-showcase.sqlite"))
+    app.state.service.agent_service = AgentService(ActionFilmModel())
+    with TestClient(app) as client:
+        def match(**constraints):
+            response = client.post("/api/projects/analyze", json={"description": "فيلم أكشن في جدة", **constraints})
+            assert response.status_code == 201
+            project = response.json()
+            path = f"/api/projects/{project['project_id']}"
+            status = client.put(path + "/requirements", json={"requirements": [
+                {"code": requirement["code"], "state": "confirmed"} for requirement in project["requirements"]
+            ]})
+            assert status.status_code == 200
+            response = client.post(path + "/match")
+            assert response.status_code == 200, response.text
+            result = response.json()
+            assert client.get(f"/api/matching-runs/{result['run_id']}").json()["result"] == result
+            return result
+
+        result = match()
+        best, other = result["recommendations"]
+        assert (best["provider_id"], best["recommendation_type"]) == ("DEMO-ACT-01", "primary")
+        assert (other["provider_id"], other["recommendation_type"]) == ("DEMO-ACT-02", "alternative")
+        assert "المنعطف الأخير" in best["reasons"][0]
+        assert "٢٤٬٠٠٠ ريال" in other["difference_note"] and "٥ أيام" in other["difference_note"]
+        assert best["constraint_checks"]["budget"]["status"] == "unknown"
+        assert "٣٢٬٠٠٠ ريال" in best["constraint_checks"]["budget"]["note"]
+        assert best["constraint_checks"]["availability"]["status"] == "met"
+        assert "١٢ يومًا" in best["constraint_checks"]["availability"]["note"]
+        assert [row["provider_id"] for row in match(start_in_days=8)["recommendations"]] == ["DEMO-ACT-02"]
+        assert match(budget_sar=25_000)["status_run"] == "no_suitable_match"
