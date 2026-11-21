@@ -28,6 +28,8 @@ const services = {
   'film.sound_post': 'معالجة الصوت',
   'film.color_grading': 'تصحيح الألوان',
   'film.music_composition': 'تأليف الموسيقى',
+  'film.subtitling': 'الترجمة النصية',
+  'film.motion_graphics': 'الرسوم المتحركة',
   'film.directing': 'الإخراج',
   'film.production_management': 'إدارة الإنتاج',
   'film.production_logistics': 'لوجستيات الإنتاج',
@@ -37,6 +39,14 @@ const services = {
   'exhibition.fabrication': 'تصنيع وتجهيز وحدات العرض',
   'exhibition.installation': 'التركيب',
   'exhibition.lighting': 'الإضاءة',
+  'exhibition.curatorial': 'تنسيق المحتوى المعروضي',
+  'exhibition.transport': 'نقل التجهيزات',
+  'exhibition.wayfinding': 'لوحات التوجيه',
+  'exhibition.interactive_media': 'وسائط تفاعلية',
+  'exhibition.exhibit_mounting': 'تثبيت المعروضات',
+  'exhibition.conservation_support': 'دعم حفظ القطع',
+  'exhibition.graphic_production': 'إنتاج المواد الرسومية',
+  'exhibition.project_logistics': 'لوجستيات تنفيذ المعرض',
 }
 const constraintLabels = { city: 'الموقع', budget: 'الميزانية', deadline: 'المهلة', availability: 'التوفّر' }
 const constraintStatuses = {

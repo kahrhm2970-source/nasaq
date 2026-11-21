@@ -14,6 +14,7 @@ from matching.sqlite_tools import ENGINE_MODES, MatchingTools
 from nasaq_contract.validation import REQUIREMENT_SOURCES, REQUIREMENT_STATES, confirmed_service_codes
 
 from .event_logger import EventLogger
+from .grounding import requirement_excerpt, source_segments
 from .model import ModelError, OpenAIModel
 
 REFERENCE = Path(__file__).resolve().parents[1] / "02_Synthetic_Data/derived/pdf_reference_data.json"
@@ -133,15 +134,16 @@ class AgentService:
             rows = proposal["requirements"]
             requirements = self._requirements(rows, REQUIREMENT_STATES - {"confirmed"})
             grounded, dropped = [], False
+            segments = source_segments(description)
             for original, requirement in zip(rows, requirements):
-                quote = original.get("evidence_quote")
-                valid_quote = isinstance(quote, str) and bool(quote.strip()) and quote in description
                 explicit = requirement["source"] == "explicit"
-                if ((explicit and "evidence_quote" in original and not valid_quote)
+                excerpt = requirement_excerpt(description, segments, original) if explicit else None
+                has_evidence = "evidence_quote" in original or "evidence_segment" in original
+                if ((explicit and has_evidence and excerpt is None)
                         or (not explicit and requirement["state"] in {"completed", "excluded"})):
                     dropped = True
                     continue
-                grounded.append(dict(requirement, evidence_quote=quote if explicit and valid_quote else None))
+                grounded.append(dict(requirement, evidence_quote=excerpt))
             unmapped = proposal.get("unmapped_requirements") or []
             unmapped = list(dict.fromkeys(quote for quote in unmapped if isinstance(quote, str)
                                           and quote.strip() and quote in description))
