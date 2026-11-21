@@ -109,7 +109,7 @@ svg { flex-shrink: 0; vertical-align: middle; }
 .start-card h2 { margin: 15px 0 4px; font-size: 2rem; font-weight: 900; }
 .subtle { color: var(--muted); }
 .start-card form { margin-top: 25px; }
-.start-card label, .field-label, .mode-field legend { display: block; margin-bottom: 8px; font-weight: 800; color: var(--ink); }
+.start-card label, .mode-field legend { display: block; margin-bottom: 8px; font-weight: 800; color: var(--ink); }
 .textarea-wrap { border: 1px solid #dfd7c8; background: #fbf9f4; border-radius: 16px; padding: 12px 12px 7px; }
 .textarea-wrap:focus-within { border-color: var(--teal); box-shadow: 0 0 0 2px #32625c22; }
 textarea { display: block; width: 100%; min-height: 120px; resize: vertical; color: var(--ink); border: 0; outline: 0 !important; background: transparent; padding: 3px; line-height: 1.65; }
@@ -176,6 +176,8 @@ select { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid v
 .project-context dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 14px; margin: 14px 0 0; }
 .project-context dt { color: var(--muted); font-size: .85rem; }
 .project-context dd { font-weight: 800; margin: 3px 0 0; }
+.project-type { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 9px; }
+.project-type .text-button { margin: 0; min-height: 32px; font-size: .84rem; padding: 2px 4px; }
 .notice, .error { padding: 13px; display: flex; align-items: flex-start; gap: 9px; border-radius: 13px; background: var(--teal-soft); color: #2b514b; }
 .notice.compact { padding: 8px; margin-top: 12px; font-size: .83rem; align-items: center; }
 .error { color: #7d3324; background: #f8e4de; margin-bottom: 16px; }

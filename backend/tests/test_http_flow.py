@@ -140,6 +140,7 @@ def test_analysis_exposes_and_stores_action_film_constraints(tmp_path):
         def analyze(self, request, catalog):
             return {
                 "project_type": "action_film",
+                "project_type_label_ar": "فيلم أكشن",
                 "city": "Jeddah",
                 "budget_sar": 100_000,
                 "deadline_days": 60,
@@ -170,6 +171,7 @@ def test_analysis_exposes_and_stores_action_film_constraints(tmp_path):
         assert {k: proposal[k] for k in expected} == expected
         assert {k: stored[k] for k in expected} == expected
         assert proposal["mode_matching"] is None
+        assert proposal["project_type_label_ar"] == "فيلم أكشن"
         suggestion, = proposal["requirements"]
         assert (suggestion["origin"], suggestion["state"]) == ("inferred", "proposed")
         assert client.post(f"/api/projects/{proposal['project_id']}/match").status_code == 409

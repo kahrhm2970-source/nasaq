@@ -94,6 +94,7 @@ class MatchingService:
         deadline = _opt_number(body, "deadline_days", integer=True)
         start = _opt_number(body, "start_in_days", integer=True)
         start_month = None
+        project_type_label = None
 
         project_id = f"PRJ-{uuid.uuid4().hex[:8].upper()}"
         labels = {}
@@ -103,6 +104,7 @@ class MatchingService:
             except ModelError as exc:
                 raise ApiError(502, "agent_analysis_failed", str(exc)) from exc
             ptype = proposal["project_type"]
+            project_type_label = proposal.get("project_type_label_ar")
             question = proposal["clarifying_question"]
             mode = ENGINE_MODES.get(DELIVERY_MODES.get(proposal["delivery_preference"]))
             city = city or proposal["city"]
@@ -143,7 +145,8 @@ class MatchingService:
             conn.executemany(
                 "INSERT INTO requirements_project(project_id,service_code,origin,state,note) VALUES (?,?,?,?,?)",
                 [(project_id, r.code, r.origin, r.state, r.note) for r in requirements])
-        return {"project_id": project_id, "project_type": ptype, "city": city,
+        return {"project_id": project_id, "project_type": ptype,
+                "project_type_label_ar": project_type_label, "city": city,
                 "budget_sar": budget, "deadline_days": deadline, "start_in_days": start,
                 "start_month": start_month, "mode_matching": mode, "requirements": [r.to_dict() for r in requirements],
                 "clarifying_question": question, "needs_confirmation": True}
