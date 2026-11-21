@@ -140,9 +140,10 @@ def test_sqlite_tool_failure_is_logged_without_providers(tmp_path):
     assert not path.exists()
 
 
-def test_openai_function_call_protocol_with_stubbed_http(database, monkeypatch):
+@pytest.mark.parametrize("model_name", ["gpt-4.1-mini", "gpt-6-luna"])
+def test_openai_function_call_protocol_with_stubbed_http(database, monkeypatch, model_name):
     model = object.__new__(OpenAIModel)
-    model.key, model.model = "test-key", "test-model"
+    model.key, model.model = "test-key", model_name
     calls = []
 
     class Response:
@@ -176,6 +177,9 @@ def test_openai_function_call_protocol_with_stubbed_http(database, monkeypatch):
     assert result["run_status"] == "completed"
     assert len(calls) == 4
     assert all(call["tool_choice"] == "required" for call in calls[1:])
+    assert "reasoning_effort" not in calls[0]
+    expected_effort = "none" if model_name == "gpt-6-luna" else None
+    assert all(call.get("reasoning_effort") == expected_effort for call in calls[1:])
     response_format = calls[0]["response_format"]["json_schema"]
     assert response_format["strict"] is True
     fields = response_format["schema"]["properties"]
