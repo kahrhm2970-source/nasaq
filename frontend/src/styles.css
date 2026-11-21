@@ -158,7 +158,9 @@ textarea::placeholder { color: #68756d; }
 .section-icon { display: grid; place-items: center; width: 39px; height: 39px; border-radius: 12px; background: #f0ede5; color: var(--teal); }
 .inferred .section-icon { background: var(--accent-soft); color: var(--accent-dark); }
 .completed .section-icon { background: var(--teal-soft); }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.requirement-list { display: flex; flex-wrap: wrap; gap: 10px; padding: 0; margin: 0; list-style: none; }
+.requirement-list:has(.requirement-note) { display: grid; }
+.requirement-note { color: var(--muted); font-size: .91rem; margin: 4px 3px 0; overflow-wrap: anywhere; }
 .chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px 6px; min-height: 37px; border-radius: 10px; border: 1px solid #e8e0d5; background: #f8f5ee; color: #454f4b; font-weight: 700; font-size: .91rem; }
 .chip:hover { border-color: #96b4ad; }
 .chip.active { color: #284f48; background: var(--teal-soft); border-color: #d0e5dc; }
@@ -202,6 +204,7 @@ details[open] summary svg { transform: rotate(180deg); }
 .activity li:last-child { border-bottom: 0; }
 .event-dot { display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; flex-shrink: 0; color: var(--teal); background: var(--teal-soft); }
 .event-dot.failed { color: #a4442f; background: #f8e4de; }
+.event-dot.waiting, .event-dot.unknown { color: #5c5a50; background: #f0ede5; }
 .activity .text-button { margin-top: 9px; padding: 4px 0; }
 .empty-state { color: var(--muted); }
 .empty-state h2 { color: var(--ink); margin: 12px 0 3px; font-size: 1.5rem; }

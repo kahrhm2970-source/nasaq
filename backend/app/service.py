@@ -103,7 +103,7 @@ class MatchingService:
                 raise ApiError(502, "agent_analysis_failed", str(exc)) from exc
             ptype = proposal["project_type"]
             question = proposal["clarifying_question"]
-            mode = None if question else ENGINE_MODES.get(DELIVERY_MODES.get(proposal["delivery_preference"]))
+            mode = ENGINE_MODES.get(DELIVERY_MODES.get(proposal["delivery_preference"]))
             city = city or proposal["city"]
             if budget is None:
                 budget = _opt_number(proposal, "budget_sar")

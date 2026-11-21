@@ -106,3 +106,25 @@ def test_http_weak_search_expands_and_persists_evidence():
         assert recommendation["provider_id"] == "PROV-003F"
         assert recommendation["refs_evidence"]
         assert client.get(f"/api/matching-runs/{result['run_id']}").json()["result"] == result
+
+
+def test_analysis_keeps_specialist_mode_and_role_note_with_clarification():
+    from agent.demo import DemoModel, EDIT_DESCRIPTION
+    from agent.service import AgentService
+
+    class EditingWithQuestion(DemoModel):
+        def analyze(self, request, catalog):
+            proposal = super().analyze(request, catalog)
+            proposal["requirements"][0]["note"] = "المطلوب مونتير مستقل."
+            proposal["clarifying_question"] = "هل لديك موعد تسليم محدد؟"
+            return proposal
+
+    service = new_service(agent_service=AgentService(EditingWithQuestion()))
+    with TestClient(create_app(service=service)) as client:
+        response = client.post("/api/projects/analyze", json={"description": EDIT_DESCRIPTION})
+        assert response.status_code == 201
+        proposal = response.json()
+        assert proposal["mode_matching"] == "level_service"
+        assert proposal["requirements"][0]["note"] == "المطلوب مونتير مستقل."
+        assert proposal["clarifying_question"]
+        assert client.post(f"/api/projects/{proposal['project_id']}/match").status_code == 409
