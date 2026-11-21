@@ -111,8 +111,10 @@ class OpenAIModel:
             raise ModelError("OpenAI did not return a readable project analysis.") from exc
 
     def choose(self, history: list[dict], options: list[dict]) -> tuple | None:
+        # Luna requires reasoning disabled for Chat Completions tool calls.
+        settings = {"reasoning_effort": "none"} if self.model == "gpt-6-luna" else {}
         response = self._complete(history, tools=options, tool_choice="required",
-                                  parallel_tool_calls=False)
+                                  parallel_tool_calls=False, **settings)
         calls = response.get("tool_calls") or []
         if not calls:
             return None

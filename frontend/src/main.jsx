@@ -12,6 +12,7 @@ import '@fontsource/tajawal/800.css'
 import '@fontsource/tajawal/900.css'
 import './styles.css'
 import * as api from './api.js'
+import { activityCopy } from './activity.js'
 
 const example = 'أحتاج متخصصًا مستقلًا للمونتاج فقط لفيلم وثائقي في الرياض.'
 const modes = { level_project: 'جهة واحدة', level_service: 'متخصصون' }
@@ -286,14 +287,15 @@ const activityStates = {
 }
 const unknownActivity = { icon: Info, label: 'الحالة غير محددة', style: 'unknown' }
 
-function ActivityEvent({ event }) {
+function ActivityEvent({ event, resultStatus }) {
+  const [title, detail] = activityCopy(event, resultStatus)
   const { icon: Icon, label, style } = activityStates[event.status] || unknownActivity
   return (
     <li>
       <span className={`event-dot ${style}`} role="img" aria-label={label} title={label}>
         <Icon size={13} aria-hidden="true" />
       </span>
-      <p>{event.summary_ar}</p>
+      <div><p>{title}</p>{detail && <p className="event-detail">{detail}</p>}</div>
     </li>
   )
 }
@@ -323,15 +325,15 @@ function Results({ result, onSelect, revisit, newProject, canReview }) {
               </div>}
         </section>
         <aside className="activity">
-          <h2><Compass size={21} /> نشاط الوكيل</h2>
+          <h2><Compass size={21} aria-hidden="true" /> ماذا فعل الوكيل؟</h2>
           {result.is_simulated === true && <p className="notice compact"><Info size={17} /> نتائج تشغيل تجريبي</p>}
           <ol>
             {(result.events || []).map(event => (
-              <ActivityEvent key={event.sequence} event={event} />
+              <ActivityEvent key={event.sequence} event={event} resultStatus={result.status_run} />
             ))}
           </ol>
           {recommendations.length > 0 && canReview && (
-            <button type="button" className="text-button" onClick={revisit}><ArrowRight size={16} /> تعديل البحث</button>
+            <button type="button" className="text-button" onClick={revisit}><ArrowRight size={16} aria-hidden="true" /> تعديل البحث</button>
           )}
         </aside>
       </div>
