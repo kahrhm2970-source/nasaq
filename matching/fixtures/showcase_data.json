@@ -1,0 +1,88 @@
+{
+  "_note": "Fictional providers and sample constraints for the demo application.",
+  "catalog": [
+    {"code": "film.production_management", "label_ar": "إدارة الإنتاج"},
+    {"code": "film.directing", "label_ar": "الإخراج"},
+    {"code": "film.cinematography", "label_ar": "التصوير السينمائي"},
+    {"code": "film.location_sound", "label_ar": "تسجيل الصوت الميداني"},
+    {"code": "film.color_grading", "label_ar": "تصحيح الألوان"},
+    {"code": "film.sound_post", "label_ar": "معالجة الصوت النهائية"},
+    {"code": "film.music_composition", "label_ar": "تأليف الموسيقى"},
+    {"code": "film.production_logistics", "label_ar": "لوجستيات الإنتاج"},
+    {"code": "exhibition.fabrication", "label_ar": "تصنيع وتجهيز وحدات العرض"}
+  ],
+  "providers": [
+    {
+      "id": "DEMO-ACT-01", "name": "استوديو الكادر السابع للإنتاج (تجريبي)",
+      "city": "Jeddah", "cities_served": ["Jeddah"], "tags": ["action_production"],
+      "model_delivery": "end_to_end", "price_min_sar": 68000, "available_from_days": 12, "lead_time_days": 45,
+      "services": ["scriptwriting.film", "film.production_management", "film.directing", "film.cinematography", "film.location_sound", "editing.film", "film.color_grading", "film.sound_post", "film.music_composition", "film.production_logistics"]
+    },
+    {
+      "id": "DEMO-ACT-02", "name": "شركة روافد المشهد للإنتاج (تجريبية)",
+      "city": "Jeddah", "cities_served": ["Jeddah"], "tags": ["narrative_film"],
+      "model_delivery": "end_to_end", "price_min_sar": 92000, "available_from_days": 7, "lead_time_days": 55,
+      "services": ["film.production_management", "film.directing", "film.cinematography", "film.location_sound", "editing.film", "film.sound_post"]
+    },
+    {
+      "id": "DEMO-ACT-03", "name": "سارة المرسى – مصوّرة سينمائية (تجريبية)",
+      "city": "Jeddah", "cities_served": ["Jeddah"], "tags": ["action_film", "cinematography"],
+      "model_delivery": "specialist", "price_min_sar": 9500, "available_from_days": 6, "lead_time_days": 10,
+      "services": ["film.cinematography"]
+    },
+    {
+      "id": "DEMO-ACT-04", "name": "مازن المشهدي – مونتير أفلام (تجريبي)",
+      "city": "Jeddah", "cities_served": ["Jeddah"], "tags": ["action_film", "editing"],
+      "model_delivery": "specialist", "price_min_sar": 7800, "available_from_days": 5, "lead_time_days": 14,
+      "services": ["editing.film", "film.color_grading"]
+    },
+    {
+      "id": "DEMO-ACT-05", "name": "ريم السَّمعان – مهندسة صوت (تجريبية)",
+      "city": "Jeddah", "cities_served": ["Jeddah"], "tags": ["action_film", "sound"],
+      "model_delivery": "specialist", "price_min_sar": 6200, "available_from_days": 7, "lead_time_days": 10,
+      "services": ["film.location_sound", "film.sound_post"]
+    },
+    {
+      "id": "DEMO-EXH-01", "name": "شركة فسحة الفن للمعارض (تجريبية)",
+      "city": "Jeddah", "cities_served": ["Jeddah"], "tags": ["heritage_exhibition", "exhibition_fabrication"],
+      "model_delivery": "end_to_end", "price_min_sar": 63000, "available_from_days": 8, "lead_time_days": 28,
+      "services": ["exhibition.design", "exhibition.production", "exhibition.fabrication", "exhibition.installation", "exhibition.lighting"]
+    },
+    {
+      "id": "DEMO-EXH-02", "name": "حصة الفانوس – مختصة إضاءة معارض (تجريبية)",
+      "city": "Jeddah", "cities_served": ["Jeddah"], "tags": ["exhibition", "lighting"],
+      "model_delivery": "specialist", "price_min_sar": 5400, "available_from_days": 4, "lead_time_days": 7,
+      "services": ["exhibition.lighting"]
+    },
+    {
+      "id": "DEMO-DOC-01", "name": "دانية الموج – مونتيرة وثائقية (تجريبية)",
+      "city": "Jeddah", "cities_served": ["Jeddah"], "tags": ["documentary", "editing"],
+      "model_delivery": "specialist", "price_min_sar": 6500, "available_from_days": 5, "lead_time_days": 14,
+      "services": ["editing.film", "film.color_grading"]
+    }
+  ],
+  "portfolio": [
+    {"id": "DEMO-PF-A101", "provider_id": "DEMO-ACT-01", "title": "المنعطف الأخير", "project_type": "action_film", "delivery": "end_to_end", "year": 2025,
+     "services": ["scriptwriting.film", "film.production_management", "film.directing", "film.cinematography", "film.location_sound", "editing.film", "film.color_grading", "film.sound_post", "film.music_composition", "film.production_logistics"]},
+    {"id": "DEMO-PF-A102", "provider_id": "DEMO-ACT-01", "title": "دقيقة على الرصيف", "project_type": "action_film", "delivery": "end_to_end", "year": 2024,
+     "services": ["film.production_management", "film.directing", "film.cinematography", "film.location_sound", "editing.film"]},
+    {"id": "DEMO-PF-A201", "provider_id": "DEMO-ACT-02", "title": "ظلّ الميناء", "project_type": "action_film", "delivery": "end_to_end", "year": 2025,
+     "services": ["film.production_management", "film.directing", "film.cinematography", "film.location_sound", "editing.film", "film.sound_post"]},
+    {"id": "DEMO-PF-A202", "provider_id": "DEMO-ACT-02", "title": "العودة قبل الفجر", "project_type": "action_film", "delivery": "end_to_end", "year": 2024,
+     "services": ["film.production_management", "film.directing", "film.cinematography", "film.location_sound", "editing.film"]},
+    {"id": "DEMO-PF-A301", "provider_id": "DEMO-ACT-03", "title": "عبور الواجهة", "project_type": "action_film", "delivery": "specialist", "year": 2025, "services": ["film.cinematography"]},
+    {"id": "DEMO-PF-A302", "provider_id": "DEMO-ACT-03", "title": "نافذة المرفأ", "project_type": "action_film", "delivery": "specialist", "year": 2024, "services": ["film.cinematography"]},
+    {"id": "DEMO-PF-A401", "provider_id": "DEMO-ACT-04", "title": "بعد الإشارة", "project_type": "action_film", "delivery": "specialist", "year": 2025, "services": ["editing.film", "film.color_grading"]},
+    {"id": "DEMO-PF-A402", "provider_id": "DEMO-ACT-04", "title": "خطّ العودة", "project_type": "action_film", "delivery": "specialist", "year": 2024, "services": ["editing.film"]},
+    {"id": "DEMO-PF-A501", "provider_id": "DEMO-ACT-05", "title": "صدى الشارع", "project_type": "action_film", "delivery": "specialist", "year": 2025, "services": ["film.location_sound", "film.sound_post"]},
+    {"id": "DEMO-PF-A502", "provider_id": "DEMO-ACT-05", "title": "نداء آخر الليل", "project_type": "action_film", "delivery": "specialist", "year": 2024, "services": ["film.sound_post"]},
+    {"id": "DEMO-PF-E101", "provider_id": "DEMO-EXH-01", "title": "ذاكرة الساحل", "project_type": "exhibition", "delivery": "end_to_end", "year": 2025,
+     "services": ["exhibition.design", "exhibition.production", "exhibition.fabrication", "exhibition.installation", "exhibition.lighting"]},
+    {"id": "DEMO-PF-E102", "provider_id": "DEMO-EXH-01", "title": "حكايات من البلد", "project_type": "exhibition", "delivery": "end_to_end", "year": 2024,
+     "services": ["exhibition.production", "exhibition.fabrication", "exhibition.installation", "exhibition.lighting"]},
+    {"id": "DEMO-PF-E201", "provider_id": "DEMO-EXH-02", "title": "ضوء على الفنون", "project_type": "exhibition", "delivery": "specialist", "year": 2025, "services": ["exhibition.lighting"]},
+    {"id": "DEMO-PF-E202", "provider_id": "DEMO-EXH-02", "title": "تحت أقواس المدينة", "project_type": "exhibition", "delivery": "specialist", "year": 2024, "services": ["exhibition.lighting"]},
+    {"id": "DEMO-PF-D101", "provider_id": "DEMO-DOC-01", "title": "أصوات من الميناء", "project_type": "documentary", "delivery": "specialist", "year": 2025, "services": ["editing.film", "film.color_grading"]},
+    {"id": "DEMO-PF-D102", "provider_id": "DEMO-DOC-01", "title": "ذاكرة الأبواب الخشبية", "project_type": "documentary", "delivery": "specialist", "year": 2024, "services": ["editing.film"]}
+  ]
+}

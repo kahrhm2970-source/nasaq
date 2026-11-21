@@ -64,6 +64,9 @@ def test_http_new_agent_analyzes_matches_and_persists():
             if expected == "completed":
                 assert result["recommendations"][0]["provider_id"] == "PROV-011C"
                 assert result["recommendations"][0]["refs_evidence"] == ["PF-011C-01"]
+                evidence, = result["recommendations"][0]["portfolio_evidence"]
+                assert evidence == {"id": "PF-011C-01", "title": "مونتاج وثائقي (تجريبي)", "year": 2024}
+                assert result["is_synthetic_demo"]
             else:
                 assert result["recommendations"] == []
                 assert any(event["event_type"] == "search_revised" for event in result["events"])
