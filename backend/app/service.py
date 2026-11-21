@@ -63,6 +63,7 @@ def _opt_number(body: dict, key: str, integer: bool = False):
 class MatchingService:
     def __init__(self, db_path: str, registry_factory: Optional[Callable] = None, analyzer=None, agent_service: AgentService | None = None):
         self.db_path = db_path
+        self.is_synthetic_demo = "demo" in os.path.basename(db_path)
         self.repo = SqliteRepository(db_path)
         self.registry_factory = registry_factory or (lambda repo: build_registry(repo))
         self.analyzer = analyzer or KeywordAnalyzer()
@@ -241,6 +242,14 @@ class MatchingService:
                 self._fail(run_id, "contract_validation_failed", errors)
                 raise ApiError(500, "contract_validation_failed", "result does not satisfy the contract",
                                {"run_id": run_id, "errors": errors})
+            contract["is_synthetic_demo"] = self.is_synthetic_demo
+            for recommendation in contract["recommendations"]:
+                evidence_ids = set(recommendation["refs_evidence"])
+                recommendation["portfolio_evidence"] = [
+                    {key: item[key] for key in ("id", "title", "year")}
+                    for item in self.repo.portfolio_for(recommendation["provider_id"])
+                    if item["id"] in evidence_ids
+                ]
             self._persist(run_id, contract)
         except ApiError:
             raise
@@ -255,7 +264,8 @@ class MatchingService:
                          (utc_now(), json.dumps({"code": code, "detail": detail}, ensure_ascii=False), run_id))
 
     def _persist(self, run_id: str, c: dict) -> None:
-        summary = {"confirmed_requirements": c["confirmed_requirements"],
+        summary = {"is_synthetic_demo": c["is_synthetic_demo"],
+                   "confirmed_requirements": c["confirmed_requirements"],
                    "constraints_and_evidence": c["constraints_and_evidence"]}
         with session(self.db_path) as conn:
             conn.executemany(
@@ -299,7 +309,8 @@ class MatchingService:
             "recommendations": recs,
             "constraints_and_evidence": summary.get("constraints_and_evidence", []),
             "stop_reason_ar": run["stop_reason_ar"], "events": events,
-            "is_simulated": bool(run["is_simulated"])}}
+            "is_simulated": bool(run["is_simulated"]),
+            "is_synthetic_demo": summary.get("is_synthetic_demo", self.is_synthetic_demo)}}
 
     def _project(self, project_id: str) -> dict:
         try:

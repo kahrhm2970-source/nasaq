@@ -115,7 +115,11 @@ svg { flex-shrink: 0; vertical-align: middle; }
 textarea { display: block; width: 100%; min-height: 120px; resize: vertical; color: var(--ink); border: 0; outline: 0 !important; background: transparent; padding: 3px; line-height: 1.65; }
 textarea::placeholder { color: #68756d; }
 .counter { display: block; direction: ltr; text-align: left; color: var(--muted); font-size: .8rem; }
-.example-button { margin-block: 12px 17px; font-size: .88rem; padding: 2px 0; }
+.examples { border: 0; padding: 0; margin: 13px 0 17px; min-width: 0; }
+.examples legend { color: var(--muted); font-weight: 800; font-size: .85rem; margin-bottom: 6px; }
+.examples > div { display: flex; flex-wrap: wrap; gap: 7px; }
+.example-button { border: 1px solid var(--border); border-radius: 9px; background: #faf7f0; color: var(--teal); font-size: .84rem; font-weight: 800; padding: 6px 9px; min-height: 34px; }
+.example-button:hover { border-color: var(--teal); }
 .action {
   display: inline-flex;
   align-items: center;
@@ -179,6 +183,7 @@ select { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid v
 .project-type { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 9px; }
 .project-type .text-button { margin: 0; min-height: 32px; font-size: .84rem; padding: 2px 4px; }
 .notice, .error { padding: 13px; display: flex; align-items: flex-start; gap: 9px; border-radius: 13px; background: var(--teal-soft); color: #2b514b; }
+.demo-directory { margin-bottom: 13px; font-size: .9rem; }
 .notice.compact { padding: 8px; margin-top: 12px; font-size: .83rem; align-items: center; }
 .error { color: #7d3324; background: #f8e4de; margin-bottom: 16px; }
 .provider-card.primary { border-color: #edc3b0; }

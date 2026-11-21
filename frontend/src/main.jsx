@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ArrowLeft, ArrowRight, BookOpen, BriefcaseBusiness, Building2, Check, ChevronDown,
-  CircleHelp, Clapperboard, ClipboardList, Clock3, Compass, ExternalLink, FileCheck2, House,
+  CircleHelp, ClipboardList, Clock3, Compass, ExternalLink, FileCheck2, House,
   Info, LoaderCircle, Menu, Minus, Plus, Search, Sparkles, UserRound, X,
 } from 'lucide-react'
 import '@fontsource/tajawal/400.css'
@@ -13,8 +13,7 @@ import '@fontsource/tajawal/900.css'
 import './styles.css'
 import * as api from './api.js'
 import { activityCopy } from './activity.js'
-
-const example = 'أحتاج متخصصًا مستقلًا للمونتاج فقط لفيلم وثائقي في الرياض.'
+import { projectExamples } from './examples.js'
 const modes = { level_project: 'جهة واحدة', level_service: 'متخصصون' }
 const projectTypes = { documentary: 'فيلم وثائقي', action_film: 'فيلم أكشن', film: 'فيلم', exhibition: 'معرض ثقافي' }
 const cities = { Riyadh: 'الرياض', Jeddah: 'جدة', Dammam: 'الدمام', Khobar: 'الخبر' }
@@ -35,6 +34,7 @@ const services = {
   'exhibition.design': 'تصميم المعرض',
   'exhibition.spatial_design': 'تصميم مساحة المعرض',
   'exhibition.production': 'تجهيز المعرض',
+  'exhibition.fabrication': 'تصنيع وتجهيز وحدات العرض',
   'exhibition.installation': 'التركيب',
   'exhibition.lighting': 'الإضاءة',
 }
@@ -139,9 +139,16 @@ function Home({ description, setDescription, submit, busy }) {
                       placeholder="مثال: أحتاج إلى مونتاج فيلم وثائقي في الرياض…" maxLength={2000} required disabled={busy} />
             <span className="counter">{arNumber.format(description.length)} / {arNumber.format(2000)}</span>
           </div>
-          <button type="button" className="text-button example-button" onClick={() => setDescription(example)} disabled={busy}>
-            <Clapperboard size={16} /> جرّب مثال المونتاج
-          </button>
+          <fieldset className="examples">
+            <legend>أمثلة جاهزة للتجربة</legend>
+            <div>
+              {projectExamples.map(({ label, description: example }) => (
+                <button key={label} type="button" className="example-button" onClick={() => setDescription(example)} disabled={busy}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
           <Action className="full-width" icon={busy ? LoaderCircle : ArrowLeft} disabled={busy || !description.trim()}>
             {busy ? 'جارٍ تحليل المشروع…' : 'حلّل مشروعي'}
           </Action>
@@ -296,6 +303,7 @@ function ProviderCard({ provider, onSelect }) {
   const score = provider.technical_fit_score
   const coverage = provider.covered_service_codes || []
   const evidence = provider.refs_evidence || []
+  const evidenceDetails = provider.portfolio_evidence || []
   const checks = Object.entries(provider.constraint_checks || {})
   const failsConstraint = checks.some(([, check]) => constraintStatus(check) === 'failed')
   return (
@@ -305,7 +313,7 @@ function ProviderCard({ provider, onSelect }) {
         <div><h2>{provider.name}</h2><p>{primary ? 'مطابقة أساسية' : 'بديل مقترح'}</p></div>
         {typeof score === 'number' && <span className="score">ملاءمة {arNumber.format(score * 100)}٪</span>}
       </div>
-      {provider.reasons?.[0] && <p className="provider-summary">{provider.reasons[0]}</p>}
+      {evidenceDetails[0] && <p className="provider-summary">من الأعمال السابقة «{evidenceDetails[0].title}»</p>}
       {coverage.length > 0 && <ul className="service-list" aria-label="الخدمات المغطاة">{coverage.map(code => <li key={code}>{serviceLabel(code)}</li>)}</ul>}
       {provider.gap_service_codes?.length > 0 && <p className="gap-text">خدمات غير مغطاة · {provider.gap_service_codes.map(serviceLabel).join('، ')}</p>}
       <details>
@@ -315,6 +323,14 @@ function ProviderCard({ provider, onSelect }) {
           const status = constraintStatus(check)
           return <div key={name}><span>{constraintLabels[name] || name}</span><strong className={status}>{constraintStatuses[status] || status}</strong></div>
         })}</div>
+        {evidenceDetails.length > 0 && (
+          <div className="evidence">
+            <strong>أعمال سابقة في الدليل</strong>
+            <ul className="detail-list">
+              {evidenceDetails.map(work => <li key={work.id}>{work.title}{work.year && ` · ${arNumber.format(work.year)}`}</li>)}
+            </ul>
+          </div>
+        )}
         {evidence.length > 0 && <p className="evidence">مراجع الأعمال <bdi>{evidence.join('، ')}</bdi></p>}
         {provider.difference_note && <p className="subtle">{provider.difference_note}</p>}
       </details>
@@ -357,6 +373,9 @@ function Results({ result, onSelect, revisit, newProject, canReview }) {
         <h1>نتائج المطابقة<span>.</span></h1>
         <p>{resultStates[result.status_run] || 'نتيجة البحث'} · {modes[result.mode_matching] || 'مشروع ثقافي'}</p>
       </div>
+      {result.is_synthetic_demo && (
+        <p className="notice demo-directory"><Info size={18} aria-hidden="true" /> أسماء المزوّدين وأعمالهم بيانات خيالية للتجربة.</p>
+      )}
       <div className="results-layout">
         <section className="provider-list" aria-label="الجهات المقترحة">
           {result.status_run === 'no_suitable_match' && recommendations.length > 0 && (

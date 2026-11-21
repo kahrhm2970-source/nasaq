@@ -8,6 +8,7 @@ import os
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
+from pathlib import Path
 
 SCHEMA_PATH = os.path.join(os.path.dirname(__file__), "schema.sql")
 DEFAULT_DB = os.environ.get("CULTURAMATCH_DB", "backend/demo_culturamatch.sqlite")
@@ -55,10 +56,14 @@ def import_fixtures(conn: sqlite3.Connection, data: dict) -> None:
         conn.executemany(
             "INSERT INTO requirements_project(project_id,service_code,origin,state) VALUES (?,?,?,?)",
             [(p["id"], r["code"], "explicit", r["state"]) for r in p["requirements"]])
+    import_provider_directory(conn, data["providers"], data["portfolio"])
+
+
+def import_provider_directory(conn: sqlite3.Connection, providers: list, portfolio: list) -> None:
     types_by_provider = {}
-    for e in data["portfolio"]:
+    for e in portfolio:
         types_by_provider.setdefault(e["provider_id"], set()).add(e["project_type"])
-    for p in data["providers"]:
+    for p in providers:
         conn.execute(
             "INSERT INTO providers(id,name,city,model_delivery,price_min_sar,available_from_days,"
             "lead_time_days,tags_json) VALUES (?,?,?,?,?,?,?,?)",
@@ -69,7 +74,7 @@ def import_fixtures(conn: sqlite3.Connection, data: dict) -> None:
                          [(p["id"], c) for c in p["cities_served"]])
         conn.executemany("INSERT INTO types_project_provider VALUES (?,?)",
                          [(p["id"], t) for t in sorted(types_by_provider.get(p["id"], []))])
-    for e in data["portfolio"]:
+    for e in portfolio:
         conn.execute("INSERT INTO projects_portfolio(id,provider_id,title,project_type,delivery,year) "
                      "VALUES (?,?,?,?,?,?)",
                      (e["id"], e["provider_id"], e["title"], e["project_type"], e["delivery"], e["year"]))
@@ -92,15 +97,32 @@ def reset_demo_db(path: str, fixtures_path: str = None) -> None:
         import_fixtures(conn, data)
 
 
+def add_showcase_data(conn: sqlite3.Connection) -> None:
+    from matching.repository import DEFAULT_FIXTURES
+
+    path = Path(DEFAULT_FIXTURES).with_name("showcase_data.json")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    existing_ids = {row["id"] for row in conn.execute("SELECT id FROM providers")}
+    providers = [row for row in data["providers"] if row["id"] not in existing_ids]
+    if not providers:
+        return
+    ids = {row["id"] for row in providers}
+    portfolio = [row for row in data["portfolio"] if row["provider_id"] in ids]
+    conn.executemany("INSERT INTO services(code, label_ar) VALUES (?,?) ON CONFLICT(code) DO NOTHING",
+                     [(row["code"], row["label_ar"]) for row in data["catalog"]])
+    import_provider_directory(conn, providers, portfolio)
+
+
 def ensure_demo_db(path: str) -> None:
     if not os.path.exists(path):
         reset_demo_db(path)
-        return
     with session(path) as conn:
         conn.execute("BEGIN IMMEDIATE")
         fields = {row["name"] for row in conn.execute("PRAGMA table_info(projects)")}
         if "start_month" not in fields:
             conn.execute("ALTER TABLE projects ADD COLUMN start_month TEXT")
+        if "demo" in os.path.basename(path):
+            add_showcase_data(conn)
 
 
 if __name__ == "__main__":
