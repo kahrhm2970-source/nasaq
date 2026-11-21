@@ -53,7 +53,7 @@ class AgentRuntime:
             project_id: str = "P-001") -> MatchResult:
         run_id = uuid.uuid4().hex[:8]
         path = os.path.join(self.log_dir, f"{run_id}.jsonl") if self.log_dir else None
-        log = EventLogger(run_id, self.registry.is_simulated, path)
+        log = EventLogger(run_id, is_simulated=True, path=path)
         s = AgentState(project_text=project_text, project_id=project_id)
 
         # 1) Analysis
@@ -167,6 +167,6 @@ class AgentRuntime:
         if any(r.role == "alternative" for r in recs):
             notes.append("البدائل ليست تطابقاً كاملاً وتحمل ملاحظة الاختلاف.")
         if log.is_simulated:
-            notes.append("التشغيل بأدوات تجريبية (is_simulated=true).")
+            notes.append("قرارات الوكيل مبنية على قواعد ثابتة (is_simulated=true).")
         return MatchResult(run_id, status, s.mode_matching, s.requirements, recs, notes,
                            stop_reason, log.events)

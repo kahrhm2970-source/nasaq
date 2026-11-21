@@ -11,7 +11,8 @@ Components (each 0..1):
               required services; 0.5 if declared end_to_end and covers all but no such evidence; else 0
   city      = 1.0 base city matches, 0.5 declared coverage only, else 0
 level_service drops `delivery` and renormalizes the remaining weights.
-Primary eligibility: no failed constraint AND full coverage AND (level_project => integrated evidence).
+Primary eligibility requires no failed constraint, full coverage, and relevant portfolio evidence.
+Project-level matching additionally requires integrated delivery evidence.
 """
 from __future__ import annotations
 
@@ -60,7 +61,7 @@ def evaluate_provider(repo, provider: dict, project: dict, required: list, level
     score = round(sum(w[k] * comps[k] for k in w), 4) if required else None
 
     eligible = (not has_failed(checks) and not gaps and bool(required)
-                and (level == "level_service" or bool(integrated)))
+                and (bool(evidenced) if level == "level_service" else bool(integrated)))
 
     reasons, tradeoffs = [], []
     for c in covered:
@@ -75,6 +76,8 @@ def evaluate_provider(repo, provider: dict, project: dict, required: list, level
         tradeoffs.append("خدمات غير مغطاة: " + ", ".join(gaps))
     if level == "level_project" and not integrated and not gaps:
         tradeoffs.append("لا يوجد عمل سابق من نوع المشروع يثبت تنفيذاً متكاملاً")
+    if level == "level_service" and not evidenced and not gaps:
+        tradeoffs.append("لا يوجد عمل سابق من نوع المشروع يثبت تقديم هذه الخدمة")
     for name, chk in checks.items():
         if chk["status"] in ("unknown", "failed"):
             tradeoffs.append(f"{name}: {chk['status']} — {chk['note']}")

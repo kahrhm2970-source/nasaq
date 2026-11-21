@@ -1,0 +1,251 @@
+"""Offline tests with stubbed model decisions and real SQLite tools."""
+import json
+import sqlite3
+
+import pytest
+
+from agent.demo import DemoModel, EDIT_DESCRIPTION, documentary
+from agent.model import OpenAIModel
+from agent.service import AgentService
+from backend.app.db.database import reset_demo_db
+from matching.sqlite_tools import MatchingTools, ReadOnlyRepository
+from nasaq_contract.validation import validate_match_result
+
+
+@pytest.fixture
+def database(tmp_path):
+    path = tmp_path / "demo.sqlite"
+    reset_demo_db(str(path))
+    return path
+
+
+def confirmed(service, description):
+    project = service.analyze_project({"id": "project", "description_ar": description})
+    project["confirmation_status"] = "confirmed"
+    for row in project["requirements"]:
+        if row["source"] == "explicit" and row["state"] == "proposed":
+            row["state"] = "confirmed"
+    return project
+
+
+def validate(result, tools, catalog):
+    providers, portfolios = {}, {}
+    for row in ReadOnlyRepository(tools.db_path).list_providers():
+        provider = tools.inspect_provider(row["id"])
+        entries = provider["portfolio"]
+        providers[row["id"]] = {"id": row["id"], "service_codes": provider["services"],
+                                "portfolio_ids": [entry["id"] for entry in entries],
+                                "is_synthetic_demo": True}
+        for entry in entries:
+            portfolios[entry["id"]] = {**entry, "service_codes": entry["services"],
+                                       "is_synthetic_demo": True}
+        catalog.update(provider["services"])
+    assert validate_match_result(json.loads(json.dumps(result)), service_codes=catalog,
+                                 providers=providers, portfolios=portfolios) == []
+
+
+def test_sqlite_expansion_and_owned_evidence(database):
+    repo = ReadOnlyRepository(str(database))
+    project = repo.get_project("P-DOC-001")
+    tools = MatchingTools(database)
+    assert not tools.search_providers(project, "tag_only")
+    candidates = tools.search_providers(project, "portfolio_and_capabilities")
+    ranked = tools.rank_candidates(project, [row["provider_id"] for row in candidates])
+    assert ranked[0]["provider_id"] == "PROV-003F"
+    profile = tools.inspect_provider("PROV-003F")
+    assert "PF-003F-01" in ranked[0]["refs_evidence"]
+    assert all(row["provider_id"] == profile["id"] for row in profile["portfolio"])
+    with pytest.raises(sqlite3.OperationalError, match="readonly"):
+        repo._rows("DELETE FROM providers")
+
+
+def test_confirmation_boundary_and_full_scope_no_match(database):
+    service = AgentService(DemoModel())
+    description = documentary()["description_ar"]
+    proposal = service.analyze_project({"id": "project", "description_ar": description})
+    assert proposal["confirmation_status"] == "awaiting_confirmation"
+    assert proposal["duration_minutes"] == 15
+    assert proposal["budget_sar"] == 100000 and proposal["deadline_days"] == 90
+    with pytest.raises(ValueError, match="confirmation"):
+        service.run_matching(proposal, None, "run")
+
+    class RecordingTools(MatchingTools):
+        def search_providers(self, project, search_mode):
+            assert {row["code"] for row in project["requirements"]} == {
+                "film.cinematography", "film.location_sound", "film.editing",
+            }
+            return super().search_providers(project, search_mode)
+
+    tools = RecordingTools(database)
+    stream = []
+    result = service.run_matching(confirmed(service, description), tools, "run", stream.append)
+    assert result["run_status"] == "no_suitable_match" and result["recommendations"] == []
+    assert [event["sequence"] for event in stream] == list(range(1, len(stream) + 1))
+    assert stream == result["agent_events"]
+    assert sum(event["event_type"] == "search_revised" for event in stream) == 1
+    assert all(event["is_simulated"] and event["timestamp"] is None for event in stream)
+    validate(result, tools, set(service.catalog))
+
+
+def test_initial_hit_no_replan_and_budget_unknown(database):
+    with sqlite3.connect(database) as connection:
+        connection.execute("UPDATE providers SET price_min_sar = ? WHERE id = ?", (2000, "PROV-011C"))
+    service = AgentService(DemoModel())
+    project = confirmed(service, EDIT_DESCRIPTION)
+    project["budget_sar"] = 1
+    tools = MatchingTools(database)
+    result = service.run_matching(project, tools, "run")
+    assert result["run_status"] == "completed"
+    assert [event["tool_name"] for event in result["agent_events"] if event["tool_name"]] == [
+        "search_providers", "rank_candidates", "inspect_provider",
+    ]
+    rec, = result["recommendations"]
+    assert rec["provider_id"] == "PROV-011C"
+    assert rec["target_service_code"] == "film.editing"
+    assert rec["evidence_refs"] == ["PF-011C-01"]
+    assert rec["constraint_checks"] == dict.fromkeys(("budget", "deadline", "availability"), "unknown") | {
+        "city": "met",
+    }
+    validate(result, tools, set(service.catalog))
+
+
+def test_weak_narrow_hit_revises_before_recommending(database):
+    with sqlite3.connect(database) as connection:
+        connection.execute("UPDATE providers SET tags_json = ? WHERE id = ?",
+                           ('["documentary"]', "PROV-001A"))
+    service = AgentService(DemoModel())
+    project = confirmed(service, EDIT_DESCRIPTION)
+    project["delivery_preference"] = "end_to_end"
+    # Give the narrow provider a declared service but no supporting portfolio.
+    with sqlite3.connect(database) as connection:
+        connection.execute("INSERT INTO services_provider VALUES (?,?)", ("PROV-001A", "editing.film"))
+    tools = MatchingTools(database)
+    result = service.run_matching(project, tools, "run")
+    assert result["run_status"] == "completed"
+    assert result["recommendations"][0]["provider_id"] == "PROV-003F"
+    assert result["recommendations"][0]["target_service_code"] is None
+    assert [event["tool_name"] for event in result["agent_events"] if event["tool_name"]] == [
+        "search_providers", "rank_candidates", "search_providers", "rank_candidates", "inspect_provider",
+    ]
+    validate(result, tools, set(service.catalog))
+
+
+def test_sqlite_tool_failure_is_logged_without_providers(tmp_path):
+    service = AgentService(DemoModel())
+    project = confirmed(service, EDIT_DESCRIPTION)
+    path = tmp_path / "absent.sqlite"
+    result = service.run_matching(project, MatchingTools(path), "run")
+    assert result["run_status"] == "failed" and not result["recommendations"]
+    assert result["agent_events"][-2]["event_type"] == "failed_tool"
+    assert not path.exists()
+
+
+def test_openai_function_call_protocol_with_stubbed_http(database, monkeypatch):
+    model = object.__new__(OpenAIModel)
+    model.key, model.model = "test-key", "test-model"
+    calls = []
+
+    class Response:
+        def __init__(self, message):
+            self.message = message
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return None
+
+        def read(self):
+            return json.dumps({"choices": [{"message": self.message}]})
+
+    def fake_http(request, timeout):
+        body = json.loads(request.data)
+        calls.append(body)
+        if "tools" not in body:
+            return Response({"content": json.dumps(DemoModel().analyze(
+                {"description_ar": EDIT_DESCRIPTION}, {}))})
+        tool = body["tools"][0]["function"]
+        args = {key: value["enum"][0] for key, value in tool["parameters"]["properties"].items()}
+        return Response({"tool_calls": [{"id": f"call-{len(calls)}", "function": {
+            "name": tool["name"], "arguments": json.dumps(args),
+        }}]})
+
+    monkeypatch.setattr("agent.model.urlopen", fake_http)
+    service = AgentService(model)
+    result = service.run_matching(confirmed(service, EDIT_DESCRIPTION), MatchingTools(database), "run")
+    assert result["run_status"] == "completed"
+    assert len(calls) == 4
+    assert all(call["tool_choice"] == "required" for call in calls[1:])
+    response_format = calls[0]["response_format"]["json_schema"]
+    assert response_format["strict"] is True
+    fields = response_format["schema"]["properties"]
+    assert "film.editing" in fields["requirements"]["items"]["properties"]["service_code"]["enum"]
+    assert fields["deadline_days"]["type"] == ["integer", "null"]
+    assert calls[2]["messages"][-1]["tool_call_id"] == "call-2"
+    assert json.loads(calls[2]["messages"][-1]["content"])[0]["provider_id"] == "PROV-011C"
+    assert calls[3]["messages"][-1]["tool_call_id"] == "call-3"
+
+
+def test_model_stop_with_unverified_candidate_is_failure(database):
+    class StopsBeforeInspection(DemoModel):
+        def choose(self, history, options):
+            if options[0]["function"]["name"] == "inspect_provider":
+                return None
+            return super().choose(history, options)
+
+    service = AgentService(StopsBeforeInspection())
+    result = service.run_matching(confirmed(service, EDIT_DESCRIPTION),
+                                  MatchingTools(database), "early-stop")
+    assert result["run_status"] == "failed"
+    assert result["recommendations"] == []
+    assert result["agent_events"][-1]["status"] == "failed"
+
+
+@pytest.mark.parametrize("remove_all_evidence", [False, True])
+def test_declared_specialist_without_portfolio_is_not_recommended(database, remove_all_evidence):
+    with sqlite3.connect(database) as connection:
+        connection.execute("PRAGMA foreign_keys = ON")
+        connection.execute("DELETE FROM projects_portfolio WHERE provider_id = ?", ("PROV-011C",))
+        if remove_all_evidence:
+            connection.execute(
+                "DELETE FROM projects_portfolio WHERE id IN "
+                "(SELECT portfolio_id FROM services_portfolio WHERE service_code = ?)",
+                ("editing.film",),
+            )
+
+    service = AgentService(DemoModel())
+    project = confirmed(service, EDIT_DESCRIPTION)
+    result = service.run_matching(project, MatchingTools(database), "missing-portfolio")
+
+    assert any(event["event_type"] == "search_revised" for event in result["agent_events"])
+    if remove_all_evidence:
+        assert result["run_status"] == "no_suitable_match"
+        assert result["recommendations"] == []
+    else:
+        assert result["run_status"] == "completed"
+        recommendation, = result["recommendations"]
+        assert recommendation["provider_id"] != "PROV-011C"
+        assert recommendation["evidence_refs"]
+
+
+def test_openai_http_error_reports_safe_code_and_param(monkeypatch):
+    from io import BytesIO
+    from urllib.error import HTTPError
+
+    from agent.model import ModelError
+
+    model = object.__new__(OpenAIModel)
+    model.key, model.model = "test-key", "test-model"
+
+    def fake_http(request, timeout):
+        body = json.dumps({"error": {"code": "unsupported_parameter",
+                                     "param": "parallel_tool_calls",
+                                     "message": "private response with test-key"}}).encode()
+        raise HTTPError(request.full_url, 400, "Bad Request", {}, BytesIO(body))
+
+    monkeypatch.setattr("agent.model.urlopen", fake_http)
+    with pytest.raises(ModelError) as error:
+        model._complete([])
+    assert str(error.value) == (
+        "OpenAI request failed (HTTP 400, code=unsupported_parameter, param=parallel_tool_calls)."
+    )
