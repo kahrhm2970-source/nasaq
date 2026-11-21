@@ -12,7 +12,10 @@ def check_constraints(provider: dict, project: dict) -> dict:
     if project.get("budget_sar") is None or provider.get("price_min_sar") is None:
         budget = _c("unknown", "السعر غير مثبت (قد يتطلب عرضاً مخصصاً)")
     elif provider["price_min_sar"] <= project["budget_sar"]:
-        budget = _c("met", "الحد الأدنى المعلن ضمن الميزانية")
+        if project.get("minimum_price_is_estimate"):
+            budget = _c("unknown", "الحد الأدنى المعلن لا يثبت تكلفة النطاق المطلوب")
+        else:
+            budget = _c("met", "الحد الأدنى المعلن ضمن الميزانية")
     else:
         budget = _c("failed", "الحد الأدنى المعلن أعلى من الميزانية")
 
