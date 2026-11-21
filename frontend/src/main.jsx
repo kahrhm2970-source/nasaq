@@ -175,13 +175,14 @@ function RequirementGroup({ title, description, icon: Icon, rows, selected, togg
           const noteId = note ? `requirement-${row.code}` : undefined
           return (
             <li key={row.code}>
-              {kind === 'completed'
-                ? <span className="chip active"><Check size={16} />{serviceLabel(row.code)}</span>
+              {row.state !== 'proposed' && row.state !== 'confirmed'
+                ? <span className="chip">{kind === 'completed' && <Check size={16} />}{serviceLabel(row.code)}</span>
                 : <button type="button" className={`chip ${active ? 'active' : ''}`} aria-pressed={active}
                           aria-describedby={noteId} onClick={() => toggle(row.code)}>
                     {active ? <Minus size={16} /> : <Plus size={16} />}{serviceLabel(row.code)}
                   </button>}
               {note && <p className="requirement-note" id={noteId}>{note}</p>}
+              {row.evidence_quote && <p className="requirement-note">من وصفك «{row.evidence_quote}»</p>}
             </li>
           )
         })}
@@ -210,7 +211,7 @@ function ModeSwitch({ mode, choose, disabled }) {
 function ProjectContext({ proposal, projectType, setProjectType, busy }) {
   const [editingType, setEditingType] = useState(false)
   const { project_type: type, project_type_label_ar: typeLabel, city, budget_sar: budget, deadline_days: deadline,
-    start_in_days: start, start_month: month } = proposal
+    start_in_days: start, start_month: month, duration_minutes: runtime } = proposal
   const startTiming = start != null ? arRelative.format(start, 'day')
     : month ? arMonth.format(new Date(`${month}-01T00:00:00Z`)) : null
   const knownLabel = Object.hasOwn(projectTypes, type) ? projectTypes[type] : 'مشروع ثقافي'
@@ -220,6 +221,7 @@ function ProjectContext({ proposal, projectType, setProjectType, busy }) {
     ['الميزانية', budget != null && `${arMoney.format(budget)} ريال`],
     ['موعد البدء', startTiming],
     ['مهلة الإنجاز', deadline != null && arDays.format(deadline)],
+    ['مدة المحتوى', runtime != null && `${arNumber.format(runtime)} دقيقة`],
   ].filter(([, value]) => value)
 
   const heading = projectType && projectType !== type ? 'تفاصيل المشروع' : 'تفاصيل فهمها نسق من وصفك'
@@ -259,9 +261,12 @@ function ProjectContext({ proposal, projectType, setProjectType, busy }) {
 }
 
 function Review({ proposal, selected, toggle, mode, choose, projectType, setProjectType, submit, busy }) {
-  const requested = proposal.requirements.filter(row => row.origin === 'explicit' && row.state !== 'completed')
-  const inferred = proposal.requirements.filter(row => row.origin === 'inferred' && row.state !== 'completed')
+  const selectable = proposal.requirements.filter(row => ['proposed', 'confirmed'].includes(row.state))
+  const requested = selectable.filter(row => row.origin === 'explicit')
+  const inferred = selectable.filter(row => row.origin === 'inferred')
   const completed = proposal.requirements.filter(row => row.state === 'completed')
+  const excluded = proposal.requirements.filter(row => row.state === 'excluded')
+  const conditional = proposal.requirements.filter(row => row.state === 'conditional')
 
   return (
     <>
@@ -282,6 +287,16 @@ function Review({ proposal, selected, toggle, mode, choose, projectType, setProj
                             icon={Sparkles} rows={inferred} selected={selected} toggle={toggle} kind="inferred" />
           <RequirementGroup title="أعمال مكتملة" description="تُستبعد من نطاق البحث."
                             icon={FileCheck2} rows={completed} selected={selected} toggle={toggle} kind="completed" />
+          <RequirementGroup title="خارج نطاق العمل" description="خدمات استبعدتها من طلبك."
+                            icon={X} rows={excluded} selected={selected} toggle={toggle} kind="excluded" />
+          <RequirementGroup title="خدمات مشروطة" description="عدّل الوصف إذا تحقق الشرط وأردت إضافتها للبحث."
+                            icon={Clock3} rows={conditional} selected={selected} toggle={toggle} kind="conditional" />
+          {proposal.unmapped_requirements?.length > 0 && (
+            <section className="requirement-group">
+              <h2>طلبات خارج دليل الخدمات</h2>
+              <ul>{proposal.unmapped_requirements.map(quote => <li key={quote}>{quote}</li>)}</ul>
+            </section>
+          )}
           {!requested.length && !inferred.length && (
             <div className="notice"><Info size={20} /><p>أضف الخدمات المطلوبة إلى وصف المشروع، ثم أعد التحليل.</p></div>
           )}
@@ -353,6 +368,18 @@ function ProviderCard({ provider, hasComparison, onSelect }) {
           <ConstraintCard name="city" check={checks.city} />
           <ConstraintCard name="deadline" check={checks.deadline} />
         </div>
+        {provider.score_criteria?.length > 0 && (
+          <div className="evidence">
+            <strong>معايير الملاءمة الفنية</strong>
+            <ul className="detail-list">
+              {provider.score_criteria.map(item => (
+                <li key={item.label_ar}>{item.label_ar} · {arNumber.format(item.points)} من {arNumber.format(item.weight * 100)} نقطة
+                  {item.note_ar && <p>{item.note_ar}</p>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {evidenceDetails.length > 0 && (
           <div className="evidence">
             <strong>أعمال سابقة في الدليل</strong>

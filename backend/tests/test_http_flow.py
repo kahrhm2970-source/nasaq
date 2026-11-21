@@ -232,3 +232,61 @@ def test_action_match_compares_verified_options_and_budget(tmp_path):
         assert "١٢ يومًا" in best["constraint_checks"]["availability"]["note"]
         assert [row["provider_id"] for row in match(start_in_days=8)["recommendations"]] == ["DEMO-ACT-02"]
         assert match(budget_sar=25_000)["status_run"] == "no_suitable_match"
+
+
+def test_scope_preserves_grounded_exclusions_and_conditions(tmp_path):
+    import json
+    from pathlib import Path
+    from agent.demo import DemoModel
+    from agent.service import AgentService
+    from backend.app.db.database import SCHEMA_PATH, import_fixtures, session
+    from matching.repository import DEFAULT_FIXTURES
+
+    class ScopedModel(DemoModel):
+        def analyze(self, request, catalog):
+            return {
+                'project_type': 'action_film', 'city': 'Jeddah', 'delivery_preference': 'specialists',
+                'unmapped_requirements': ['تأمين مسؤولية مدنية', 'عبارة غير موجودة'],
+                'requirements': [{'service_code': code, 'source': 'explicit', 'state': state,
+                                  'evidence_quote': quote} for code, state, quote in (
+                    ('film.editing', 'proposed', 'أحتاج مونتاج'),
+                    ('film.cinematography', 'excluded', 'ما نبي تصوير'),
+                    ('film.color_grading', 'conditional', 'تصحيح الألوان لو بقي مبلغ'),
+                    ('film.music_composition', 'proposed', 'عبارة غير موجودة'),
+                )],
+            }
+
+    path = str(tmp_path / 'scope-demo.sqlite')
+    legacy_schema = Path(SCHEMA_PATH).read_text().replace(
+        "'completed','excluded','conditional'", "'completed'").replace('  evidence_quote TEXT,\n', '')
+    with session(path) as conn:
+        conn.executescript(legacy_schema)
+        import_fixtures(conn, json.loads(Path(DEFAULT_FIXTURES).read_text()))
+    app = create_app(db_path=path)
+    app.state.service.agent_service = AgentService(ScopedModel())
+    with TestClient(app) as client:
+        description = 'أحتاج مونتاج. ما نبي تصوير. تصحيح الألوان لو بقي مبلغ. تأمين مسؤولية مدنية.'
+        response = client.post('/api/projects/analyze', json={'description': description})
+        assert response.status_code == 201, response.text
+        proposal = response.json()
+        assert proposal['unmapped_requirements'] == ['تأمين مسؤولية مدنية']
+        rows = {row['code']: row for row in proposal['requirements']}
+        assert set(rows) == {'editing.film', 'film.cinematography', 'film.color_grading'}
+        assert rows['film.cinematography']['evidence_quote'] == 'ما نبي تصوير'
+        assert rows['film.color_grading']['state'] == 'conditional'
+        endpoint = f"/api/projects/{proposal['project_id']}"
+        blocked = client.put(endpoint + '/requirements', json={
+            'requirements': [{'code': 'film.cinematography', 'state': 'confirmed'}],
+        })
+        assert blocked.status_code == 422
+        confirmed = client.put(endpoint + '/requirements', json={
+            'requirements': [{'code': 'editing.film', 'state': 'confirmed'}],
+        })
+        assert confirmed.status_code == 200
+        assert {row['state'] for row in confirmed.json()['requirements']} == {'confirmed', 'excluded', 'conditional'}
+        result = client.post(endpoint + '/match').json()
+        assert result['status_run'] == 'completed'
+        assert [row['service_code'] for row in result['confirmed_requirements']] == ['editing.film']
+        criteria = result['recommendations'][0]['score_criteria']
+        assert sum(row['points'] for row in criteria) == 100
+        assert app.state.service.repo.get_project('P-DOC-001')['requirements']

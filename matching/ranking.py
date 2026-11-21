@@ -10,7 +10,7 @@ Components (each 0..1):
   delivery  = level_project only: 1.0 if an owned same-type entry shows end_to_end delivery of ALL
               required services; 0.5 if declared end_to_end and covers all but no such evidence; else 0
   city      = 1.0 base city matches, 0.5 declared coverage only, else 0
-level_service drops `delivery` and renormalizes the remaining weights.
+level_service uses `delivery` to prefer the provider model requested by the user.
 Primary eligibility requires no failed constraint, full coverage, and relevant portfolio evidence.
 Project-level matching additionally requires integrated delivery evidence.
 """
@@ -18,6 +18,9 @@ from __future__ import annotations
 
 from .filtering import check_constraints, has_failed
 from .retrieval import matching_portfolio
+
+CRITERIA_LABELS = {"coverage": "تغطية الخدمات المعتمدة", "portfolio": "خبرة مثبتة بأعمال مشابهة",
+                   "delivery": "ملاءمة طريقة التنفيذ", "city": "موقع المزوّد أو تغطيته للمدينة"}
 
 POLICIES = {
     "documentary_v1": {"coverage": 0.35, "portfolio": 0.30, "delivery": 0.25, "city": 0.10},
@@ -41,7 +44,9 @@ def evaluate_provider(repo, provider: dict, project: dict, required: list, level
 
     coverage = len(covered) / len(required) if required else 0.0
     portfolio = len(evidenced) / len(required) if required else 0.0
-    if integrated:
+    if level == "level_service":
+        delivery = {"specialist": 1.0, "end_to_end": 0.5}.get(provider["model_delivery"], 0.0)
+    elif integrated and provider["model_delivery"] == "end_to_end":
         delivery = 1.0
     elif provider["model_delivery"] == "end_to_end" and not gaps:
         delivery = 0.5
@@ -52,16 +57,19 @@ def evaluate_provider(repo, provider: dict, project: dict, required: list, level
     else:
         city = 0.0
 
-    w = dict(POLICIES[policy])
-    comps = {"coverage": coverage, "portfolio": portfolio, "delivery": delivery, "city": city}
     if level == "level_service":
-        w.pop("delivery"); comps.pop("delivery")
-        total = sum(w.values())
-        w = {k: v / total for k, v in w.items()}
+        delivery_note = {
+            "specialist": "مسجّل كمختص وفق طريقة التنفيذ المطلوبة.",
+            "end_to_end": "مسجّل كجهة متكاملة. طريقة التنفيذ المختارة تفضّل المختصين.",
+        }.get(provider["model_delivery"], "طريقة تنفيذ المزوّد غير مسجّلة.")
+    else:
+        delivery_note = "أثبت سجل أعماله تنفيذ النطاق متكاملًا." if delivery == 1 else "الدليل على التنفيذ المتكامل غير مكتمل."
+    w = POLICIES[policy]
+    comps = {"coverage": coverage, "portfolio": portfolio, "delivery": delivery, "city": city}
     score = round(sum(w[k] * comps[k] for k in w), 4) if required else None
 
     eligible = (not has_failed(checks) and not gaps and bool(required)
-                and (bool(evidenced) if level == "level_service" else bool(integrated)))
+                and (bool(evidenced) if level == "level_service" else delivery == 1.0))
 
     reasons, tradeoffs = [], []
     for c in covered:
@@ -88,6 +96,9 @@ def evaluate_provider(repo, provider: dict, project: dict, required: list, level
         "covered_service_codes": covered, "gap_service_codes": gaps,
         "constraint_checks": checks, "technical_fit_score": score,
         "score_breakdown": {k: round(comps[k], 4) for k in comps}, "policy": policy,
+        "score_criteria": [{"label_ar": CRITERIA_LABELS[key], "weight": w[key],
+                            "points": round(100 * w[key] * comps[key], 2),
+                            **({"note_ar": delivery_note} if key == "delivery" else {})} for key in w],
         "reasons": reasons, "tradeoffs": tradeoffs,
         "refs_evidence": [e["id"] for e in entries],
         "eligible_primary": eligible,

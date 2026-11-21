@@ -64,6 +64,7 @@ def from_agent_service(result: dict, is_simulated: bool, code_for_storage: dict)
             "covered_service_codes": [code(value) for value in row["covered_service_codes"]],
             "gap_service_codes": [code(value) for value in row["gap_service_codes"]],
             "technical_fit_score": row["technical_fit_score"] / 100,
+            "score_criteria": row.get("score_criteria", []),
             "constraint_checks": {name: {"status": state, "note": ""}
                                   for name, state in checks.items()},
             "reasons": row["reasons"], "tradeoffs": row["tradeoffs"],
