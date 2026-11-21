@@ -63,6 +63,7 @@ class OpenAIModel:
                 "required": list(requirement_fields), "additionalProperties": False,
             }},
             "project_type": {"type": ["string", "null"]},
+            "project_type_label_ar": {"type": ["string", "null"]},
             "city": {"type": ["string", "null"]},
             "budget_sar": {"type": ["number", "null"]},
             "deadline_days": {"type": ["integer", "null"]},
@@ -82,11 +83,17 @@ class OpenAIModel:
             {"role": "system", "content": (
                 "Extract requirements for this cultural project as JSON. Use the provided service "
                 "codes only. Return requirements (items with service_code, source explicit/inferred, "
-                "state proposed/completed, note), project_type, city (English, e.g. Riyadh), "
+                "state proposed/completed, note), project_type, project_type_label_ar, city (English, e.g. Riyadh), "
                 "budget_sar, deadline_days, start_in_days, start_month, duration_minutes, delivery_preference "
                 "(end_to_end/specialists/unsure), and clarifying_question (Arabic or null). "
                 "Use documentary for documentary films, action_film for an action film, "
                 "film for other non-documentary films, and exhibition for cultural exhibitions. "
+                "Identify the main deliverable from the meaning of the description, including dialect and "
+                "misspellings. For example, نصور قصة أكشن indicates action_film, and a heritage exhibition "
+                "remains exhibition when filming is only a supporting service. Extract the type even when "
+                "budget, scope or delivery preference are unknown. Use a concise Arabic name for the type "
+                "in project_type_label_ar. For other identifiable types use an English snake_case code and "
+                "an Arabic label. If there is not enough evidence to infer a type, set both fields to null. "
                 "A request for one independent specialist is specialists, and a request for one "
                 "provider to handle the whole scope is end_to_end. Preserve the requested role and "
                 "independence in the requirement note in Arabic (e.g. مونتير مستقل for film.editing). "

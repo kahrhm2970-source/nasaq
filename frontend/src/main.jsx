@@ -195,24 +195,51 @@ function ModeSwitch({ mode, choose, disabled }) {
   )
 }
 
-function ProjectContext({ proposal }) {
-  const { project_type: type, city, budget_sar: budget, deadline_days: deadline,
+function ProjectContext({ proposal, projectType, setProjectType, busy }) {
+  const [editingType, setEditingType] = useState(false)
+  const { project_type: type, project_type_label_ar: typeLabel, city, budget_sar: budget, deadline_days: deadline,
     start_in_days: start, start_month: month } = proposal
   const startTiming = start != null ? arRelative.format(start, 'day')
     : month ? arMonth.format(new Date(`${month}-01T00:00:00Z`)) : null
+  const knownLabel = Object.hasOwn(projectTypes, type) ? projectTypes[type] : 'مشروع ثقافي'
+  const types = type ? { ...projectTypes, [type]: typeLabel || knownLabel } : projectTypes
   const facts = [
-    ['نوع المشروع', Object.hasOwn(projectTypes, type) ? projectTypes[type] : null],
     ['المدينة', Object.hasOwn(cities, city) ? cities[city] : city],
     ['الميزانية', budget != null && `${arMoney.format(budget)} ريال`],
     ['موعد البدء', startTiming],
     ['مهلة الإنجاز', deadline != null && arDays.format(deadline)],
   ].filter(([, value]) => value)
 
-  if (!facts.length) return null
+  const heading = projectType && projectType !== type ? 'تفاصيل المشروع' : 'تفاصيل فهمها نسق من وصفك'
   return (
     <section className="project-context" aria-labelledby="project-context-heading">
-      <h2 id="project-context-heading">تفاصيل فهمها نسق من وصفك</h2>
+      <h2 id="project-context-heading">{heading}</h2>
       <dl>
+        <div>
+          <dt>نوع المشروع</dt>
+          <dd className="project-type">
+            {editingType || !projectType ? (
+              <>
+                <select id="project-type" aria-label="نوع المشروع" value={projectType} disabled={busy}
+                        required onChange={event => {
+                          setProjectType(event.target.value)
+                          setEditingType(false)
+                        }}>
+                  <option value="" disabled>اختر نوع المشروع</option>
+                  {Object.entries(types).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
+                </select>
+                {editingType && <button type="button" className="text-button" disabled={busy}
+                                        onClick={() => setEditingType(false)}>إلغاء التعديل</button>}
+              </>
+            ) : (
+              <>
+                <span>{types[projectType]}</span>
+                <button type="button" className="text-button" disabled={busy}
+                        aria-label="تعديل نوع المشروع" onClick={() => setEditingType(true)}>تعديل</button>
+              </>
+            )}
+          </dd>
+        </div>
         {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>
     </section>
@@ -223,8 +250,6 @@ function Review({ proposal, selected, toggle, mode, choose, projectType, setProj
   const requested = proposal.requirements.filter(row => row.origin === 'explicit' && row.state !== 'completed')
   const inferred = proposal.requirements.filter(row => row.origin === 'inferred' && row.state !== 'completed')
   const completed = proposal.requirements.filter(row => row.state === 'completed')
-  const types = { ...projectTypes }
-  if (proposal.project_type && !Object.hasOwn(types, proposal.project_type)) types[proposal.project_type] = proposal.project_type
 
   return (
     <>
@@ -235,7 +260,7 @@ function Review({ proposal, selected, toggle, mode, choose, projectType, setProj
       </div>
       <form className="review-layout" onSubmit={submit}>
         <div className="review-sections">
-          <ProjectContext proposal={proposal} />
+          <ProjectContext proposal={proposal} projectType={projectType} setProjectType={setProjectType} busy={busy} />
           {proposal.clarifying_question && (
             <div className="notice"><Info size={20} /><p>{proposal.clarifying_question}</p></div>
           )}
@@ -251,11 +276,6 @@ function Review({ proposal, selected, toggle, mode, choose, projectType, setProj
         </div>
         <aside className="review-options">
           <h2>إعدادات البحث</h2>
-          <label htmlFor="project-type" className="field-label">نوع المشروع</label>
-          <select id="project-type" value={projectType} onChange={e => setProjectType(e.target.value)} disabled={busy} required>
-            <option value="">اختر نوع المشروع</option>
-            {Object.entries(types).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
-          </select>
           <ModeSwitch mode={mode} choose={choose} disabled={busy} />
           <Action className="full-width" icon={busy ? LoaderCircle : ArrowLeft} disabled={busy || !selected.length || !mode || !projectType}>
             {busy ? 'جارٍ البحث عن المزوّدين…' : 'تأكيد وابدأ البحث'}

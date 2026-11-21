@@ -86,11 +86,11 @@ class AgentService:
             requirements = self._requirements(proposal["requirements"], {"proposed", "completed"})
             project = {"id": request["id"], "description_ar": request["description_ar"],
                        "requirements": requirements, "confirmation_status": "awaiting_confirmation"}
-            for key in ("project_type", "city", "clarifying_question"):
+            for key in ("project_type", "project_type_label_ar", "city", "clarifying_question"):
                 value = proposal.get(key)
                 if value is not None and not isinstance(value, str):
                     raise ValueError(key)
-                project[key] = value
+                project[key] = (value.strip() or None) if value is not None else None
             for key in ("budget_sar", "deadline_days", "start_in_days", "duration_minutes"):
                 value = proposal.get(key)
                 if value is not None and (
