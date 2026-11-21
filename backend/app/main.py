@@ -1,14 +1,19 @@
 """Run: uvicorn backend.app.main:app --reload"""
+import mimetypes
 import os
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from .api.routes import router
 from .db.database import DEFAULT_DB, ensure_demo_db
 from .service import ApiError, MatchingService
+
+FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
 
 def create_app(db_path: str = None, service: MatchingService = None) -> FastAPI:
@@ -32,6 +37,9 @@ def create_app(db_path: str = None, service: MatchingService = None) -> FastAPI:
         service = MatchingService(db_path)
     app.state.service = service
     app.include_router(router)
+    if (FRONTEND_DIST / "index.html").is_file():
+        mimetypes.add_type("image/webp", ".webp")
+        app.mount("/", StaticFiles(directory=FRONTEND_DIST, html=True), name="frontend")
     return app
 
 
