@@ -2,6 +2,13 @@
 
 مشروع **CulturaMatch AI / Nasaq AI** لمطابقة احتياجات المشاريع الثقافية مع مقدمي الخدمات، مع شرح أسباب التوصيات والبدائل والمعلومات غير المعروفة.
 
+## فريق نسق
+
+- [الحسين علي أبو طالب](https://github.com/kahrhm2970-source)
+- [هدى](https://github.com/hudaalamr)
+- [لمى العنزي](https://github.com/lama-pulse)
+- [يوسف العتيبي](https://github.com/YousefAl0taibi)
+
 ## الحالة الحالية
 
 وصلت أربعة أدلة PDF وحُفظت دون تعديل: [دليل البداية](START_HERE.pdf)، [العقد المشترك](00_Shared_Contract/Contract_v1_1.pdf)، [الواجهة وتجربة المستخدم](01_Frontend_UX/Frontend_UX_v1_1.pdf)، و[البيانات الافتراضية](02_Synthetic_Data/Synthetic_Data_v1_1.pdf).
