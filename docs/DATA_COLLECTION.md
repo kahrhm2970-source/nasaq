@@ -91,3 +91,4 @@ python -m backend.app.db.review_bundle data/staging/<batch_id> --db backend/demo
 | الدفعة | المحتوى | الحالة |
 |---|---|---|
 | [`data/staging/exhibitions_2026-12-07/`](../data/staging/exhibitions_2026-12-07/README.md) | 8 شركات معارض في السعودية، 23 عملًا | تجتاز `validate_bundle`؛ **غير مراجَعة** ولا `review.json`؛ غير مستوردة |
+| [`data/staging/cultural_mix_2026-12-07/`](../data/staging/cultural_mix_2026-12-07/README.md) | 6 مزودين و6 أعمال: إرشاد الزوار، وخزائن العرض بمعايير الصون، والسينوغرافيا، وصون الحِجر، وديكور تلفزيوني | تجتاز `validate_bundle`؛ **غير مراجَعة**؛ غير مستوردة. الفيلم والموسيقى بقيا بلا دليل |

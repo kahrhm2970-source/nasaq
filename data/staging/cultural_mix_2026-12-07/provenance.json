@@ -1,0 +1,91 @@
+{
+  "PUB-PENGUIN": {
+    "source_url": "https://penguincube.com/projects/wayfinding-signage-design-islamic-art-biennale/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "المقر غير مذكور في الصفحة المقروءة. أكواد المزود مأخوذة من هذا العمل وحده."
+  },
+  "PUB-PENGUIN-W01": {
+    "source_url": "https://penguincube.com/projects/wayfinding-signage-design-islamic-art-biennale/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "year": 2025,
+    "scope_note": "اكتمل 2025 حسب الصفحة. الجرافيك منسوب صراحة لجهات أخرى."
+  },
+  "PUB-ESTIA": {
+    "source_url": "https://hegraconservation.com/the-project/",
+    "source_type": "official_public_page",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "شركة صون إيطالية حسب موقع المشروع. لم يُقرأ موقع الشركة نفسها، والمقر غير مذكور."
+  },
+  "PUB-ESTIA-W01": {
+    "source_url": "https://hegraconservation.com/the-project/",
+    "source_type": "official_public_page",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "year": 2025,
+    "scope_note": "موقع المشروع المشترك بين الهيئة الملكية لمحافظة العلا وEstia. الموقع مدافن منحوتة في الصخر لا مبانٍ، والكود `heritage.conservation` مقترح غير معتمد."
+  },
+  "PUB-RPDESIGN": {
+    "source_url": "https://designrp.com/projects/national-museum-of-saudi-arabia-2/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "المقر غير مذكور في الصفحة المقروءة. الدليل الوحيد عمل من 1999."
+  },
+  "PUB-RPDESIGN-W01": {
+    "source_url": "https://designrp.com/projects/national-museum-of-saudi-arabia-2/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "year": 1999,
+    "scope_note": "دليل قديم (1999): لا يدل على قدرة حالية."
+  },
+  "PUB-EYECATCH": {
+    "source_url": "https://www.eyecatchingdesign.co.uk/project/tujjar-the-merchants-den/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "شركة بريطانية حسب نطاق الموقع؛ المقر غير مذكور في الصفحة المقروءة."
+  },
+  "PUB-EYECATCH-W01": {
+    "source_url": "https://www.eyecatchingdesign.co.uk/project/tujjar-the-merchants-den/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "السنة غير منشورة. التسليم المتكامل لم يُسجل لأن النطاق ديكور فقط لا إنتاج البرنامج."
+  },
+  "PUB-GOPPION": {
+    "source_url": "https://www.goppion.com/projects/the-islamic-arts-biennale-2025-and-all-that-is-in-between",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "المقر غير مذكور في الصفحة المقروءة."
+  },
+  "PUB-GOPPION-W01": {
+    "source_url": "https://www.goppion.com/projects/the-islamic-arts-biennale-2025-and-all-that-is-in-between",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "year": 2025,
+    "scope_note": "البينالي من 25 يناير إلى 25 مايو 2025. التصميم لجهة أخرى، و«التجميع» لم يُحوَّل إلى كود التركيب لأنه قد يعني التجميع في المصنع."
+  },
+  "PUB-OMA": {
+    "source_url": "https://www.oma.com/projects/islamic-arts-biennale-2023",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "مكتب عمارة دولي؛ المقر غير مذكور في الصفحة المقروءة."
+  },
+  "PUB-OMA-W01": {
+    "source_url": "https://www.oma.com/projects/islamic-arts-biennale-2023",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "year": 2023,
+    "scope_note": "اكتمل 2023 حسب الصفحة."
+  }
+}

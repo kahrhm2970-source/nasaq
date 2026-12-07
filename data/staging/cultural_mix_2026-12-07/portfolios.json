@@ -1,0 +1,83 @@
+[
+  {
+    "id": "PUB-PENGUIN-W01",
+    "provider_id": "PUB-PENGUIN",
+    "title_ar": "إرشاد الزوار في بينالي الفنون الإسلامية 2025 (Islamic Arts Biennale wayfinding)",
+    "sector": "exhibition",
+    "project_type": "exhibition",
+    "service_codes": [
+      "exhibition.wayfinding"
+    ],
+    "scope_ar": "استراتيجية متكاملة لإرشاد الزوار في بينالي الفنون الإسلامية 2025 بصالة الحجاج في جدة، لمؤسسة بينالي الدرعية بالتعاون مع OMA حسب الصفحة. الصفحة تنص على أن التصميم الجرافيكي من جهات أخرى، لذا لم يُنسب كود إنتاج الجرافيك.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-ESTIA-W01",
+    "provider_id": "PUB-ESTIA",
+    "title_ar": "مشروع صون الحِجر (Hegra Conservation Project)",
+    "sector": "heritage",
+    "project_type": "heritage_restoration",
+    "service_codes": [
+      "heritage.conservation"
+    ],
+    "scope_ar": "مشروع صون في الحِجر بالعلا للهيئة الملكية لمحافظة العلا مع Estia حسب موقع المشروع: تقييم الحالة، والفحوص التشخيصية، والمسح ثلاثي الأبعاد، والرصد، ووضع استراتيجية الصون. الفترة المعلنة من أكتوبر 2023 إلى ديسمبر 2025.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-RPDESIGN-W01",
+    "provider_id": "PUB-RPDESIGN",
+    "title_ar": "المتحف الوطني السعودي (National Museum of Saudi Arabia)",
+    "sector": "exhibition",
+    "project_type": "museum_exhibition",
+    "service_codes": [
+      "exhibition.spatial_design",
+      "exhibition.wayfinding"
+    ],
+    "scope_ar": "المتحف الوطني في الرياض لهيئة تطوير مدينة الرياض حسب الصفحة، اكتمل عام 1999. النطاق المذكور: تصميم المعروضات، والتصميم الجرافيكي، ونظام إرشاد شامل ثنائي اللغة. لم يُنسب كود إنتاج الجرافيك لأن الصفحة تذكر التصميم لا الإنتاج.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-EYECATCH-W01",
+    "provider_id": "PUB-EYECATCH",
+    "title_ar": "ديكور برنامج «تجار» (Tujjar – The Merchants Den)",
+    "sector": "theatre",
+    "project_type": "tv_production",
+    "service_codes": [
+      "theatre.scenic_design",
+      "theatre.scenic_fabrication"
+    ],
+    "scope_ar": "ديكور استوديو تلفزيوني لبرنامج «تجار» على قناة السعودية الأولى في جدة. الصفحة تذكر تصميم الديكور وبناءه وشحنه وتركيبه خلال عشرة أيام. العمل ديكور تلفزيوني لا مسرحي، والكودان من قطاع المسرح أقرب ما في الكتالوج.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-GOPPION-W01",
+    "provider_id": "PUB-GOPPION",
+    "title_ar": "خزائن العرض في بينالي الفنون الإسلامية 2025 (Islamic Arts Biennale 2025 display cases)",
+    "sector": "exhibition",
+    "project_type": "exhibition",
+    "service_codes": [
+      "exhibition.fabrication",
+      "exhibition.conservation_support"
+    ],
+    "scope_ar": "144 خزانة عرض (قائمة وجدارية ومكتبية) لبينالي الفنون الإسلامية 2025 في جدة، القاعات 3 إلى 5، وفق مفهوم مصمم آخر حسب الصفحة: الهندسة والإنتاج والتجميع في ستة أشهر. الخزائن محكمة الإغلاق مع تثبيت سلبي للرطوبة النسبية، ومنه كود دعم الصون.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-OMA-W01",
+    "provider_id": "PUB-OMA",
+    "title_ar": "سينوغرافيا بينالي الفنون الإسلامية 2023 (Islamic Arts Biennale 2023 scenography)",
+    "sector": "exhibition",
+    "project_type": "exhibition",
+    "service_codes": [
+      "exhibition.spatial_design"
+    ],
+    "scope_ar": "تصميم السينوغرافيا ومساحات العرض لبينالي الفنون الإسلامية 2023 في صالة الحجاج الغربية بجدة (نحو 120 ألف م²)، لمؤسسة بينالي الدرعية ووزارة الثقافة حسب الصفحة. المشروع مكتمل.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  }
+]
