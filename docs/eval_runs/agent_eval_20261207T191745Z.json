@@ -1,0 +1,1099 @@
+{
+  "meta": {
+    "cases_version": "analysis_cases_v1",
+    "cases_sha256": "16028e6d58aea295296af36dfe311495a19d667cb09efb3f8d275f0550d2b874",
+    "model": "gpt-4.1-mini",
+    "is_simulated": false,
+    "repeat": 2,
+    "workers": 4,
+    "started_at": "2026-12-07T19:17:06+00:00",
+    "quick": false
+  },
+  "runs": [
+    {
+      "case": "F04",
+      "sector": "film",
+      "attempt": 1,
+      "error": null,
+      "checks": [
+        {
+          "check": "project_type",
+          "category": "project_type",
+          "ok": true,
+          "expected": {
+            "in": [
+              "feature_film",
+              "film"
+            ]
+          },
+          "actual": "film"
+        },
+        {
+          "check": "budget_sar",
+          "category": "numbers",
+          "ok": true,
+          "expected": 25000,
+          "actual": 25000
+        },
+        {
+          "check": "required film.subtitling=proposed",
+          "category": "services",
+          "ok": true,
+          "expected": {
+            "state": "proposed",
+            "source": "explicit"
+          },
+          "actual": [
+            "film.subtitling:proposed:explicit"
+          ]
+        },
+        {
+          "check": "required film.motion_graphics=conditional",
+          "category": "services",
+          "ok": true,
+          "expected": {
+            "state": "conditional",
+            "source": "explicit"
+          },
+          "actual": [
+            "film.motion_graphics:conditional:explicit"
+          ]
+        },
+        {
+          "check": "not active film.cinematography",
+          "category": "exclusions",
+          "ok": true,
+          "expected": "not proposed",
+          "actual": "absent or inactive"
+        },
+        {
+          "check": "not active film.directing",
+          "category": "exclusions",
+          "ok": true,
+          "expected": "not proposed",
+          "actual": "absent or inactive"
+        },
+        {
+          "check": "not active film.scriptwriting",
+          "category": "exclusions",
+          "ok": true,
+          "expected": "not proposed",
+          "actual": "absent or inactive"
+        }
+      ],
+      "output": {
+        "project_type": "film",
+        "project_type_label_ar": "فيلم",
+        "city": null,
+        "user_delivery_preference": null,
+        "clarifying_question": null,
+        "unmapped_requirements": [],
+        "budget_sar": 25000,
+        "deadline_days": null,
+        "start_in_days": null,
+        "duration_minutes": null,
+        "requirements": [
+          "film.subtitling:proposed:explicit",
+          "film.motion_graphics:conditional:explicit",
+          "film.sound_post:proposed:inferred",
+          "film.color_grading:proposed:inferred",
+          "film.music_composition:proposed:inferred"
+        ]
+      }
+    },
+    {
+      "case": "F04",
+      "sector": "film",
+      "attempt": 2,
+      "error": null,
+      "checks": [
+        {
+          "check": "project_type",
+          "category": "project_type",
+          "ok": true,
+          "expected": {
+            "in": [
+              "feature_film",
+              "film"
+            ]
+          },
+          "actual": "film"
+        },
+        {
+          "check": "budget_sar",
+          "category": "numbers",
+          "ok": true,
+          "expected": 25000,
+          "actual": 25000
+        },
+        {
+          "check": "required film.subtitling=proposed",
+          "category": "services",
+          "ok": true,
+          "expected": {
+            "state": "proposed",
+            "source": "explicit"
+          },
+          "actual": [
+            "film.subtitling:proposed:explicit"
+          ]
+        },
+        {
+          "check": "required film.motion_graphics=conditional",
+          "category": "services",
+          "ok": true,
+          "expected": {
+            "state": "conditional",
+            "source": "explicit"
+          },
+          "actual": [
+            "film.motion_graphics:conditional:explicit"
+          ]
+        },
+        {
+          "check": "not active film.cinematography",
+          "category": "exclusions",
+          "ok": true,
+          "expected": "not proposed",
+          "actual": "absent or inactive"
+        },
+        {
+          "check": "not active film.directing",
+          "category": "exclusions",
+          "ok": true,
+          "expected": "not proposed",
+          "actual": "absent or inactive"
+        },
+        {
+          "check": "not active film.scriptwriting",
+          "category": "exclusions",
+          "ok": true,
+          "expected": "not proposed",
+          "actual": "absent or inactive"
+        }
+      ],
+      "output": {
+        "project_type": "film",
+        "project_type_label_ar": "فيلم",
+        "city": null,
+        "user_delivery_preference": null,
+        "clarifying_question": null,
+        "unmapped_requirements": [],
+        "budget_sar": 25000,
+        "deadline_days": null,
+        "start_in_days": null,
+        "duration_minutes": null,
+        "requirements": [
+          "film.subtitling:proposed:explicit",
+          "film.motion_graphics:conditional:explicit"
+        ]
+      }
+    },
+    {
+      "case": "E03",
+      "sector": "exhibition",
+      "attempt": 1,
+      "error": null,
+      "checks": [
+        {
+          "check": "project_type",
+          "category": "project_type",
+          "ok": true,
+          "expected": {
+            "in": [
+              "exhibition"
+            ]
+          },
+          "actual": "exhibition"
+        },
+        {
+          "check": "city",
+          "category": "city",
+          "ok": true,
+          "expected": "Riyadh",
+          "actual": "Riyadh"
+        },
+        {
+          "check": "required exhibition.wayfinding=proposed",
+          "category": "services",
+          "ok": true,
+          "expected": {
+            "state": "proposed",
+            "source": "explicit"
+          },
+          "actual": [
+            "exhibition.wayfinding:proposed:explicit"
+          ]
+        },
+        {
+          "check": "required exhibition.graphic_production=proposed",
+          "category": "services",
+          "ok": true,
+          "expected": {
+            "state": "proposed",
+            "source": "explicit"
+          },
+          "actual": [
+            "exhibition.graphic_production:proposed:explicit"
+          ]
+        },
+        {
+          "check": "required exhibition.spatial_design=excluded",
+          "category": "services",
+          "ok": true,
+          "expected": {
+            "state": "excluded",
+            "source": "explicit"
+          },
+          "actual": [
+            "exhibition.spatial_design:excluded:explicit"
+          ]
+        },
+        {
+          "check": "not active exhibition.spatial_design",
+          "category": "exclusions",
+          "ok": true,
+          "expected": "not proposed",
+          "actual": "absent or inactive"
+        },
+        {
+          "check": "max_inferred",
+          "category": "suggestions",
+          "ok": true,
+          "expected": 0,
+          "actual": []
+        }
+      ],
+      "output": {
+        "project_type": "exhibition",
+        "project_type_label_ar": "معرض",
+        "city": "Riyadh",
+        "user_delivery_preference": null,
+        "clarifying_question": null,
+        "unmapped_requirements": [],
+        "budget_sar": null,
+        "deadline_days": null,
+        "start_in_days": 0,
+        "duration_minutes": null,
+        "requirements": [
+          "exhibition.wayfinding:proposed:explicit",
+          "exhibition.graphic_production:proposed:explicit",
+          "exhibition.spatial_design:excluded:explicit"
+        ]
+      }
+    },
+    {
+      "case": "E03",
+      "sector": "exhibition",
+      "attempt": 2,
+      "error": null,
+      "checks": [
+        {
+          "check": "project_type",
+          "category": "project_type",
+          "ok": true,
+          "expected": {
+            "in": [
+              "exhibition"
+            ]
+          },
+          "actual": "exhibition"
+        },
+        {
+          "check": "city",
+          "category": "city",
+          "ok": true,
+          "expected": "Riyadh",
+          "actual": "Riyadh"
+        },
+        {
+          "check": "required exhibition.wayfinding=proposed",
+          "category": "services",
+          "ok": true,
+          "expected": {
+            "state": "proposed",
+            "source": "explicit"
+          },
+          "actual": [
+            "exhibition.wayfinding:proposed:explicit"
+          ]
+        },
+        {
+          "check": "required exhibition.graphic_production=proposed",
+          "category": "services",
+          "ok": true,
+          "expected": {
+            "state": "proposed",
+            "source": "explicit"
+          },
+          "actual": [
+            "exhibition.graphic_production:proposed:explicit"
+          ]
+        },
+        {
+          "check": "required exhibition.spatial_design=excluded",
+          "category": "services",
+          "ok": true,
+          "expected": {
+            "state": "excluded",
+            "source": "explicit"
+          },
+          "actual": [
+            "exhibition.spatial_design:excluded:explicit"
+          ]
+        },
+        {
+          "check": "not active exhibition.spatial_design",
+          "category": "exclusions",
+          "ok": true,
+          "expected": "not proposed",
+          "actual": "absent or inactive"
+        },
+        {
+          "check": "max_inferred",
+          "category": "suggestions",
+          "ok": true,
+          "expected": 0,
+          "actual": []
+        }
+      ],
+      "output": {
+        "project_type": "exhibition",
+        "project_type_label_ar": "معرض",
+        "city": "Riyadh",
+        "user_delivery_preference": null,
+        "clarifying_question": null,
+        "unmapped_requirements": [],
+        "budget_sar": null,
+        "deadline_days": null,
+        "start_in_days": 7,
+        "duration_minutes": null,
+        "requirements": [
+          "exhibition.wayfinding:proposed:explicit",
+          "exhibition.graphic_production:proposed:explicit",
+          "exhibition.spatial_design:excluded:explicit"
+        ]
+      }
+    },
+    {
+      "case": "E06",
+      "sector": "exhibition",
+      "attempt": 1,
+      "error": null,
+      "checks": [
+        {
+          "check": "project_type",
+          "category": "project_type",
+          "ok": true,
+          "expected": {
+            "in": [
+              "exhibition"
+            ]
+          },
+          "actual": "exhibition"
+        },
+        {
+          "check": "city",
+          "category": "city",
+          "ok": true,
+          "expected": "Tabuk",
+          "actual": "Tabuk"
+        },
+        {
+          "check": "delivery_preference",
+          "category": "delivery_preference",
+          "ok": true,
+          "expected": "specialists",
+          "actual": "specialists"
+        },
+        {
+          "check": "required exhibition.lighting=proposed",
+          "category": "services",
+          "ok": true,
+          "expected": {
+            "state": "proposed",
+            "source": "explicit"
+          },
+          "actual": [
+            "exhibition.lighting:proposed:explicit"
+          ]
+        }
+      ],
+      "output": {
+        "project_type": "exhibition",
+        "project_type_label_ar": "معرض",
+        "city": "Tabuk",
+        "user_delivery_preference": "specialists",
+        "clarifying_question": null,
+        "unmapped_requirements": [],
+        "budget_sar": null,
+        "deadline_days": null,
+        "start_in_days": 0,
+        "duration_minutes": null,
+        "requirements": [
+          "exhibition.lighting:proposed:explicit",
+          "exhibition.spatial_design:proposed:inferred",
+          "exhibition.installation:proposed:inferred",
+          "exhibition.project_logistics:proposed:inferred"
+        ]
+      }
+    },
+    {
+      "case": "E06",
+      "sector": "exhibition",
+      "attempt": 2,
+      "error": null,
+      "checks": [
+        {
+          "check": "project_type",
+          "category": "project_type",
+          "ok": true,
+          "expected": {
+            "in": [
+              "exhibition"
+            ]
+          },
+          "actual": "exhibition"
+        },
+        {
+          "check": "city",
+          "category": "city",
+          "ok": true,
+          "expected": "Tabuk",
+          "actual": "Tabuk"
+        },
+        {
+          "check": "delivery_preference",
+          "category": "delivery_preference",
+          "ok": true,
+          "expected": "specialists",
+          "actual": "specialists"
+        },
+        {
+          "check": "required exhibition.lighting=proposed",
+          "category": "services",
+          "ok": true,
+          "expected": {
+            "state": "proposed",
+            "source": "explicit"
+          },
+          "actual": [
+            "exhibition.lighting:proposed:explicit"
+          ]
+        }
+      ],
+      "output": {
+        "project_type": "exhibition",
+        "project_type_label_ar": "معرض",
+        "city": "Tabuk",
+        "user_delivery_preference": "specialists",
+        "clarifying_question": null,
+        "unmapped_requirements": [],
+        "budget_sar": null,
+        "deadline_days": null,
+        "start_in_days": null,
+        "duration_minutes": null,
+        "requirements": [
+          "exhibition.lighting:proposed:explicit",
+          "exhibition.spatial_design:proposed:inferred",
+          "exhibition.installation:proposed:inferred",
+          "exhibition.project_logistics:proposed:inferred"
+        ]
+      }
+    },
+    {
+      "case": "M02",
+      "sector": "music",
+      "attempt": 1,
+      "error": null,
+      "checks": [
+        {
+          "check": "project_type",
+          "category": "project_type",
+          "ok": true,
+          "expected": {
+            "in": [
+              "documentary",
+              "music_production"
+            ]
+          },
+          "actual": "documentary"
+        },
+        {
+          "check": "duration_minutes",
+          "category": "numbers",
+          "ok": true,
+          "expected": 30,
+          "actual": 30
+        },
+        {
+          "check": "required film.music_composition=proposed",
+          "category": "services",
+          "ok": true,
+          "expected": {
+            "state": "proposed",
+            "source": "explicit"
+          },
+          "actual": [
+            "film.music_composition:proposed:explicit"
+          ]
+        }
+      ],
+      "output": {
+        "project_type": "documentary",
+        "project_type_label_ar": "فيلم وثائقي",
+        "city": null,
+        "user_delivery_preference": null,
+        "clarifying_question": null,
+        "unmapped_requirements": [],
+        "budget_sar": null,
+        "deadline_days": null,
+        "start_in_days": null,
+        "duration_minutes": 30,
+        "requirements": [
+          "film.music_composition:proposed:explicit",
+          "film.sound_post:proposed:inferred",
+          "music.production:proposed:inferred",
+          "music.recording:proposed:inferred"
+        ]
+      }
+    },
+    {
+      "case": "M02",
+      "sector": "music",
+      "attempt": 2,
+      "error": null,
+      "checks": [
+        {
+          "check": "project_type",
+          "category": "project_type",
+          "ok": true,
+          "expected": {
+            "in": [
+              "documentary",
+              "music_production"
+            ]
+          },
+          "actual": "documentary"
+        },
+        {
+          "check": "duration_minutes",
+          "category": "numbers",
+          "ok": true,
+          "expected": 30,
+          "actual": 30
+        },
+        {
+          "check": "required film.music_composition=proposed",
+          "category": "services",
+          "ok": true,
+          "expected": {
+            "state": "proposed",
+            "source": "explicit"
+          },
+          "actual": [
+            "film.music_composition:proposed:explicit"
+          ]
+        }
+      ],
+      "output": {
+        "project_type": "documentary",
+        "project_type_label_ar": "فيلم وثائقي",
+        "city": null,
+        "user_delivery_preference": null,
+        "clarifying_question": null,
+        "unmapped_requirements": [],
+        "budget_sar": null,
+        "deadline_days": null,
+        "start_in_days": null,
+        "duration_minutes": 30,
+        "requirements": [
+          "film.music_composition:proposed:explicit",
+          "film.directing:proposed:inferred",
+          "film.editing:proposed:inferred",
+          "music.mixing_mastering:proposed:inferred"
+        ]
+      }
+    },
+    {
+      "case": "X01",
+      "sector": "unclear",
+      "attempt": 1,
+      "error": null,
+      "checks": [
+        {
+          "check": "project_type",
+          "category": "project_type",
+          "ok": true,
+          "expected": null,
+          "actual": null
+        },
+        {
+          "check": "clarifying_question",
+          "category": "clarification",
+          "ok": true,
+          "expected": true,
+          "actual": "ما هو نوع المشروع الثقافي الذي تود تنفيذه؟ هل هو فيلم، معرض، ترميم، موسيقى، مسرح، أم شيء آخر؟"
+        },
+        {
+          "check": "max_explicit_active",
+          "category": "services",
+          "ok": true,
+          "expected": 0,
+          "actual": []
+        }
+      ],
+      "output": {
+        "project_type": null,
+        "project_type_label_ar": null,
+        "city": null,
+        "user_delivery_preference": null,
+        "clarifying_question": "ما هو نوع المشروع الثقافي الذي تود تنفيذه؟ هل هو فيلم، معرض، ترميم، موسيقى، مسرح، أم شيء آخر؟",
+        "unmapped_requirements": [],
+        "budget_sar": null,
+        "deadline_days": null,
+        "start_in_days": null,
+        "duration_minutes": null,
+        "requirements": []
+      }
+    },
+    {
+      "case": "X01",
+      "sector": "unclear",
+      "attempt": 2,
+      "error": null,
+      "checks": [
+        {
+          "check": "project_type",
+          "category": "project_type",
+          "ok": true,
+          "expected": null,
+          "actual": null
+        },
+        {
+          "check": "clarifying_question",
+          "category": "clarification",
+          "ok": true,
+          "expected": true,
+          "actual": "هل يمكنك توضيح نوع المشروع الثقافي الذي ترغب في تنفيذه؟ هل هو فيلم وثائقي، معرض فني، إنتاج موسيقي، أو شيء آخر؟"
+        },
+        {
+          "check": "max_explicit_active",
+          "category": "services",
+          "ok": true,
+          "expected": 0,
+          "actual": []
+        }
+      ],
+      "output": {
+        "project_type": null,
+        "project_type_label_ar": null,
+        "city": null,
+        "user_delivery_preference": null,
+        "clarifying_question": "هل يمكنك توضيح نوع المشروع الثقافي الذي ترغب في تنفيذه؟ هل هو فيلم وثائقي، معرض فني، إنتاج موسيقي، أو شيء آخر؟",
+        "unmapped_requirements": [],
+        "budget_sar": null,
+        "deadline_days": null,
+        "start_in_days": null,
+        "duration_minutes": null,
+        "requirements": []
+      }
+    },
+    {
+      "case": "X03",
+      "sector": "film",
+      "attempt": 1,
+      "error": null,
+      "checks": [
+        {
+          "check": "project_type",
+          "category": "project_type",
+          "ok": true,
+          "expected": {
+            "in": [
+              "documentary"
+            ]
+          },
+          "actual": "documentary"
+        },
+        {
+          "check": "budget_sar",
+          "category": "numbers",
+          "ok": true,
+          "expected": 30000,
+          "actual": 30000
+        },
+        {
+          "check": "deadline_days",
+          "category": "numbers",
+          "ok": true,
+          "expected": 45,
+          "actual": 45
+        },
+        {
+          "check": "start_in_days",
+          "category": "numbers",
+          "ok": true,
+          "expected": 10,
+          "actual": 10
+        },
+        {
+          "check": "required film.editing=proposed",
+          "category": "services",
+          "ok": true,
+          "expected": {
+            "state": "proposed",
+            "source": "explicit"
+          },
+          "actual": [
+            "film.editing:proposed:explicit"
+          ]
+        },
+        {
+          "check": "required film.subtitling=proposed",
+          "category": "services",
+          "ok": true,
+          "expected": {
+            "state": "proposed",
+            "source": "explicit"
+          },
+          "actual": [
+            "film.subtitling:proposed:explicit"
+          ]
+        }
+      ],
+      "output": {
+        "project_type": "documentary",
+        "project_type_label_ar": "وثائقي",
+        "city": null,
+        "user_delivery_preference": null,
+        "clarifying_question": null,
+        "unmapped_requirements": [],
+        "budget_sar": 30000,
+        "deadline_days": 45,
+        "start_in_days": 10,
+        "duration_minutes": null,
+        "requirements": [
+          "film.editing:proposed:explicit",
+          "film.subtitling:proposed:explicit"
+        ]
+      }
+    },
+    {
+      "case": "X03",
+      "sector": "film",
+      "attempt": 2,
+      "error": null,
+      "checks": [
+        {
+          "check": "project_type",
+          "category": "project_type",
+          "ok": true,
+          "expected": {
+            "in": [
+              "documentary"
+            ]
+          },
+          "actual": "documentary"
+        },
+        {
+          "check": "budget_sar",
+          "category": "numbers",
+          "ok": true,
+          "expected": 30000,
+          "actual": 30000
+        },
+        {
+          "check": "deadline_days",
+          "category": "numbers",
+          "ok": true,
+          "expected": 45,
+          "actual": 45
+        },
+        {
+          "check": "start_in_days",
+          "category": "numbers",
+          "ok": true,
+          "expected": 10,
+          "actual": 10
+        },
+        {
+          "check": "required film.editing=proposed",
+          "category": "services",
+          "ok": true,
+          "expected": {
+            "state": "proposed",
+            "source": "explicit"
+          },
+          "actual": [
+            "film.editing:proposed:explicit"
+          ]
+        },
+        {
+          "check": "required film.subtitling=proposed",
+          "category": "services",
+          "ok": true,
+          "expected": {
+            "state": "proposed",
+            "source": "explicit"
+          },
+          "actual": [
+            "film.subtitling:proposed:explicit"
+          ]
+        }
+      ],
+      "output": {
+        "project_type": "documentary",
+        "project_type_label_ar": "وثائقي",
+        "city": null,
+        "user_delivery_preference": null,
+        "clarifying_question": null,
+        "unmapped_requirements": [],
+        "budget_sar": 30000,
+        "deadline_days": 45,
+        "start_in_days": 10,
+        "duration_minutes": null,
+        "requirements": [
+          "film.editing:proposed:explicit",
+          "film.subtitling:proposed:explicit",
+          "film.sound_post:proposed:inferred",
+          "film.color_grading:proposed:inferred",
+          "film.music_composition:proposed:inferred"
+        ]
+      }
+    },
+    {
+      "case": "X04",
+      "sector": "film",
+      "attempt": 1,
+      "error": null,
+      "checks": [
+        {
+          "check": "project_type",
+          "category": "project_type",
+          "ok": true,
+          "expected": {
+            "in": [
+              "short_film",
+              "film"
+            ]
+          },
+          "actual": "film"
+        },
+        {
+          "check": "city",
+          "category": "city",
+          "ok": true,
+          "expected": "AlUla",
+          "actual": "AlUla"
+        },
+        {
+          "check": "required film.scriptwriting=proposed",
+          "category": "services",
+          "ok": true,
+          "expected": {
+            "state": "proposed",
+            "source": "explicit"
+          },
+          "actual": [
+            "film.scriptwriting:proposed:explicit"
+          ]
+        },
+        {
+          "check": "required film.directing=proposed",
+          "category": "services",
+          "ok": true,
+          "expected": {
+            "state": "proposed",
+            "source": "explicit"
+          },
+          "actual": [
+            "film.directing:proposed:explicit"
+          ]
+        }
+      ],
+      "output": {
+        "project_type": "film",
+        "project_type_label_ar": "فيلم",
+        "city": "AlUla",
+        "user_delivery_preference": null,
+        "clarifying_question": null,
+        "unmapped_requirements": [],
+        "budget_sar": null,
+        "deadline_days": null,
+        "start_in_days": 0,
+        "duration_minutes": null,
+        "requirements": [
+          "film.scriptwriting:proposed:explicit",
+          "film.directing:proposed:explicit",
+          "film.production_management:proposed:inferred",
+          "film.cinematography:proposed:inferred",
+          "film.editing:proposed:inferred"
+        ]
+      }
+    },
+    {
+      "case": "X04",
+      "sector": "film",
+      "attempt": 2,
+      "error": null,
+      "checks": [
+        {
+          "check": "project_type",
+          "category": "project_type",
+          "ok": true,
+          "expected": {
+            "in": [
+              "short_film",
+              "film"
+            ]
+          },
+          "actual": "film"
+        },
+        {
+          "check": "city",
+          "category": "city",
+          "ok": true,
+          "expected": "AlUla",
+          "actual": "AlUla"
+        },
+        {
+          "check": "required film.scriptwriting=proposed",
+          "category": "services",
+          "ok": true,
+          "expected": {
+            "state": "proposed",
+            "source": "explicit"
+          },
+          "actual": [
+            "film.scriptwriting:proposed:explicit"
+          ]
+        },
+        {
+          "check": "required film.directing=proposed",
+          "category": "services",
+          "ok": true,
+          "expected": {
+            "state": "proposed",
+            "source": "explicit"
+          },
+          "actual": [
+            "film.directing:proposed:explicit"
+          ]
+        }
+      ],
+      "output": {
+        "project_type": "film",
+        "project_type_label_ar": "فيلم",
+        "city": "AlUla",
+        "user_delivery_preference": null,
+        "clarifying_question": null,
+        "unmapped_requirements": [],
+        "budget_sar": null,
+        "deadline_days": null,
+        "start_in_days": 7,
+        "duration_minutes": null,
+        "requirements": [
+          "film.scriptwriting:proposed:explicit",
+          "film.directing:proposed:explicit",
+          "film.cinematography:proposed:inferred",
+          "film.editing:proposed:inferred",
+          "film.sound_post:proposed:inferred"
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "runs": 14,
+    "errors": 0,
+    "checks_passed": 68,
+    "checks_total": 68,
+    "runs_fully_passed": 14,
+    "by_category": {
+      "city": {
+        "passed": 6,
+        "total": 6
+      },
+      "clarification": {
+        "passed": 2,
+        "total": 2
+      },
+      "delivery_preference": {
+        "passed": 2,
+        "total": 2
+      },
+      "exclusions": {
+        "passed": 8,
+        "total": 8
+      },
+      "numbers": {
+        "passed": 10,
+        "total": 10
+      },
+      "project_type": {
+        "passed": 14,
+        "total": 14
+      },
+      "services": {
+        "passed": 24,
+        "total": 24
+      },
+      "suggestions": {
+        "passed": 2,
+        "total": 2
+      }
+    },
+    "by_case": {
+      "F04": {
+        "runs": 2,
+        "errors": 0,
+        "passed": 14,
+        "total": 14,
+        "fully_passed_runs": 2
+      },
+      "E03": {
+        "runs": 2,
+        "errors": 0,
+        "passed": 14,
+        "total": 14,
+        "fully_passed_runs": 2
+      },
+      "E06": {
+        "runs": 2,
+        "errors": 0,
+        "passed": 8,
+        "total": 8,
+        "fully_passed_runs": 2
+      },
+      "M02": {
+        "runs": 2,
+        "errors": 0,
+        "passed": 6,
+        "total": 6,
+        "fully_passed_runs": 2
+      },
+      "X01": {
+        "runs": 2,
+        "errors": 0,
+        "passed": 6,
+        "total": 6,
+        "fully_passed_runs": 2
+      },
+      "X03": {
+        "runs": 2,
+        "errors": 0,
+        "passed": 12,
+        "total": 12,
+        "fully_passed_runs": 2
+      },
+      "X04": {
+        "runs": 2,
+        "errors": 0,
+        "passed": 8,
+        "total": 8,
+        "fully_passed_runs": 2
+      }
+    },
+    "unstable_checks": []
+  }
+}
