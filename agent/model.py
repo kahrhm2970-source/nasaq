@@ -230,9 +230,9 @@ class OpenAIModel:
         if intent == "closed":
             draft["requirements"] = [row for row in draft["requirements"]
                                      if not (row.get("source") == "inferred" and row.get("state") == "proposed")]
-        elif (intent in {"requested", "open"} and (draft.get("project_type") or draft["requirements"])
-              and not any(row.get("source") == "inferred" and row.get("state") == "proposed"
-                          for row in draft["requirements"])):
+        elif intent in {"requested", "open"} and (draft.get("project_type") or draft["requirements"]):
+            # The first pass often returns only the most obvious suggestion; a dedicated step tops the
+            # list up to the limit so the user sees the plausible remaining workflow, not one fixed item.
             draft["requirements"].extend(self._suggest_services(description, draft, catalog))
         return draft
 
@@ -240,7 +240,11 @@ class OpenAIModel:
         used = {row.get("service_code") for row in analysis["requirements"]}
         scoped = any(row.get("source") == "explicit" and row.get("state") == "proposed"
                      for row in analysis["requirements"])
-        limit = 3 if scoped else 5
+        already = sum(1 for row in analysis["requirements"]
+                      if row.get("source") == "inferred" and row.get("state") == "proposed")
+        limit = (3 if scoped else 5) - already
+        if limit <= 0:
+            return []
         available = {code: label for code, label in catalog.items() if code not in used}
         if not available:
             return []
@@ -256,6 +260,10 @@ class OpenAIModel:
             response = self._complete([
                 {"role": "system", "content": (
                     "Offer missing services directly useful for this project and its current stage. "
+                    "Think through the project's real remaining workflow (what usually precedes, accompanies "
+                    "and follows the stated services until delivery) and suggest every service that is plausibly "
+                    "needed, up to suggestion_limit, not only the single most obvious one. Services already "
+                    "suggested in the analysis are excluded from remaining_catalog. "
                     "If no active services were stated, cover the remaining stages through completion. "
                     "Honor the suggestion_limit and use only the supplied catalog. Give a specific reason in Arabic "
                     "for each service. Respect exclusions and conditions in the original description; "

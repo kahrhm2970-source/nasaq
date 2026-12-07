@@ -360,3 +360,32 @@ def test_optional_suggestions_follow_scope_and_preserve_completed_work(monkeypat
     else:
         assert calls == ['project_analysis', 'project_analysis']
         assert inferred == []
+
+
+def test_single_first_pass_suggestion_is_topped_up_without_duplicates(monkeypatch):
+    model = object.__new__(OpenAIModel)
+    seen = {}
+
+    def complete(messages, *, response_format):
+        name = response_format['json_schema']['name']
+        if name == 'optional_project_services':
+            enum = response_format['json_schema']['schema']['properties']['suggestions']['items']['properties']['service_code']['enum']
+            seen['enum'] = enum
+            seen['limit'] = json.loads(messages[1]['content'])['suggestion_limit']
+            return {'content': json.dumps({'suggestions': [
+                {'service_code': 'film.sound_post', 'note': 'لضبط مستويات الصوت والحوار بعد المونتاج.'},
+                {'service_code': 'film.subtitling', 'note': 'لعرض الفيلم لجمهور أوسع.'},
+                {'service_code': 'film.music_composition', 'note': 'زائد عن الحد'},
+            ]})}
+        return {'content': json.dumps({'suggestion_intent': 'open', 'project_type': 'documentary', 'requirements': [
+            {'service_code': 'film.editing', 'source': 'explicit', 'state': 'proposed',
+             'evidence_quote': 'احتاج الى مونتاج'},
+            {'service_code': 'film.color_grading', 'source': 'inferred', 'state': 'proposed',
+             'note': 'لتوحيد ألوان اللقطات.'},
+        ]})}
+
+    monkeypatch.setattr(model, '_complete', complete)
+    result = AgentService(model).analyze_project({'id': 'p', 'description_ar': 'احتاج الى مونتاج لفلم وثائقي'})
+    inferred = [r['service_code'] for r in result['requirements'] if r['source'] == 'inferred']
+    assert inferred == ['film.color_grading', 'film.sound_post', 'film.subtitling']   # 1 + top-up to 3
+    assert seen['limit'] == 2 and 'film.color_grading' not in seen['enum'] and 'film.editing' not in seen['enum']
