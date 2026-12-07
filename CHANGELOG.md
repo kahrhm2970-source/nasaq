@@ -4,11 +4,12 @@
 
 - **حُذف ما لا يلزم للتشغيل أو الفهم:** تعليمات أداة Codex (`CODEX_*`، `README_AR.md`)، والمجلدات `00_` إلى `05_` و`shared/` (ملفات فارغة ونسخ PDF من المواصفات الأصلية و`START_HERE.pdf`)، وقائمة الأسماء المرجعية `references/` (486 اسمًا لم تُستورد قط)، والوثائق التاريخية (`AUDIT_2026-12-07` و`IMPLEMENTATION_STATUS` و`BACKEND_HANDOFF` و`CONTRACT_NOTES`)، و`railway.toml`، وبيانات PDF المشتقة مع `nasaq_contract/pdf_data.py` واختباره.
 - **لا نموذج وهمي في كود التشغيل:** نُقل `DemoModel` من `agent/demo.py` إلى `backend/tests/fake_model.py`، وأزيل خيار `--offline`. الخادم وسطر الأوامر والتقييم تعمل بالنموذج الحي فقط.
-- دُمج فرع `agent-eval` (تقييم الوكيل الحي، لم يُشغَّل حيًا بعد).
+- دُمج فرع `agent-eval` (تقييم الوكيل الحي).
+- **أول تشغيل حي للتقييم:** 306 من 330 فحصًا (60 تحليلًا بـ`gpt-4.1-mini`، دون أخطاء نموذج). تصنيف الإخفاقات والأدلة في `docs/TEST_RESULTS.md` و`docs/eval_runs/`.
 
 ## [agent-eval] — 2026-12-07 (فرع مستقل)
 
-- `agent/evaluate.py` و`data/eval/analysis_cases_v1.json` و`scripts/run_agent_eval.ps1`: تقييم حي لخطوة التحليل على 20 مشروعًا ثقافيًا بتوقعات مكتوبة وتصحيح بالكود. لم يُشغَّل حيًا بعد. 13 اختبارًا دون شبكة.
+- `agent/evaluate.py` و`data/eval/analysis_cases_v1.json` و`scripts/run_agent_eval.ps1`: تقييم حي لخطوة التحليل على 20 مشروعًا ثقافيًا بتوقعات مكتوبة وتصحيح بالكود. 13 اختبارًا دون شبكة.
 
 ## [data-collection-cultural-mix] — 2026-12-07 (فرع مستقل؛ الدفعة في staging وغير مستوردة)
 
