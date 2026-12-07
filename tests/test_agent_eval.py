@@ -140,3 +140,19 @@ def test_command_line_refuses_without_key_and_writes_nothing(monkeypatch, tmp_pa
     assert evaluate.main(["--out-dir", str(out), "--case", "F01"]) == 2
     assert "OPENAI_API_KEY" in capsys.readouterr().err
     assert not out.exists()
+
+
+def test_parallel_workers_keep_case_order_and_results():
+    analyses = {CASES["F01"]["description_ar"]: F01_ANALYSIS}
+    serial = evaluate.run_evaluation(AgentService(FakeAnalysisModel(analyses)), DOC, repeat=2,
+                                     case_ids=["F01", "X01"])
+    parallel = evaluate.run_evaluation(AgentService(FakeAnalysisModel(analyses)), DOC, repeat=2,
+                                       case_ids=["F01", "X01"], workers=4)
+    order = [(run["case"], run["attempt"]) for run in parallel["runs"]]
+    assert order == [("F01", 1), ("F01", 2), ("X01", 1), ("X01", 2)]
+    assert parallel["summary"] == serial["summary"]
+
+
+def test_quick_cases_exist_and_cover_every_sector():
+    assert set(evaluate.QUICK_CASES) <= set(CASES)
+    assert {CASES[cid]["sector"] for cid in evaluate.QUICK_CASES} >= {"film", "exhibition", "heritage", "music", "theatre"}

@@ -8,7 +8,7 @@ The command line always uses the live OpenAI model and refuses to run without OP
 Tests call ``run_evaluation`` with an explicitly injected fake model; such a report is marked
 simulated and must never be presented as a live result.
 
-    python -m agent.evaluate [--repeat 3] [--case F01 --case E02] [--out-dir eval_results]
+    python -m agent.evaluate [--repeat 3] [--case F01 --case E02] [--quick] [--workers 4] [--out-dir eval_results]
 """
 from __future__ import annotations
 
@@ -17,7 +17,9 @@ import hashlib
 import json
 import math
 import sys
+import threading
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -33,6 +35,9 @@ EXPECT_KEYS = {"project_type", "city", "delivery_preference", "clarifying_questi
                "forbidden_active", "max_inferred", "min_inferred", "suggestions_within",
                "unmapped_contains", "max_requirements", "max_explicit_active", *NUMERIC_FIELDS}
 CASE_STATES = REQUIREMENT_STATES - {"confirmed"}
+# --quick: the cases that failed in the first live run (2026-12-07) plus passing controls from
+# each sector, to check a change quickly. A full run is still needed before reporting a score.
+QUICK_CASES = ("F05", "E02", "E04", "E05", "H01", "H02", "T01", "F01", "F02", "F03", "E01", "M01", "X02")
 
 
 # ---------------------------------------------------------------------------- cases
@@ -175,8 +180,11 @@ def check_case(expect: dict, project: dict) -> list[dict]:
 
 
 # ---------------------------------------------------------------------------- running
-def run_evaluation(service, doc: dict, repeat: int = 1, case_ids=None, progress=None) -> dict:
-    """Run every selected case ``repeat`` times through ``service.analyze_project``."""
+def run_evaluation(service, doc: dict, repeat: int = 1, case_ids=None, progress=None, workers: int = 1) -> dict:
+    """Run every selected case ``repeat`` times through ``service.analyze_project``.
+
+    With ``workers`` > 1 runs are sent in parallel threads (each analysis is independent); the
+    report keeps case order either way."""
     cases = [case for case in doc["cases"] if not case_ids or case["id"] in case_ids]
     missing = set(case_ids or ()) - {case["id"] for case in cases}
     if missing:
@@ -187,27 +195,37 @@ def run_evaluation(service, doc: dict, repeat: int = 1, case_ids=None, progress=
             "cases_version": doc.get("version"), "cases_sha256": doc.get("_sha256"),
             "model": getattr(model, "model", type(model).__name__),
             "is_simulated": getattr(model, "is_simulated", True) is not False,
-            "repeat": repeat, "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "repeat": repeat, "workers": workers,
+            "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         },
         "runs": [],
     }
-    for case in cases:
-        for attempt in range(1, repeat + 1):
-            run = {"case": case["id"], "sector": case.get("sector"), "attempt": attempt}
-            try:
-                project = service.analyze_project({"id": f"eval-{case['id']}-{attempt}",
-                                                   "description_ar": case["description_ar"]})
-            except ModelError as exc:  # messages never contain the key or raw bodies
-                run.update(error=str(exc), checks=[])
-            else:
-                run.update(error=None, checks=check_case(case["expect"], project),
-                           output={key: project.get(key) for key in (
-                               "project_type", "project_type_label_ar", "city", "user_delivery_preference",
-                               "clarifying_question", "unmapped_requirements", *NUMERIC_FIELDS)}
-                           | {"requirements": _brief(_rows(project))})
-            report["runs"].append(run)
-            if progress:
+    lock = threading.Lock()
+
+    def one(case, attempt):
+        run = {"case": case["id"], "sector": case.get("sector"), "attempt": attempt}
+        try:
+            project = service.analyze_project({"id": f"eval-{case['id']}-{attempt}",
+                                               "description_ar": case["description_ar"]})
+        except ModelError as exc:  # messages never contain the key or raw bodies
+            run.update(error=str(exc), checks=[])
+        else:
+            run.update(error=None, checks=check_case(case["expect"], project),
+                       output={key: project.get(key) for key in (
+                           "project_type", "project_type_label_ar", "city", "user_delivery_preference",
+                           "clarifying_question", "unmapped_requirements", *NUMERIC_FIELDS)}
+                       | {"requirements": _brief(_rows(project))})
+        if progress:
+            with lock:
                 progress(run)
+        return run
+
+    tasks = [(case, attempt) for case in cases for attempt in range(1, repeat + 1)]
+    if workers > 1:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            report["runs"] = list(pool.map(lambda task: one(*task), tasks))
+    else:
+        report["runs"] = [one(*task) for task in tasks]
     report["summary"] = summarize(report["runs"])
     return report
 
@@ -252,7 +270,8 @@ def to_markdown(report: dict) -> str:
         f"# Agent analysis evaluation — {meta['started_at']}",
         "",
         f"- Model: `{meta['model']}` ({kind})",
-        f"- Cases: `{meta['cases_version']}` (sha256 {str(meta['cases_sha256'])[:12]}), repeat {meta['repeat']}",
+        f"- Cases: `{meta['cases_version']}` (sha256 {str(meta['cases_sha256'])[:12]}), repeat {meta['repeat']}, "
+        f"{len(summary['by_case'])} cases" + (" (quick subset)" if meta.get("quick") else ""),
         f"- Runs: {summary['runs']}, model errors: {summary['errors']}",
         f"- Runs with every check passed: {summary['runs_fully_passed']} of {summary['runs']}",
         f"- Checks passed: {summary['checks_passed']} of {summary['checks_total']} (runs with errors excluded)",
@@ -291,10 +310,17 @@ def main(argv=None) -> int:
     parser.add_argument("--cases", default=str(DEFAULT_CASES))
     parser.add_argument("--case", action="append", dest="case_ids", help="run only this case id (repeatable)")
     parser.add_argument("--repeat", type=int, default=1, help="runs per case, to measure stability (1-5)")
+    parser.add_argument("--quick", action="store_true", help="only the cases in QUICK_CASES")
+    parser.add_argument("--workers", type=int, default=4, help="parallel analyses (1-8)")
     parser.add_argument("--out-dir", default="eval_results")
     args = parser.parse_args(argv)
     if not 1 <= args.repeat <= 5:
         parser.error("--repeat must be between 1 and 5")
+    if not 1 <= args.workers <= 8:
+        parser.error("--workers must be between 1 and 8")
+    if args.quick and args.case_ids:
+        parser.error("use either --quick or --case")
+    case_ids = list(QUICK_CASES) if args.quick else args.case_ids
 
     doc = load_cases(args.cases)
     problems = validate_cases(doc)
@@ -313,11 +339,15 @@ def main(argv=None) -> int:
         if run["error"]:
             status = f"ERROR {run['error']}"
         else:
-            ok = sum(check["ok"] for check in run["checks"])
-            status = f"{ok}/{len(run['checks'])} checks"
+            failed = [check["check"] for check in run["checks"] if not check["ok"]]
+            status = f"{len(run['checks']) - len(failed)}/{len(run['checks'])} checks"
+            if failed:
+                status += " · failed: " + "; ".join(failed)
         print(f"{run['case']} #{run['attempt']}: {status}", flush=True)
 
-    report = run_evaluation(service, doc, repeat=args.repeat, case_ids=args.case_ids, progress=progress)
+    report = run_evaluation(service, doc, repeat=args.repeat, case_ids=case_ids, progress=progress,
+                            workers=args.workers)
+    report["meta"]["quick"] = args.quick
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")

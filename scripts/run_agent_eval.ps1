@@ -5,10 +5,14 @@
 #   .\scripts\run_agent_eval.ps1                      # every case once
 #   .\scripts\run_agent_eval.ps1 -Repeat 3            # three runs per case, to see stability
 #   .\scripts\run_agent_eval.ps1 -Case F01,E02        # selected cases
+#   .\scripts\run_agent_eval.ps1 -Quick -Repeat 2     # 13 cases: first run's failures plus controls
+#   .\scripts\run_agent_eval.ps1 -Workers 1           # one analysis at a time (default: 4 in parallel)
 #   .\scripts\run_agent_eval.ps1 -Python C:\path\to\python.exe
 param(
     [ValidateRange(1, 5)][int]$Repeat = 1,
     [string[]]$Case = @(),
+    [switch]$Quick,
+    [ValidateRange(1, 8)][int]$Workers = 4,
     [string]$Python = ''
 )
 
@@ -18,7 +22,8 @@ if (-not $Python) {
     $Python = if (Test-Path $venv) { $venv } else { 'python' }
 }
 
-$arguments = @('-m', 'agent.evaluate', '--repeat', $Repeat)
+$arguments = @('-m', 'agent.evaluate', '--repeat', $Repeat, '--workers', $Workers)
+if ($Quick) { $arguments += '--quick' }
 foreach ($id in $Case) { $arguments += @('--case', $id) }
 
 $secure = Read-Host 'OpenAI API key (hidden)' -AsSecureString

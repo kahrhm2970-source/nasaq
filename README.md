@@ -86,7 +86,7 @@ python -m agent.demo --scope editing
 python -m agent.evaluate --repeat 3      # أو على ويندوز: .\scripts\run_agent_eval.ps1 -Repeat 3
 ```
 
-السكربت `scripts/run_agent_eval.ps1` يقرأ المفتاح مخفيًا ويحذفه من الجلسة بعد التشغيل، والنتائج تُحفظ في `eval_results/`.
+السكربت `scripts/run_agent_eval.ps1` يقرأ المفتاح مخفيًا ويحذفه من الجلسة بعد التشغيل، والنتائج تُحفظ في `eval_results/`. التحليلات تُرسل أربعًا في وقت واحد افتراضيًا (`--workers`)، و`--quick` يشغّل 13 حالة فقط للتحقق السريع من تعديل، ولا يغني عن التشغيل الكامل قبل إعلان نتيجة.
 
 سيناريوهات العرض أمام الصندوق في [DEMO.md](DEMO.md).
 
