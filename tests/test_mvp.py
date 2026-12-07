@@ -389,3 +389,67 @@ def test_single_first_pass_suggestion_is_topped_up_without_duplicates(monkeypatc
     inferred = [r['service_code'] for r in result['requirements'] if r['source'] == 'inferred']
     assert inferred == ['film.color_grading', 'film.sound_post', 'film.subtitling']   # 1 + top-up to 3
     assert seen['limit'] == 2 and 'film.color_grading' not in seen['enum'] and 'film.editing' not in seen['enum']
+
+
+@pytest.mark.parametrize("value, expected", [
+    (None, "https://api.openai.com/v1"),
+    ("https://llm.example.org/v1/", "https://llm.example.org/v1"),
+    ("http://localhost:8000/v1", "http://localhost:8000/v1"),
+    ("http://127.0.0.1:11434/v1", "http://127.0.0.1:11434/v1"),
+])
+def test_base_url_defaults_to_openai_and_accepts_compatible_servers(monkeypatch, value, expected):
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    if value is None:
+        monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
+    else:
+        monkeypatch.setenv("OPENAI_BASE_URL", value)
+    assert OpenAIModel().base_url == expected
+
+
+@pytest.mark.parametrize("value", ["http://llm.example.org/v1", "ftp://localhost/v1", "not a url", "https://"])
+def test_base_url_rejects_clear_text_to_remote_hosts_and_malformed_values(monkeypatch, value):
+    from agent.model import ModelNotConfigured
+
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("OPENAI_BASE_URL", value)
+    with pytest.raises(ModelNotConfigured, match="OPENAI_BASE_URL"):
+        OpenAIModel()
+
+
+def test_requests_go_to_the_configured_base_url(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("OPENAI_BASE_URL", "http://localhost:8000/v1")
+    seen = {}
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self, *args):
+            return json.dumps({"choices": [{"message": {"content": "{}"}}]}).encode()
+
+    def fake_http(request, timeout):
+        seen["url"] = request.full_url
+        return Response()
+
+    monkeypatch.setattr("agent.model.urlopen", fake_http)
+    OpenAIModel()._complete([])
+    assert seen["url"] == "http://localhost:8000/v1/chat/completions"
+
+
+def test_bad_base_url_is_reported_by_the_api_as_not_configured(monkeypatch):
+    from backend.app.main import create_app
+    from backend.tests._helpers import new_db
+    from fastapi.testclient import TestClient
+
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("OPENAI_BASE_URL", "http://llm.example.org/v1")
+    client = TestClient(create_app(db_path=new_db()))
+    response = client.post("/api/projects/analyze", json={"description": "نحتاج مونتاج لفيلم وثائقي"})
+    assert response.status_code == 503
+    body = response.json()["error"]
+    assert body["code"] == "agent_not_configured" and "OPENAI_BASE_URL" in body["message"]
+    assert "test-key" not in response.text

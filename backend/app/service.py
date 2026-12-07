@@ -72,8 +72,9 @@ class MatchingService:
             try:
                 self.agent_service = AgentService()
             except ModelNotConfigured as exc:
+                # ModelNotConfigured messages name the setting only, never the key's value.
                 raise ApiError(503, "agent_not_configured",
-                               "the AI agent is not configured on this server (OPENAI_API_KEY is missing)") from exc
+                               f"the AI agent is not configured on this server: {exc}") from exc
         return self.agent_service
 
     @staticmethod

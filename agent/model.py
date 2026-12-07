@@ -6,6 +6,7 @@ import os
 import re
 from datetime import datetime, timedelta, timezone
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
 from .grounding import source_segments
@@ -29,6 +30,22 @@ def _env_number(name: str, default, cast, low, high):
 
 
 TRANSIENT_HTTP = {408, 409, 429, 500, 502, 503, 504}
+DEFAULT_BASE_URL = "https://api.openai.com/v1"
+_LOOPBACK = {"localhost", "127.0.0.1", "::1"}
+
+
+def _base_url(value: str | None) -> str:
+    """Endpoint of an OpenAI-compatible Chat Completions API (OpenAI by default).
+
+    HTTPS is required so the key is never sent in clear text; plain HTTP is accepted only for a
+    server on this machine (localhost), such as a local open-source model server."""
+    url = (value or DEFAULT_BASE_URL).strip().rstrip("/")
+    parsed = urlparse(url)
+    if parsed.scheme == "https" and parsed.hostname:
+        return url
+    if parsed.scheme == "http" and parsed.hostname in _LOOPBACK:
+        return url
+    raise ModelNotConfigured("OPENAI_BASE_URL must be an https URL (http is allowed only for localhost).")
 
 
 class OpenAIModel:
@@ -39,6 +56,7 @@ class OpenAIModel:
         if not self.key:
             raise ModelNotConfigured("OPENAI_API_KEY is required for live analysis and matching.")
         self.model = os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
+        self.base_url = _base_url(os.getenv("OPENAI_BASE_URL"))
         self.timeout = _env_number("OPENAI_TIMEOUT_SECONDS", 30, float, 5, 120)
         self.max_retries = _env_number("OPENAI_MAX_RETRIES", 1, int, 0, 3)
 
@@ -56,7 +74,7 @@ class OpenAIModel:
 
     def _complete_once(self, messages: list[dict], **options) -> dict:
         request = Request(
-            "https://api.openai.com/v1/chat/completions",
+            f"{getattr(self, 'base_url', DEFAULT_BASE_URL)}/chat/completions",
             data=json.dumps({"model": self.model, "messages": messages, "store": False,
                              **options}).encode(),
             headers={"Authorization": f"Bearer {self.key}", "Content-Type": "application/json"},
