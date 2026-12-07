@@ -1,0 +1,242 @@
+[
+  {
+    "id": "PUB-CRAFT",
+    "name_ar": "Craft",
+    "provider_type": "company",
+    "sector_tags": [
+      "exhibition"
+    ],
+    "base_city": "Riyadh",
+    "service_area_cities": [],
+    "delivery_model": "end_to_end",
+    "service_codes": [
+      "exhibition.spatial_design",
+      "exhibition.curatorial",
+      "exhibition.fabrication",
+      "exhibition.lighting",
+      "exhibition.interactive_media",
+      "exhibition.project_logistics"
+    ],
+    "project_type_tags": [
+      "museum_exhibition",
+      "exhibition"
+    ],
+    "portfolio_ids": [
+      "PUB-CRAFT-W01",
+      "PUB-CRAFT-W02",
+      "PUB-CRAFT-W03",
+      "PUB-CRAFT-W04",
+      "PUB-CRAFT-W05",
+      "PUB-CRAFT-W06",
+      "PUB-CRAFT-W07"
+    ],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-DIMPACT",
+    "name_ar": "Double Impact",
+    "provider_type": "company",
+    "sector_tags": [
+      "exhibition"
+    ],
+    "base_city": "Riyadh",
+    "service_area_cities": [],
+    "delivery_model": "unknown",
+    "service_codes": [
+      "exhibition.spatial_design",
+      "exhibition.fabrication",
+      "exhibition.installation",
+      "exhibition.graphic_production",
+      "exhibition.project_logistics"
+    ],
+    "project_type_tags": [
+      "exhibition"
+    ],
+    "portfolio_ids": [
+      "PUB-DIMPACT-W01",
+      "PUB-DIMPACT-W02",
+      "PUB-DIMPACT-W03"
+    ],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-VISTA",
+    "name_ar": "Vista United",
+    "provider_type": "company",
+    "sector_tags": [
+      "exhibition"
+    ],
+    "base_city": "Riyadh",
+    "service_area_cities": [],
+    "delivery_model": "unknown",
+    "service_codes": [
+      "exhibition.spatial_design",
+      "exhibition.fabrication",
+      "exhibition.installation",
+      "exhibition.graphic_production"
+    ],
+    "project_type_tags": [
+      "exhibition"
+    ],
+    "portfolio_ids": [
+      "PUB-VISTA-W01",
+      "PUB-VISTA-W02",
+      "PUB-VISTA-W03",
+      "PUB-VISTA-W04"
+    ],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-UNITENT",
+    "name_ar": "Unit Enterprise",
+    "provider_type": "company",
+    "sector_tags": [
+      "exhibition"
+    ],
+    "base_city": "Riyadh",
+    "service_area_cities": [],
+    "delivery_model": "unknown",
+    "service_codes": [
+      "exhibition.spatial_design",
+      "exhibition.fabrication",
+      "exhibition.installation",
+      "exhibition.lighting",
+      "exhibition.graphic_production",
+      "exhibition.project_logistics"
+    ],
+    "project_type_tags": [
+      "exhibition"
+    ],
+    "portfolio_ids": [
+      "PUB-UNITENT-W01",
+      "PUB-UNITENT-W02",
+      "PUB-UNITENT-W03",
+      "PUB-UNITENT-W04",
+      "PUB-UNITENT-W05"
+    ],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-HOUSECI",
+    "name_ar": "Cedrus International – House of Ci (سيدروس إنترناشونال دار سي)",
+    "provider_type": "company",
+    "sector_tags": [
+      "exhibition"
+    ],
+    "base_city": "Riyadh",
+    "service_area_cities": [],
+    "delivery_model": "end_to_end",
+    "service_codes": [
+      "exhibition.spatial_design",
+      "exhibition.curatorial",
+      "exhibition.fabrication",
+      "exhibition.installation",
+      "exhibition.lighting",
+      "exhibition.interactive_media",
+      "exhibition.exhibit_mounting",
+      "exhibition.conservation_support",
+      "exhibition.wayfinding",
+      "exhibition.graphic_production",
+      "exhibition.transport"
+    ],
+    "project_type_tags": [
+      "exhibition"
+    ],
+    "portfolio_ids": [
+      "PUB-HOUSECI-W01"
+    ],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-MIF",
+    "name_ar": "فكرة حديثة (Modern Idea Factory)",
+    "provider_type": "company",
+    "sector_tags": [
+      "exhibition"
+    ],
+    "base_city": "Riyadh",
+    "service_area_cities": [],
+    "delivery_model": "unknown",
+    "service_codes": [
+      "exhibition.spatial_design",
+      "exhibition.fabrication"
+    ],
+    "project_type_tags": [
+      "exhibition"
+    ],
+    "portfolio_ids": [
+      "PUB-MIF-W01"
+    ],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-TOUCH",
+    "name_ar": "The Touch",
+    "provider_type": "company",
+    "sector_tags": [
+      "exhibition"
+    ],
+    "base_city": "Jeddah",
+    "service_area_cities": [
+      "Jeddah",
+      "Riyadh",
+      "Dammam"
+    ],
+    "delivery_model": "unknown",
+    "service_codes": [
+      "exhibition.spatial_design",
+      "exhibition.fabrication",
+      "exhibition.installation",
+      "exhibition.graphic_production",
+      "exhibition.transport"
+    ],
+    "project_type_tags": [
+      "exhibition"
+    ],
+    "portfolio_ids": [
+      "PUB-TOUCH-W01"
+    ],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-SIMMETRICO",
+    "name_ar": "Simmetrico",
+    "provider_type": "company",
+    "sector_tags": [
+      "exhibition"
+    ],
+    "base_city": "Riyadh",
+    "service_area_cities": [],
+    "delivery_model": "unknown",
+    "service_codes": [
+      "exhibition.spatial_design",
+      "exhibition.curatorial",
+      "exhibition.fabrication",
+      "exhibition.installation",
+      "exhibition.interactive_media"
+    ],
+    "project_type_tags": [
+      "exhibition"
+    ],
+    "portfolio_ids": [
+      "PUB-SIMMETRICO-W01"
+    ],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  }
+]

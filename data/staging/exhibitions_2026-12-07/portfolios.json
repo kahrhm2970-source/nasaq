@@ -1,0 +1,295 @@
+[
+  {
+    "id": "PUB-CRAFT-W01",
+    "provider_id": "PUB-CRAFT",
+    "title_ar": "مركز زوار النقل العام بالرياض (Riyadh Public Transit Visitor Center)",
+    "sector": "exhibition",
+    "project_type": "museum_exhibition",
+    "service_codes": [
+      "exhibition.spatial_design",
+      "exhibition.curatorial",
+      "exhibition.fabrication",
+      "exhibition.project_logistics"
+    ],
+    "scope_ar": "مركز زوار في الرياض (4,500 م²) للهيئة الملكية لمدينة الرياض حسب الصفحة. الخدمات المدرجة: تطوير المفهوم، البحث والقصة، التصميم الجرافيكي، إدارة المشروع، الإنتاج والتجهيز، التشغيل.",
+    "delivered_end_to_end": true,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-CRAFT-W02",
+    "provider_id": "PUB-CRAFT",
+    "title_ar": "مركز زوار الدرعية – البجيري (Diriyah Visitor Center)",
+    "sector": "exhibition",
+    "project_type": "museum_exhibition",
+    "service_codes": [
+      "exhibition.spatial_design",
+      "exhibition.fabrication"
+    ],
+    "scope_ar": "مركز زوار في الدرعية (626 م²) لهيئة تطوير بوابة الدرعية حسب الصفحة، التي تنص على أنه صُمم ونُفذ بواسطة Craft. المحتوى الرقمي بالتعاون مع جهة أخرى، لذا لم يُنسب كود الوسائط التفاعلية.",
+    "delivered_end_to_end": true,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-CRAFT-W03",
+    "provider_id": "PUB-CRAFT",
+    "title_ar": "مركز الملك عبدالعزيز للحوار الوطني (King Abdulaziz Center for National Dialogue)",
+    "sector": "exhibition",
+    "project_type": "museum_exhibition",
+    "service_codes": [
+      "exhibition.fabrication",
+      "exhibition.lighting",
+      "exhibition.interactive_media"
+    ],
+    "scope_ar": "مساحة عرض في الرياض (1,028 م²). الخدمات المدرجة: التجهيز الداخلي، تصميم الوسائط المتعددة، المحتوى الرقمي، تكامل الأنظمة، الإضاءة، الإسقاط الضوئي، الشاشات اللمسية.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-CRAFT-W04",
+    "provider_id": "PUB-CRAFT",
+    "title_ar": "معارض الملك فهد المتنقلة – روح القيادة (King Fahad Traveling Exhibitions)",
+    "sector": "exhibition",
+    "project_type": "exhibition",
+    "service_codes": [
+      "exhibition.spatial_design",
+      "exhibition.fabrication",
+      "exhibition.interactive_media",
+      "exhibition.project_logistics"
+    ],
+    "scope_ar": "معرض متنقل في الرياض وجدة والدمام والكويت لمؤسسة الملك فهد حسب الصفحة. النص يذكر إدارة المشروع وتطوير التصميم والإنتاج والتجهيز، وشاشات لمسية وأفلامًا قصيرة وعناصر سمعية بصرية.",
+    "delivered_end_to_end": true,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-CRAFT-W05",
+    "provider_id": "PUB-CRAFT",
+    "title_ar": "بيئة العرض في إثراء – Being Saudi",
+    "sector": "exhibition",
+    "project_type": "museum_exhibition",
+    "service_codes": [
+      "exhibition.interactive_media"
+    ],
+    "scope_ar": "معرض تراثي تفاعلي (500 م²) في إثراء بالظهران لأرامكو السعودية حسب الصفحة، التي تذكر استخدام تقنيات تفاعلية دون قائمة خدمات.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-CRAFT-W06",
+    "provider_id": "PUB-CRAFT",
+    "title_ar": "قرية الأعشى (Alasha Village)",
+    "sector": "exhibition",
+    "project_type": "exhibition",
+    "service_codes": [
+      "exhibition.spatial_design",
+      "exhibition.fabrication"
+    ],
+    "scope_ar": "فعالية تجريبية في الرياض (15,000 م²) بتكليف من وزارة الثقافة وبالتعاون مع جهة أخرى حسب الصفحة. النص يذكر تطوير المفهوم ورحلة الزائر وتركيبًا معماريًا صُمم ونُفذ.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-CRAFT-W07",
+    "provider_id": "PUB-CRAFT",
+    "title_ar": "مركز الرياض الخضراء التعليمي (Green Riyadh)",
+    "sector": "exhibition",
+    "project_type": "museum_exhibition",
+    "service_codes": [],
+    "scope_ar": "مركز تعليمي في حي النسيم بالرياض (400 م²). الصفحة لا تذكر الخدمات المنفذة.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-DIMPACT-W01",
+    "provider_id": "PUB-DIMPACT",
+    "title_ar": "مركز نيوم للاستكشاف – سندالة (NEOM Discovery Center)",
+    "sector": "exhibition",
+    "project_type": "exhibition",
+    "service_codes": [],
+    "scope_ar": "معرض غامر مدرج في الأعمال. لا سنة ولا عميل ولا نطاق خدمات منشور.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-DIMPACT-W02",
+    "provider_id": "PUB-DIMPACT",
+    "title_ar": "معرض إيماجن بيكاسو الغامر – الرياض (Imagine Picasso Immersive Exhibition)",
+    "sector": "exhibition",
+    "project_type": "exhibition",
+    "service_codes": [],
+    "scope_ar": "معرض غامر في الرياض مدرج في الأعمال. لا سنة ولا عميل ولا نطاق خدمات منشور.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-DIMPACT-W03",
+    "provider_id": "PUB-DIMPACT",
+    "title_ar": "معرض إيماجن مونيه – جدة (Imagine Monet)",
+    "sector": "exhibition",
+    "project_type": "exhibition",
+    "service_codes": [],
+    "scope_ar": "معرض غامر في جدة مدرج في الأعمال. لا سنة ولا عميل ولا نطاق خدمات منشور.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-VISTA-W01",
+    "provider_id": "PUB-VISTA",
+    "title_ar": "جناح خشبي لشركة ITCO – معرض الأخشاب السعودي، الرياض (Timber Pavilion Stand)",
+    "sector": "exhibition",
+    "project_type": "exhibition",
+    "service_codes": [
+      "exhibition.fabrication"
+    ],
+    "scope_ar": "جناح تجاري بهيكل خشبي في معرض الأخشاب السعودي بالرياض.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-VISTA-W02",
+    "provider_id": "PUB-VISTA",
+    "title_ar": "مكتب استقبال وشاشة LED لشركة ITCO (Reception Desk and LED Wall)",
+    "sector": "exhibition",
+    "project_type": "exhibition",
+    "service_codes": [
+      "exhibition.fabrication"
+    ],
+    "scope_ar": "عنصر جناح تجاري: نجارة منحنية وترويسة LED.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-VISTA-W03",
+    "provider_id": "PUB-VISTA",
+    "title_ar": "ركن قهوة في جناح Makboutique – معرض الأخشاب السعودي (Stand Coffee Bar)",
+    "sector": "exhibition",
+    "project_type": "exhibition",
+    "service_codes": [
+      "exhibition.fabrication"
+    ],
+    "scope_ar": "ركن ضمن جناح تجاري، أعمال نجارة.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-VISTA-W04",
+    "provider_id": "PUB-VISTA",
+    "title_ar": "خلفية بهو مهرجان البحر الأحمر السينمائي (Lobby Backdrop)",
+    "sector": "exhibition",
+    "project_type": "exhibition",
+    "service_codes": [
+      "exhibition.installation"
+    ],
+    "scope_ar": "خلفية مركبة في فعالية لمهرجان البحر الأحمر السينمائي.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-UNITENT-W01",
+    "provider_id": "PUB-UNITENT",
+    "title_ar": "جناح Modern Taste للمقهى (Modern Taste Café Booth)",
+    "sector": "exhibition",
+    "project_type": "exhibition",
+    "service_codes": [],
+    "scope_ar": "جناح تجاري لعميل Modern Taste مدرج في الأعمال. المدينة والسنة ونطاق الخدمات غير منشورة.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-UNITENT-W02",
+    "provider_id": "PUB-UNITENT",
+    "title_ar": "جناح Torino Elevators (Torino Elevators Booth)",
+    "sector": "exhibition",
+    "project_type": "exhibition",
+    "service_codes": [],
+    "scope_ar": "جناح تجاري لعميل Torino Elevators مدرج في الأعمال. المدينة والسنة ونطاق الخدمات غير منشورة.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-UNITENT-W03",
+    "provider_id": "PUB-UNITENT",
+    "title_ar": "جناح Fanos Lighting (Fanos Lighting Booth)",
+    "sector": "exhibition",
+    "project_type": "exhibition",
+    "service_codes": [],
+    "scope_ar": "جناح تجاري لعميل Fanos Lighting مدرج في الأعمال. المدينة والسنة ونطاق الخدمات غير منشورة.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-UNITENT-W04",
+    "provider_id": "PUB-UNITENT",
+    "title_ar": "جناح Lavenda Oud للبيع بالتجزئة (Lavenda Oud Retail Booth)",
+    "sector": "exhibition",
+    "project_type": "exhibition",
+    "service_codes": [],
+    "scope_ar": "جناح تجاري لعميل Lavenda Oud مدرج في الأعمال. المدينة والسنة ونطاق الخدمات غير منشورة.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-UNITENT-W05",
+    "provider_id": "PUB-UNITENT",
+    "title_ar": "جناح Wallbox لشحن السيارات الكهربائية (Wallbox EV Charging Booth)",
+    "sector": "exhibition",
+    "project_type": "exhibition",
+    "service_codes": [],
+    "scope_ar": "جناح تجاري لعميل Wallbox مدرج في الأعمال. المدينة والسنة ونطاق الخدمات غير منشورة.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-HOUSECI-W01",
+    "provider_id": "PUB-HOUSECI",
+    "title_ar": "منتدى الأعمال الفرنسي السعودي – الرياض 2025 (French-Saudi Business Forum)",
+    "sector": "exhibition",
+    "project_type": "exhibition",
+    "service_codes": [
+      "exhibition.spatial_design",
+      "exhibition.fabrication",
+      "exhibition.installation",
+      "exhibition.lighting"
+    ],
+    "scope_ar": "سينوغرافيا وأجنحة عرض ومسرح لمنتدى في مدينة الرياض الرقمية (نوفمبر 2025) لـBusiness France وسفارة فرنسا حسب الصفحة، التي تنص على التصميم والهندسة والبناء والإضاءة والتركيب بفرق الشركة.",
+    "delivered_end_to_end": true,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-MIF-W01",
+    "provider_id": "PUB-MIF",
+    "title_ar": "جناح ترويجي مستوحى من خلايا النحل (Promotional Booth Design Inspired by Honeycomb Architecture)",
+    "sector": "exhibition",
+    "project_type": "exhibition",
+    "service_codes": [
+      "exhibition.spatial_design",
+      "exhibition.fabrication"
+    ],
+    "scope_ar": "جناح ترويجي يذكر الموقع أنه طوّر تصميمه ونفذه لعميل تجاري.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-TOUCH-W01",
+    "provider_id": "PUB-TOUCH",
+    "title_ar": "جناح مؤقت لهيئة التراث (Heritage Commission booth)",
+    "sector": "exhibition",
+    "project_type": "exhibition",
+    "service_codes": [],
+    "scope_ar": "جناح معرض مؤقت تصفه صفحة الشركة صراحة بأنه ليس معرضًا دائمًا. لا سنة ولا نطاق خدمات منشور للعمل.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-SIMMETRICO-W01",
+    "provider_id": "PUB-SIMMETRICO",
+    "title_ar": "تجربة الدرعية – سيتي سكيب 2024 (Diriyah Experience)",
+    "sector": "exhibition",
+    "project_type": "exhibition",
+    "service_codes": [
+      "exhibition.spatial_design"
+    ],
+    "scope_ar": "مساحة عرض لشركة الدرعية في سيتي سكيب بالرياض 2024 حسب الصفحة، التي تذكر التصميم المعماري والتجربة فقط.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  }
+]

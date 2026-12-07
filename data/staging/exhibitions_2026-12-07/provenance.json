@@ -1,0 +1,221 @@
+{
+  "PUB-CRAFT": {
+    "source_url": "https://craft.group/about-page/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "شركة تصميم وتنفيذ وتشغيل في القطاعين الثقافي والترفيهي. الرياض مذكورة موقعًا للوظائف فقط، والموقع لا يصرح بالمقر. التسليم المتكامل مستند إلى صفحات أعمال تذكر التصميم والإنتاج والتجهيز."
+  },
+  "PUB-CRAFT-W01": {
+    "source_url": "https://craft.group/featured_item/riyadh-public-transit-visitor-center/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "السنة غير منشورة. موقع Nodal يذكر للمشروع نفسه عميلًا ومساحة مختلفين (Modelcraft Group، 4,788 م²، ديسمبر 2017): يحتاج تدقيقًا."
+  },
+  "PUB-CRAFT-W02": {
+    "source_url": "https://craft.group/featured_item/diriyah-visitor-center-2/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "السنة غير منشورة."
+  },
+  "PUB-CRAFT-W03": {
+    "source_url": "https://craft.group/featured_item/king-abdulaziz-center-for-national-dialogue/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "السنة غير منشورة. تصميم المساحة غير مذكور صراحة، فلم يُعتبر تسليمًا متكاملًا."
+  },
+  "PUB-CRAFT-W04": {
+    "source_url": "https://craft.group/featured_item/king-fahad-traveling-exhibitions/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "السنة غير منشورة. تطوير التصميم بالتعاون مع مكتب تصميم آخر مذكور في الصفحة."
+  },
+  "PUB-CRAFT-W05": {
+    "source_url": "https://craft.group/featured_item/being-saudi/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "السنة غير منشورة."
+  },
+  "PUB-CRAFT-W06": {
+    "source_url": "https://craft.group/featured_item/alasha-village/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "السنة غير منشورة. المشروع فعالية وليس معرضًا دائمًا."
+  },
+  "PUB-CRAFT-W07": {
+    "source_url": "https://craft.group/featured_item/green-riyadh/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "السنة غير منشورة. تصنيفات الصفحة فقط، بلا نطاق خدمات."
+  },
+  "PUB-DIMPACT": {
+    "source_url": "https://www.doubleimpact-sa.com/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "شركة إنتاج فعاليات ومعارض في الرياض بورشة نجارة وطباعة ومعادن. تعلن تنفيذًا متكاملًا (turnkey) لكن صفحات الأعمال لا تذكر نطاقًا، فبقي نموذج التسليم unknown."
+  },
+  "PUB-DIMPACT-W01": {
+    "source_url": "https://www.doubleimpact-sa.com/projects/neom-discovery-center",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "الصفحة تذكر النوع فقط."
+  },
+  "PUB-DIMPACT-W02": {
+    "source_url": "https://www.doubleimpact-sa.com/projects/imagine-picasso-immersive-exhibition",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "الصفحة تذكر النوع والمدينة فقط."
+  },
+  "PUB-DIMPACT-W03": {
+    "source_url": "https://www.doubleimpact-sa.com/projects/imagine-monet",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "الصفحة تذكر النوع والمدينة فقط."
+  },
+  "PUB-VISTA": {
+    "source_url": "https://vistaunited.sa/exhibition-booth-design",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "شركة إنتاج وأجنحة معارض؛ صفحة الأجنحة تذكر التصنيع في الرياض. vistaunited.co يحول إلى vistaunited.sa. تعلن التصميم والتصنيع والتركيب بعقد واحد، والأعمال المدرجة أجنحة تجارية وفعاليات، لا معارض متحفية."
+  },
+  "PUB-VISTA-W01": {
+    "source_url": "https://vistaunited.sa/portfolio/exhibition-booths",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "صفحة قائمة أعمال وليست صفحة خاصة بالمشروع. السنة غير منشورة."
+  },
+  "PUB-VISTA-W02": {
+    "source_url": "https://vistaunited.sa/portfolio/exhibition-booths",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "صفحة قائمة أعمال. السنة غير منشورة."
+  },
+  "PUB-VISTA-W03": {
+    "source_url": "https://vistaunited.sa/portfolio/exhibition-booths",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "صفحة قائمة أعمال. السنة غير منشورة."
+  },
+  "PUB-VISTA-W04": {
+    "source_url": "https://vistaunited.sa/portfolio/exhibition-booths",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "صفحة قائمة أعمال. فعالية وليست معرضًا. السنة غير منشورة."
+  },
+  "PUB-UNITENT": {
+    "source_url": "https://unitenterprise.co/en/exhibition-booth-design-and-build/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "شركة إدارة فعاليات وأجنحة معارض في الرياض (تأسست 2013 حسب الموقع). تعلن تنفيذًا متكاملًا من التصميم إلى الفك؛ الأعمال المدرجة أجنحة تجارية بلا نطاق خدمات لكل عمل."
+  },
+  "PUB-UNITENT-W01": {
+    "source_url": "https://unitenterprise.co/en/portfolio/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "صفحة قائمة أعمال بلا صفحات مستقلة."
+  },
+  "PUB-UNITENT-W02": {
+    "source_url": "https://unitenterprise.co/en/portfolio/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "صفحة قائمة أعمال بلا صفحات مستقلة."
+  },
+  "PUB-UNITENT-W03": {
+    "source_url": "https://unitenterprise.co/en/portfolio/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "صفحة قائمة أعمال بلا صفحات مستقلة."
+  },
+  "PUB-UNITENT-W04": {
+    "source_url": "https://unitenterprise.co/en/portfolio/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "صفحة قائمة أعمال بلا صفحات مستقلة."
+  },
+  "PUB-UNITENT-W05": {
+    "source_url": "https://unitenterprise.co/en/portfolio/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "صفحة قائمة أعمال بلا صفحات مستقلة."
+  },
+  "PUB-HOUSECI": {
+    "source_url": "https://ci.design/ksa/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "دار تصميم وبناء مقرها المعلن نيويورك، ولها مكتب وكيان قانوني في الرياض حسب صفحة السعودية. خدمات المتاحف مأخوذة من صفحة المتاحف العامة؛ لا يوجد مشروع متحفي سعودي مسمى في الموقع."
+  },
+  "PUB-HOUSECI-W01": {
+    "source_url": "https://ci.design/french-saudi-business-forum-riyadh-2025/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "فعالية مؤقتة وليست معرضًا دائمًا.",
+    "year": 2025
+  },
+  "PUB-MIF": {
+    "source_url": "https://mif.sa/en/our-services/design-and-manufacture-of-exhibitions-and-their-pillars/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "مصنع في الرياض للمعارض الدائمة والمؤقتة ووسائل العرض حسب الموقع. لا تصريح بالتركيب أو التنفيذ المتكامل، وقائمة الأعمال ثلاثة بنود تجارية."
+  },
+  "PUB-MIF-W01": {
+    "source_url": "https://mif.sa/en/our-projects/promotional-booth-design/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "السنة والمدينة غير منشورة."
+  },
+  "PUB-TOUCH": {
+    "source_url": "https://thetouch.sa/booths-exhibition-stands/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "وكالة فعاليات وأجنحة معارض مقرها جدة، تذكر التركيب في الرياض والمنطقة الشرقية. تنص صفحة المعارض الدائمة على أن صياغة القصة واختيار القطع وحفظها ونقلها ليست من عملها. لا مشاريع مسماة في قائمة الأعمال."
+  },
+  "PUB-TOUCH-W01": {
+    "source_url": "https://thetouch.sa/permanent-exhibition-design/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "العمل مذكور كمثال داخل مقال، لا صفحة مشروع."
+  },
+  "PUB-SIMMETRICO": {
+    "source_url": "https://www.simmetrico.it/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "شركة إيطالية (Simmetrico Srl، ميلانو) تذكر مكاتب في ميلانو ودبي والرياض؛ عنوان الرياض غير منشور. تعلن مشاريع متكاملة (turnkey) للمعارض والمتاحف، وأعمالها السعودية المدرجة فعاليات ومؤتمرات."
+  },
+  "PUB-SIMMETRICO-W01": {
+    "source_url": "https://www.simmetrico.it/project/diriyah-experience/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "retrieved": "2026-12-07",
+    "scope_note": "لا ذكر للتصنيع أو التركيب في صفحة المشروع.",
+    "year": 2024
+  }
+}
