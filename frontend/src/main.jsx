@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  ArrowLeft, ArrowRight, BookOpen, BriefcaseBusiness, Building2, Check, ChevronDown,
-  CircleHelp, ClipboardList, Clock3, Compass, ExternalLink, FileCheck2, House,
-  Info, LoaderCircle, Menu, Minus, Plus, Search, Sparkles, UserRound, X,
+  ArrowLeft, ArrowRight, BookOpen, BriefcaseBusiness, Building2, CalendarCheck, Check, ChevronDown,
+  CircleCheck, CircleHelp, CircleX, ClipboardList, Clock3, Compass, ExternalLink, FileCheck2, FlaskConical,
+  Globe, Hourglass, House, Info, LoaderCircle, MapPin, Menu, Minus, Plus, Search, Sparkles, UserRound, Wallet, X,
 } from 'lucide-react'
 import '@fontsource/tajawal/400.css'
 import '@fontsource/tajawal/500.css'
@@ -25,11 +25,12 @@ const cities = { Riyadh: 'الرياض', Jeddah: 'جدة', Dammam: 'الدمام
 // Service labels come from GET /api/catalog (data/catalog/services.json): one source of truth.
 let services = {}
 const constraintLabels = { city: 'الموقع', budget: 'الميزانية', deadline: 'المهلة', availability: 'التوفّر' }
+// Short chip labels; the full explanation (check.note) goes to the tooltip and the details list.
 const constraintStatuses = {
-  budget: { met: 'يحتاج عرض سعر', unknown: 'يحتاج عرض سعر', failed: 'يتجاوز الميزانية' },
-  availability: { met: 'متاح حسب السجل', unknown: 'التوفّر غير مؤكد', failed: 'يتأخر عن البدء' },
-  city: { met: 'يغطي مدينة المشروع', unknown: 'الموقع غير مؤكد', failed: 'خارج نطاق التغطية' },
-  deadline: { met: 'ضمن المهلة حسب السجل', unknown: 'مدة التنفيذ غير مؤكدة', failed: 'يتجاوز المهلة' },
+  budget: { met: 'عرض سعر', unknown: 'عرض سعر', failed: 'فوق الميزانية' },
+  availability: { met: 'متاح', unknown: 'غير مؤكد', failed: 'يتأخر' },
+  city: { met: 'يغطي المدينة', unknown: 'غير مؤكد', failed: 'خارج التغطية' },
+  deadline: { met: 'ضمن المهلة', unknown: 'غير مؤكدة', failed: 'يتجاوز المهلة' },
 }
 const resultStates = {
   completed: 'تمت المطابقة',
@@ -309,27 +310,65 @@ function ProviderIcon({ type }) {
   return <span className={`provider-icon ${type === 'primary' ? 'primary' : ''}`}><Icon size={24} /></span>
 }
 
-function ConstraintCard({ name, check }) {
+const constraintIcons = { budget: Wallet, availability: CalendarCheck, deadline: Hourglass, city: MapPin }
+const statusMarks = {
+  met: { icon: CircleCheck, label: 'مستوفى' },
+  failed: { icon: CircleX, label: 'غير مستوفى' },
+  unknown: { icon: CircleHelp, label: 'غير معروف' },
+}
+const CONSTRAINT_ORDER = ['budget', 'availability', 'deadline', 'city']
+
+// Budget is never shown as "met": a recorded minimum price is an estimate, so it needs a quote.
+const chipStyle = (name, status) => (name === 'budget' && status === 'met' ? 'unknown' : status)
+
+function ConstraintChip({ name, check }) {
   if (!check) return null
   const status = constraintStatus(check)
-  const style = name === 'budget' && status === 'met' ? 'unknown' : status
+  const style = chipStyle(name, status)
+  const Icon = constraintIcons[name]
+  const { icon: Mark, label: markLabel } = statusMarks[style] || statusMarks.unknown
+  const text = constraintStatuses[name][status]
   return (
-    <div className={`constraint-card ${style}`} data-constraint={name}>
-      <h3>{constraintLabels[name]}</h3>
-      <strong>{constraintStatuses[name][status]}</strong>
-      {check.note && <p>{check.note}</p>}
-    </div>
+    <li className={`chip ${style}`} data-constraint={name} title={check.note || undefined}
+        aria-label={`${constraintLabels[name]}: ${text} (${markLabel})${check.note ? `. ${check.note}` : ''}`}>
+      <Icon size={16} aria-hidden="true" />
+      <span className="chip-name">{constraintLabels[name]}</span>
+      <span className="chip-value">{text}</span>
+      <Mark size={15} aria-hidden="true" className="chip-mark" />
+    </li>
+  )
+}
+
+function ConstraintChips({ checks }) {
+  return (
+    <ul className="chips" aria-label="قيود المشروع">
+      {CONSTRAINT_ORDER.map(name => <ConstraintChip key={name} name={name} check={checks[name]} />)}
+    </ul>
+  )
+}
+
+function ConstraintLegend() {
+  return (
+    <p className="chip-legend" aria-hidden="true">
+      <span className="met"><CircleCheck size={14} /> مستوفى</span>
+      <span className="failed"><CircleX size={14} /> غير مستوفى</span>
+      <span className="unknown"><CircleHelp size={14} /> غير معروف · يحتاج تواصلًا</span>
+    </p>
   )
 }
 
 function SourceBadge({ provider }) {
   if (provider.is_synthetic_demo !== false) {
-    return <p className="source-badge synthetic"><Info size={15} aria-hidden="true" /> بيانات خيالية للتجربة، وليست جهة حقيقية.</p>
+    return (
+      <p className="source-badge synthetic" title="سجل خيالي أُنشئ للتجربة، ولا يمثل جهة حقيقية.">
+        <FlaskConical size={15} aria-hidden="true" /> بيانات تجريبية
+      </p>
+    )
   }
   return (
-    <p className="source-badge public">
-      <Info size={15} aria-hidden="true" /> جهة حقيقية من مصدر عام. المعلومات منشورة ذاتيًا ولم يتحقق منها نسق، والسعر والتوفر يحتاجان تواصلًا مباشرًا.
-      {provider.source_url && <> <a href={provider.source_url} target="_blank" rel="noopener noreferrer">المصدر <ExternalLink size={13} aria-hidden="true" /></a></>}
+    <p className="source-badge public" title="جهة حقيقية من مصدر عام. المعلومات منشورة ذاتيًا ولم يتحقق منها نسق، والسعر والتوفر يحتاجان تواصلًا مباشرًا.">
+      <Globe size={15} aria-hidden="true" /> مصدر عام · غير موثّق
+      {provider.source_url && <a href={provider.source_url} target="_blank" rel="noopener noreferrer">المصدر <ExternalLink size={13} aria-hidden="true" /></a>}
     </p>
   )
 }
@@ -364,16 +403,16 @@ function ProviderCard({ provider, hasComparison, onSelect }) {
       {provider.difference_note && <p className="option-comparison">{provider.difference_note}</p>}
       {coverage.length > 0 && <ul className="service-list" aria-label="الخدمات المغطاة">{coverage.map(code => <li key={code}>{serviceLabel(code)}</li>)}</ul>}
       {provider.gap_service_codes?.length > 0 && <p className="gap-text">خدمات غير مغطاة · {provider.gap_service_codes.map(serviceLabel).join('، ')}</p>}
-      <div className="checks">
-        <ConstraintCard name="budget" check={checks.budget} />
-        <ConstraintCard name="availability" check={checks.availability} />
-      </div>
+      <ConstraintChips checks={checks} />
       <details>
-        <summary>الأدلة والقيود <ChevronDown size={16} aria-hidden="true" /></summary>
-        <div className="checks">
-          <ConstraintCard name="city" check={checks.city} />
-          <ConstraintCard name="deadline" check={checks.deadline} />
-        </div>
+        <summary>الأدلة وتفاصيل القيود <ChevronDown size={16} aria-hidden="true" /></summary>
+        <ul className="detail-list constraint-notes">
+          {CONSTRAINT_ORDER.filter(name => checks[name]?.note).map(name => (
+            <li key={name} className={chipStyle(name, constraintStatus(checks[name]))}>
+              <strong>{constraintLabels[name]}:</strong> {checks[name].note}
+            </li>
+          ))}
+        </ul>
         {provider.score_criteria?.length > 0 && (
           <div className="evidence">
             <strong>معايير الملاءمة الفنية</strong>
@@ -474,6 +513,7 @@ function Results({ result, onSelect, revisit, newProject, canReview, retry, busy
         {strategySummary(result.strategy) && <p className="subtle">{strategySummary(result.strategy)}</p>}
       </div>
       <AgentExplanations strategy={result.strategy} />
+      {recommendations.length > 0 && <ConstraintLegend />}
       {hasSynthetic && (
         <p className="notice demo-directory"><Info size={18} aria-hidden="true" /> بعض المزوّدين في النتائج بيانات خيالية للتجربة، وكل بطاقة توضح مصدرها.</p>
       )}
