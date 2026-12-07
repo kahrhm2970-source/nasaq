@@ -39,3 +39,6 @@ Thumbs.db
 
 # Agent demo run logs
 /agent/runs/
+
+# Live evaluation output (agent.evaluate)
+/eval_results/
