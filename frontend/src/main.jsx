@@ -514,16 +514,6 @@ function ConstraintTiles({ checks, values, only }) {
   )
 }
 
-function ConstraintLegend() {
-  return (
-    <p className="chip-legend" aria-hidden="true">
-      <span className="met"><CircleCheck size={14} /> مناسب</span>
-      <span className="failed"><CircleX size={14} /> غير مناسب</span>
-      <span className="unknown"><CircleHelp size={14} /> يحتاج تأكيدًا</span>
-    </p>
-  )
-}
-
 function SourceBadge({ provider }) {
   if (provider.is_synthetic_demo !== false) {
     return (
@@ -540,7 +530,17 @@ function SourceBadge({ provider }) {
   )
 }
 
-function ProviderCard({ provider, hasComparison, onSelect }) {
+// The fit score ranks candidates for the same service; it is not a probability. A lone candidate, or
+// candidates with equal scores, gain nothing from the number, so the header shows it only when it differs.
+function scoreSeparates(rows, row) {
+  const peers = rows.filter(other => other.target_service_code === row.target_service_code
+    && typeof other.technical_fit_score === 'number')
+  return new Set(peers.map(other => other.technical_fit_score)).size > 1
+}
+
+const scoreText = score => `${arNumber.format(Math.round(score * 100))} من ١٠٠`
+
+function ProviderCard({ provider, hasComparison, onSelect, showScore }) {
   const primary = provider.recommendation_type === 'primary'
   const score = provider.technical_fit_score
   const closest = provider.target_service_code
@@ -563,7 +563,7 @@ function ProviderCard({ provider, hasComparison, onSelect }) {
       <div className="provider-heading">
         <ProviderIcon type={provider.recommendation_type} />
         <div><h2>{provider.name}</h2><p>{role}</p></div>
-        {typeof score === 'number' && <span className="score" title="مدى تغطية الجهة للخدمات وأعمالها المشابهة وطريقة تنفيذها وموقعها، وفق أوزان موثقة. ليست احتمال نجاح ولا ضمانًا">الملاءمة {arNumber.format(score * 100)}٪</span>}
+        {showScore && typeof score === 'number' && <span className="score">الملاءمة {scoreText(score)}</span>}
       </div>
       <SourceBadge provider={provider} />
       {reason && <div className="match-reason"><h3>لماذا هذا الترشيح؟</h3><p>{reason}</p></div>}
@@ -579,7 +579,8 @@ function ProviderCard({ provider, hasComparison, onSelect }) {
         <ConstraintTiles checks={checks} values={provider.constraint_values} />
         {provider.score_criteria?.length > 0 && (
           <div className="evidence">
-            <strong>معايير الملاءمة الفنية</strong>
+            <strong>معايير الملاءمة الفنية{typeof score === 'number' && ` · المجموع ${scoreText(score)}`}</strong>
+            <p className="subtle">ترتيب نسبي بين المرشحين وفق أوزان معلنة، وليس احتمال نجاح.</p>
             <ul className="detail-list">
               {provider.score_criteria.map(item => (
                 <li key={item.label_ar}>{item.label_ar} · {arNumber.format(item.points)} من {arNumber.format(item.weight * 100)} نقطة
@@ -667,7 +668,6 @@ function Results({ result, onSelect, revisit, newProject, canReview, retry, busy
   const uncovered = serviceLevel
     ? (result.confirmed_requirements || []).map(row => row.service_code).filter(code => !covered.has(code))
     : []
-  const hasSynthetic = recommendations.some(row => row.is_synthetic_demo !== false)
   return (
     <>
       <div className="page-heading">
@@ -676,11 +676,6 @@ function Results({ result, onSelect, revisit, newProject, canReview, retry, busy
         <p>{resultStates[result.status_run] || 'نتيجة البحث'}{modes[result.mode_matching] ? ` · ${modes[result.mode_matching]}` : ''}</p>
         {strategySummary(result.strategy) && <p className="subtle">{strategySummary(result.strategy)}</p>}
       </div>
-      <AgentExplanations strategy={result.strategy} />
-      {recommendations.length > 0 && <ConstraintLegend />}
-      {hasSynthetic && (
-        <p className="notice demo-directory"><Info size={18} aria-hidden="true" /> بعض المزوّدين وهميون لأغراض التجربة، ومصدر كل جهة مذكور في بطاقتها.</p>
-      )}
       {serviceLevel && recommendations.length > 0 && (
         <p className="notice compact"><Info size={17} aria-hidden="true" /> الخيارات لكل خدمة مستقلة، وليست فريقًا متعاقدًا أو منسّقًا.
           {uncovered.length > 0 && ` خدمات بلا مرشح موثّق: ${uncovered.map(serviceLabel).join('، ')}.`}</p>
@@ -700,6 +695,7 @@ function Results({ result, onSelect, revisit, newProject, canReview, retry, busy
           {recommendations.length
             ? recommendations.map(row => (
                 <ProviderCard key={`${row.provider_id}-${row.target_service_code}`} provider={row} onSelect={onSelect}
+                  showScore={scoreSeparates(recommendations, row)}
                   hasComparison={recommendations.some(option => option.recommendation_type === 'alternative'
                     && option.target_service_code === row.target_service_code)} />
               ))
@@ -714,6 +710,7 @@ function Results({ result, onSelect, revisit, newProject, canReview, retry, busy
         <aside className="activity">
           <h2><Compass size={21} aria-hidden="true" /> ماذا فعل الوكيل؟</h2>
           {result.is_simulated === true && <p className="notice compact"><Info size={17} /> قرارات الوكيل في هذا التشغيل محاكاة (نموذج اختبار)، وليست نموذجًا لغويًا حيًا.</p>}
+          <AgentExplanations strategy={result.strategy} />
           <ol>
             {(result.events || []).map(event => (
               <ActivityEvent key={event.sequence} event={event} resultStatus={result.status_run} />
