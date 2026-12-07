@@ -352,3 +352,19 @@ details[open] summary svg { transform: rotate(180deg); }
 .city-row b { color: var(--ink, #2b2620); }
 .city-arrow { color: #b0a48f; }
 @media (max-width: 560px) { .tiles { grid-template-columns: 1fr; } }
+/* Simplified card: one plain summary line; charts only on demand. */
+.summary-line { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 4px; padding: 0; list-style: none; font-size: .92rem; line-height: 1.5; }
+.summary-line li { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: var(--ink, #2b2620); }
+.summary-line li.met svg { color: var(--teal); }
+.summary-line li.failed { color: #a4442f; }
+.summary-line li.unknown svg { color: #b07a3a; }
+.compare { display: grid; gap: 6px; }
+.compare-row { display: grid; grid-template-columns: 7.5em 1fr auto; align-items: center; gap: 8px; font-size: .8rem; color: var(--muted); }
+.compare-track { height: 8px; border-radius: 999px; background: #efe8db; overflow: hidden; }
+.compare-fill { display: block; height: 100%; border-radius: 999px; }
+.compare-fill.limit { background: #b8ad9a; }
+.compare-fill.met { background: var(--teal); }
+.compare-fill.estimate { background: #c9a46b; }
+.compare-fill.failed { background: #a4442f; }
+.compare-value { font-size: .82rem; color: var(--ink, #2b2620); white-space: nowrap; }
+.score { color: var(--muted) !important; background: #f1ece3 !important; font-weight: 700 !important; }

@@ -311,11 +311,13 @@ function ProviderIcon({ type }) {
 }
 
 const constraintIcons = { budget: Wallet, availability: CalendarCheck, deadline: Hourglass, city: MapPin }
+// Plain words for an ordinary user, not contract jargon.
 const statusMarks = {
-  met: { icon: CircleCheck, label: 'مستوفى' },
-  failed: { icon: CircleX, label: 'غير مستوفى' },
-  unknown: { icon: CircleHelp, label: 'غير معروف' },
+  met: { icon: CircleCheck, label: 'مناسب' },
+  failed: { icon: CircleX, label: 'غير مناسب' },
+  unknown: { icon: CircleHelp, label: 'يحتاج تأكيدًا' },
 }
+const SEVERITY = { failed: 0, unknown: 1, met: 2 }
 const CONSTRAINT_ORDER = ['budget', 'availability', 'deadline', 'city']
 
 // Budget is never shown as "met": a recorded minimum price is an estimate, so it needs a quote.
@@ -342,8 +344,24 @@ function TileHeader({ name, style }) {
   )
 }
 
-// Price: budget as the track, the provider's recorded minimum (always an estimate) as a marker.
-function BudgetVisual({ values, status }) {
+// Two labelled bars on one scale: the user reads both values without a legend.
+function CompareBars({ rows, label }) {
+  const max = Math.max(...rows.map(row => row.value)) || 1
+  return (
+    <div className="compare" role="img" aria-label={label}>
+      {rows.map(row => (
+        <div className="compare-row" key={row.name}>
+          <span className="compare-name">{row.name}</span>
+          <span className="compare-track"><span className={`compare-fill ${row.tone}`} style={{ width: pct(row.value, max) }} /></span>
+          <b className="compare-value">{row.text}</b>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+// Price: the provider's recorded minimum (always an estimate) against the user's budget.
+function BudgetVisual({ values }) {
   const { budget_sar: budget, minimum_price_sar: price, price_status: priceStatus } = values
   if (price == null) {
     return <p className="tile-caption">لا يوجد سعر مسجّل{priceStatus === 'quote_required' ? ' · يتطلب عرض سعر' : ''}</p>
@@ -351,20 +369,15 @@ function BudgetVisual({ values, status }) {
   if (budget == null) {
     return <p className="tile-caption">يبدأ من <b>{sar(price)}</b> تقديريًا · الميزانية الكلية لا تُقسَّم على الخدمات</p>
   }
-  const max = Math.max(budget, price) * 1.08
   const over = price > budget
   return (
     <>
-      <div className="bar" role="img" aria-label={`ميزانيتك ${sar(budget)}، وأقل سعر تقديري للجهة ${sar(price)}`}>
-        <span className="bar-budget" style={{ width: pct(budget, max) }} />
-        <span className={`bar-marker ${over ? 'failed' : ''}`} style={{ insetInlineStart: pct(price, max) }} />
-      </div>
-      <div className="bar-legend">
-        <span><i className="dot budget" /> ميزانيتك {sar(budget)}</span>
-        <span><i className={`dot marker ${over ? 'failed' : ''}`} /> أقل سعر {sar(price)}</span>
-      </div>
+      <CompareBars label={`أقل سعر للجهة ${sar(price)}، وميزانيتك ${sar(budget)}`} rows={[
+        { name: 'أقل سعر للجهة', value: price, text: sar(price), tone: over ? 'failed' : 'estimate' },
+        { name: 'ميزانيتك', value: budget, text: sar(budget), tone: 'limit' },
+      ]} />
       <p className="tile-caption">
-        {over ? <>يتجاوز ميزانيتك بـ <b>{sar(price - budget)}</b></> : <>هامش تقديري <b>{sar(budget - price)}</b> · السعر النهائي يحتاج عرضًا</>}
+        {over ? <>أعلى من ميزانيتك بـ <b>{sar(price - budget)}</b></> : <>أقل من ميزانيتك بـ <b>{sar(budget - price)}</b> تقديريًا · السعر النهائي يحتاج عرضًا</>}
       </p>
     </>
   )
@@ -393,22 +406,19 @@ function AvailabilityVisual({ values, status }) {
   )
 }
 
-// Deadline: the deadline as the track, the provider's recorded lead time as the fill.
-function DeadlineVisual({ values, status }) {
+// Deadline: the provider's recorded lead time against the user's deadline.
+function DeadlineVisual({ values }) {
   const { deadline_days: deadline, lead_time_days: lead } = values
   if (lead == null) return <p className="tile-caption">مدة التنفيذ غير مسجّلة</p>
   if (deadline == null) return <p className="tile-caption">مدة التنفيذ <b>{arDays.format(lead)}</b> · لم تحدد مهلة</p>
-  const max = Math.max(deadline, lead) * 1.05
   const over = lead > deadline
   return (
     <>
-      <div className="bar" role="img" aria-label={`مدة التنفيذ ${arDays.format(lead)} من مهلة ${arDays.format(deadline)}`}>
-        <span className="bar-track-limit" style={{ width: pct(deadline, max) }} />
-        <span className={`bar-fill ${over ? 'failed' : 'met'}`} style={{ width: pct(lead, max) }} />
-      </div>
-      <p className="tile-caption">
-        تنفيذ <b>{arDays.format(lead)}</b> من مهلة {arDays.format(deadline)} · {over ? <>يزيد <b>{arDays.format(lead - deadline)}</b></> : <>هامش <b>{arDays.format(deadline - lead)}</b></>}
-      </p>
+      <CompareBars label={`مدة التنفيذ ${arDays.format(lead)}، ومهلتك ${arDays.format(deadline)}`} rows={[
+        { name: 'مدة التنفيذ', value: lead, text: arDays.format(lead), tone: over ? 'failed' : 'met' },
+        { name: 'مهلتك', value: deadline, text: arDays.format(deadline), tone: 'limit' },
+      ]} />
+      <p className="tile-caption">{over ? <>تتجاوز مهلتك بـ <b>{arDays.format(lead - deadline)}</b></> : <>تنتهي قبل مهلتك بـ <b>{arDays.format(deadline - lead)}</b></>}</p>
     </>
   )
 }
@@ -447,10 +457,59 @@ function ConstraintTile({ name, check, values }) {
   )
 }
 
-function ConstraintChips({ checks, values }) {
+// One plain sentence per constraint, with the number that matters.
+function constraintSummary(name, status, v) {
+  const city = c => (c ? cities[c] || c : '')
+  if (name === 'budget') {
+    if (status === 'failed' && v.minimum_price_sar != null && v.budget_sar != null) return `أعلى من ميزانيتك بـ ${sar(v.minimum_price_sar - v.budget_sar)}`
+    if (status === 'failed') return 'السعر أعلى من ميزانيتك'
+    if (v.minimum_price_sar != null) return `السعر يحتاج عرضًا · يبدأ من ${sar(v.minimum_price_sar)}`
+    return 'السعر يحتاج عرضًا'
+  }
+  if (name === 'availability') {
+    const gap = v.start_in_days != null && v.available_from_days != null ? v.start_in_days - v.available_from_days : null
+    if (status === 'failed') return gap != null ? `تتأخر عن موعدك ${arDays.format(-gap)}` : 'تتأخر عن موعد البدء'
+    if (status === 'met') return gap != null && gap > 0 ? `متاحة قبل موعدك بـ ${arDays.format(gap)}` : 'متاحة في موعدك'
+    return 'التوفر يحتاج تأكيدًا'
+  }
+  if (name === 'deadline') {
+    const gap = v.deadline_days != null && v.lead_time_days != null ? v.deadline_days - v.lead_time_days : null
+    if (status === 'failed') return gap != null ? `تتجاوز المهلة بـ ${arDays.format(-gap)}` : 'تتجاوز المهلة'
+    if (status === 'met') return gap != null && gap > 0 ? `تنجز قبل المهلة بـ ${arDays.format(gap)}` : 'تنجز ضمن المهلة'
+    return 'مدة التنفيذ تحتاج تأكيدًا'
+  }
+  if (status === 'failed') return `لا تغطي ${city(v.project_city) || 'مدينة المشروع'}`
+  if (status === 'met') return v.provider_city && v.provider_city === v.project_city ? `في ${city(v.project_city)}` : `تغطي ${city(v.project_city) || 'مدينتك'}`
+  return 'تغطية المدينة تحتاج تأكيدًا'
+}
+
+function ConstraintSummary({ checks, values }) {
+  const items = CONSTRAINT_ORDER.filter(name => checks[name])
+    .map(name => ({ name, status: constraintStatus(checks[name]) }))
+    .map(item => ({ ...item, style: chipStyle(item.name, item.status) }))
+    .sort((a, b) => SEVERITY[a.style] - SEVERITY[b.style])
+  if (!items.length) return null
   return (
-    <ul className="tiles" aria-label="قيود المشروع">
-      {CONSTRAINT_ORDER.map(name => <ConstraintTile key={name} name={name} check={checks[name]} values={values} />)}
+    <ul className="summary-line" aria-label="ملخص القيود">
+      {items.map(({ name, status, style }) => {
+        const { icon: Mark, label } = statusMarks[style] || statusMarks.unknown
+        return (
+          <li key={name} className={style} title={checks[name].note || undefined}>
+            <Mark size={15} aria-label={label} />
+            <span>{constraintSummary(name, status, values || {})}</span>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+function ConstraintTiles({ checks, values, only }) {
+  const names = CONSTRAINT_ORDER.filter(name => checks[name] && (!only || only.includes(name)))
+  if (!names.length) return null
+  return (
+    <ul className="tiles" aria-label="تفاصيل القيود">
+      {names.map(name => <ConstraintTile key={name} name={name} check={checks[name]} values={values} />)}
     </ul>
   )
 }
@@ -458,9 +517,9 @@ function ConstraintChips({ checks, values }) {
 function ConstraintLegend() {
   return (
     <p className="chip-legend" aria-hidden="true">
-      <span className="met"><CircleCheck size={14} /> مستوفى</span>
-      <span className="failed"><CircleX size={14} /> غير مستوفى</span>
-      <span className="unknown"><CircleHelp size={14} /> غير معروف · يحتاج تواصلًا</span>
+      <span className="met"><CircleCheck size={14} /> مناسب</span>
+      <span className="failed"><CircleX size={14} /> غير مناسب</span>
+      <span className="unknown"><CircleHelp size={14} /> يحتاج تأكيدًا مع الجهة</span>
     </p>
   )
 }
@@ -504,23 +563,20 @@ function ProviderCard({ provider, hasComparison, onSelect }) {
       <div className="provider-heading">
         <ProviderIcon type={provider.recommendation_type} />
         <div><h2>{provider.name}</h2><p>{role}</p></div>
-        {typeof score === 'number' && <span className="score" title="درجة ترجيح وفق أوزان تصميمية موثقة، وليست احتمالًا أو ضمانًا">ملاءمة فنية {arNumber.format(score * 100)} / ١٠٠</span>}
+        {typeof score === 'number' && <span className="score" title="مدى تغطية الجهة للخدمات وأعمالها المشابهة وطريقة تنفيذها وموقعها، وفق أوزان موثقة. ليست احتمال نجاح ولا ضمانًا">الملاءمة {arNumber.format(score * 100)}٪</span>}
       </div>
       <SourceBadge provider={provider} />
       {reason && <div className="match-reason"><h3>لماذا هذا الترشيح؟</h3><p>{reason}</p></div>}
       {provider.difference_note && <p className="option-comparison">{provider.difference_note}</p>}
       {coverage.length > 0 && <ul className="service-list" aria-label="الخدمات المغطاة">{coverage.map(code => <li key={code}>{serviceLabel(code)}</li>)}</ul>}
       {provider.gap_service_codes?.length > 0 && <p className="gap-text">خدمات غير مغطاة · {provider.gap_service_codes.map(serviceLabel).join('، ')}</p>}
-      <ConstraintChips checks={checks} values={provider.constraint_values} />
+      <ConstraintSummary checks={checks} values={provider.constraint_values} />
+      {/* A chart appears up front only where something is wrong; everything else is on demand. */}
+      <ConstraintTiles checks={checks} values={provider.constraint_values}
+                       only={CONSTRAINT_ORDER.filter(name => checks[name] && constraintStatus(checks[name]) === 'failed')} />
       <details>
-        <summary>الأدلة وتفاصيل القيود <ChevronDown size={16} aria-hidden="true" /></summary>
-        <ul className="detail-list constraint-notes">
-          {CONSTRAINT_ORDER.filter(name => checks[name]?.note).map(name => (
-            <li key={name} className={chipStyle(name, constraintStatus(checks[name]))}>
-              <strong>{constraintLabels[name]}:</strong> {checks[name].note}
-            </li>
-          ))}
-        </ul>
+        <summary>الأرقام والأدلة <ChevronDown size={16} aria-hidden="true" /></summary>
+        <ConstraintTiles checks={checks} values={provider.constraint_values} />
         {provider.score_criteria?.length > 0 && (
           <div className="evidence">
             <strong>معايير الملاءمة الفنية</strong>
