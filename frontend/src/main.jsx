@@ -33,7 +33,7 @@ const constraintStatuses = {
   deadline: { met: 'ضمن المهلة', unknown: 'غير مؤكدة', failed: 'يتجاوز المهلة' },
 }
 const resultStates = {
-  completed: 'تمت المطابقة',
+  completed: 'اكتملت المطابقة',
   partial_results: 'تطابق جزئي',
   no_suitable_match: 'لم نجد تطابقًا موثّقًا',
   needs_input: 'تحتاج المطابقة إلى توضيح',
@@ -188,7 +188,7 @@ function StrategyNote({ preference }) {
     <div className="strategy-note">
       {preference ? <UserRound size={17} aria-hidden="true" /> : <Building2 size={17} aria-hidden="true" />}
       <p>{preferenceLabels[preference]
-        || 'سيختار الوكيل طريقة البحث المناسبة (جهة واحدة أو خيار لكل خدمة) وفق نطاق العمل والأدلة المتاحة، ويوضح سبب اختياره في النتائج.'}</p>
+        || 'يختار الوكيل جهة واحدة أو خيارًا لكل خدمة بحسب نطاق العمل والأدلة، ويذكر السبب في النتائج.'}</p>
     </div>
   )
 }
@@ -209,7 +209,7 @@ function ProjectContext({ proposal, projectType, setProjectType, busy }) {
     ['مدة المحتوى', runtime != null && `${arNumber.format(runtime)} دقيقة`],
   ].filter(([, value]) => value)
 
-  const heading = projectType && projectType !== type ? 'تفاصيل المشروع' : 'تفاصيل فهمها نسق من وصفك'
+  const heading = projectType && projectType !== type ? 'تفاصيل المشروع' : 'ما فهمه نسق من وصفك'
   return (
     <section className="project-context" aria-labelledby="project-context-heading">
       <h2 id="project-context-heading">{heading}</h2>
@@ -275,13 +275,13 @@ function Review({ proposal, selected, toggle, projectType, setProjectType, submi
           )}
           <RequirementGroup title="ذكرتها في طلبك" description="محددة تلقائيًا لأنك ذكرتها. ألغِ تحديد ما لا تريده."
                             icon={ClipboardList} rows={requested} selected={selected} toggle={toggle} kind="explicit" />
-          <RequirementGroup title="اقترحها الوكيل" description="غير محددة. حدّد ما يناسب مشروعك لإضافته إلى البحث."
+          <RequirementGroup title="اقترحها الوكيل" description="حدّد ما تريد إضافته إلى البحث."
                             icon={Sparkles} rows={inferred} selected={selected} toggle={toggle} kind="inferred" />
           <RequirementGroup title="أعمال مكتملة" description="تُستبعد من نطاق البحث."
                             icon={FileCheck2} rows={completed} selected={selected} toggle={toggle} kind="completed" />
           <RequirementGroup title="خارج نطاق العمل" description="خدمات استبعدتها من طلبك."
                             icon={X} rows={excluded} selected={selected} toggle={toggle} kind="excluded" />
-          <RequirementGroup title="خدمات مشروطة" description="عدّل الوصف إذا تحقق الشرط وأردت إضافتها للبحث."
+          <RequirementGroup title="خدمات مشروطة" description="أضفها إلى الوصف إن تحقق الشرط."
                             icon={Clock3} rows={conditional} selected={selected} toggle={toggle} kind="conditional" />
           {proposal.unmapped_requirements?.length > 0 && (
             <section className="requirement-group">
@@ -377,7 +377,7 @@ function BudgetVisual({ values }) {
         { name: 'ميزانيتك', value: budget, text: sar(budget), tone: 'limit' },
       ]} />
       <p className="tile-caption">
-        {over ? <>أعلى من ميزانيتك بـ <b>{sar(price - budget)}</b></> : <>أقل من ميزانيتك بـ <b>{sar(budget - price)}</b> تقديريًا · السعر النهائي يحتاج عرضًا</>}
+        {over ? <>أعلى من ميزانيتك بـ<b>{sar(price - budget)}</b></> : <>أقل من ميزانيتك بـ<b>{sar(budget - price)}</b> تقديريًا · السعر النهائي يحتاج عرضًا</>}
       </p>
     </>
   )
@@ -399,7 +399,7 @@ function AvailabilityVisual({ values, status }) {
       </div>
       <p className="tile-caption">
         {gap == null ? 'موعد البدء غير محدد، فلا يمكن الحكم'
-          : gap >= 0 ? <>متاحة قبل البدء بـ <b>{arDays.format(gap)}</b></>
+          : gap >= 0 ? <>متاحة قبل البدء بـ<b>{arDays.format(gap)}</b></>
           : <>تتأخر عن موعد البدء <b>{arDays.format(-gap)}</b></>}
       </p>
     </>
@@ -418,7 +418,7 @@ function DeadlineVisual({ values }) {
         { name: 'مدة التنفيذ', value: lead, text: arDays.format(lead), tone: over ? 'failed' : 'met' },
         { name: 'مهلتك', value: deadline, text: arDays.format(deadline), tone: 'limit' },
       ]} />
-      <p className="tile-caption">{over ? <>تتجاوز مهلتك بـ <b>{arDays.format(lead - deadline)}</b></> : <>تنتهي قبل مهلتك بـ <b>{arDays.format(deadline - lead)}</b></>}</p>
+      <p className="tile-caption">{over ? <>تتجاوز مهلتك بـ<b>{arDays.format(lead - deadline)}</b></> : <>تنتهي قبل مهلتك بـ<b>{arDays.format(deadline - lead)}</b></>}</p>
     </>
   )
 }
@@ -461,7 +461,7 @@ function ConstraintTile({ name, check, values }) {
 function constraintSummary(name, status, v) {
   const city = c => (c ? cities[c] || c : '')
   if (name === 'budget') {
-    if (status === 'failed' && v.minimum_price_sar != null && v.budget_sar != null) return `أعلى من ميزانيتك بـ ${sar(v.minimum_price_sar - v.budget_sar)}`
+    if (status === 'failed' && v.minimum_price_sar != null && v.budget_sar != null) return `أعلى من ميزانيتك بـ${sar(v.minimum_price_sar - v.budget_sar)}`
     if (status === 'failed') return 'السعر أعلى من ميزانيتك'
     if (v.minimum_price_sar != null) return `السعر يحتاج عرضًا · يبدأ من ${sar(v.minimum_price_sar)}`
     return 'السعر يحتاج عرضًا'
@@ -469,13 +469,13 @@ function constraintSummary(name, status, v) {
   if (name === 'availability') {
     const gap = v.start_in_days != null && v.available_from_days != null ? v.start_in_days - v.available_from_days : null
     if (status === 'failed') return gap != null ? `تتأخر عن موعدك ${arDays.format(-gap)}` : 'تتأخر عن موعد البدء'
-    if (status === 'met') return gap != null && gap > 0 ? `متاحة قبل موعدك بـ ${arDays.format(gap)}` : 'متاحة في موعدك'
+    if (status === 'met') return gap != null && gap > 0 ? `متاحة قبل موعدك بـ${arDays.format(gap)}` : 'متاحة في موعدك'
     return 'التوفر يحتاج تأكيدًا'
   }
   if (name === 'deadline') {
     const gap = v.deadline_days != null && v.lead_time_days != null ? v.deadline_days - v.lead_time_days : null
-    if (status === 'failed') return gap != null ? `تتجاوز المهلة بـ ${arDays.format(-gap)}` : 'تتجاوز المهلة'
-    if (status === 'met') return gap != null && gap > 0 ? `تنجز قبل المهلة بـ ${arDays.format(gap)}` : 'تنجز ضمن المهلة'
+    if (status === 'failed') return gap != null ? `تتجاوز المهلة بـ${arDays.format(-gap)}` : 'تتجاوز المهلة'
+    if (status === 'met') return gap != null && gap > 0 ? `تنجز قبل المهلة بـ${arDays.format(gap)}` : 'تنجز ضمن المهلة'
     return 'مدة التنفيذ تحتاج تأكيدًا'
   }
   if (status === 'failed') return `لا تغطي ${city(v.project_city) || 'مدينة المشروع'}`
@@ -519,7 +519,7 @@ function ConstraintLegend() {
     <p className="chip-legend" aria-hidden="true">
       <span className="met"><CircleCheck size={14} /> مناسب</span>
       <span className="failed"><CircleX size={14} /> غير مناسب</span>
-      <span className="unknown"><CircleHelp size={14} /> يحتاج تأكيدًا مع الجهة</span>
+      <span className="unknown"><CircleHelp size={14} /> يحتاج تأكيدًا</span>
     </p>
   )
 }
@@ -545,7 +545,7 @@ function ProviderCard({ provider, hasComparison, onSelect }) {
   const score = provider.technical_fit_score
   const closest = provider.target_service_code
     ? `الأقرب لخدمة ${serviceLabel(provider.target_service_code)}`
-    : 'الخيار الأقرب حسب البيانات'
+    : 'الأقرب بحسب البيانات'
   const role = primary
     ? (hasComparison || provider.target_service_code ? closest : 'مطابقة أساسية')
     : `خيار إضافي للمقارنة${provider.target_service_code ? ` · ${serviceLabel(provider.target_service_code)}` : ''}`
@@ -637,8 +637,8 @@ function ActivityEvent({ event, resultStatus }) {
 function strategySummary(strategy) {
   if (!strategy) return null
   if (strategy.strategy_source === 'user_preference') return 'التزم الوكيل بطريقة التنفيذ التي ذكرتها في وصفك.'
-  if (strategy.replanned) return 'جرّب الوكيل طريقتي البحث لأن أدلة الطريقة الأولى لم تكفِ، واعتمد النتيجة الأوفى بالأدلة.'
-  return 'اختار الوكيل طريقة البحث وفق نطاق العمل المعتمد.'
+  if (strategy.replanned) return 'جرّب الوكيل طريقتي البحث لأن أدلة الأولى لم تكفِ، واعتمد الأقوى أدلةً.'
+  return null
 }
 
 const explanationSteps = {
@@ -679,7 +679,7 @@ function Results({ result, onSelect, revisit, newProject, canReview, retry, busy
       <AgentExplanations strategy={result.strategy} />
       {recommendations.length > 0 && <ConstraintLegend />}
       {hasSynthetic && (
-        <p className="notice demo-directory"><Info size={18} aria-hidden="true" /> بعض المزوّدين في النتائج بيانات خيالية للتجربة، وكل بطاقة توضح مصدرها.</p>
+        <p className="notice demo-directory"><Info size={18} aria-hidden="true" /> بعض المزوّدين وهميون لأغراض التجربة، ومصدر كل جهة مذكور في بطاقتها.</p>
       )}
       {serviceLevel && recommendations.length > 0 && (
         <p className="notice compact"><Info size={17} aria-hidden="true" /> الخيارات لكل خدمة مستقلة، وليست فريقًا متعاقدًا أو منسّقًا.

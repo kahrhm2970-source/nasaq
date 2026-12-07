@@ -42,7 +42,7 @@ export function activityCopy(event, resultStatus) {
     const count = summary.match(/(?:المرشحين|المؤهلة:)\s*(\d+)/)?.[1]
     const label = summary.includes('المؤهلة') ? 'عدد النتائج المؤهلة' : 'عدد المرشحين'
     const result = count == null ? '' : `${label}: ${countFormat.format(Number(count))}.`
-    return ['راجعت نتائج البحث لتحديد مدى كفايتها.', result]
+    return ['راجعت نتائج البحث.', result]
   }
   const isSearch = tool === 'search_providers'
   if (status === 'completed' || status === 'success') {
