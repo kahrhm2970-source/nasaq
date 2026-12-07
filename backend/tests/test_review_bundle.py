@@ -200,3 +200,22 @@ def test_staged_exhibition_batch_validates():
     assert report["blocking"] is False and report["ready_for_promotion"] is False  # not signed off
     v1_ids = {p["id"] for p in load_bundle()["providers"]}
     assert v1_ids.isdisjoint(p["id"] for p in bundle["providers"])
+
+
+def test_staged_cultural_mix_batch_validates_and_does_not_overlap_earlier_data():
+    batch = STAGED.parent / "cultural_mix_2026-12-07"
+    bundle = load_bundle(batch)
+    assert validate_bundle(bundle) == []
+    assert all(p["price_status"] == "quote_required" and p["availability_status"] == "unknown"
+               and p["delivery_model"] == "unknown" for p in bundle["providers"])
+    assert all(s["verification"] == "self_reported" and s["source_url"].startswith("https://")
+               for s in bundle["provenance"].values())
+    assert all(w["service_codes"] for w in bundle["portfolios"])  # every work evidences a code
+    for row in bundle["providers"]:  # provider codes come only from its own works
+        works = [w for w in bundle["portfolios"] if w["provider_id"] == row["id"]]
+        assert set(row["service_codes"]) <= {c for w in works for c in w["service_codes"]}
+    report = review_bundle.review(batch, db=None)
+    assert report["contact_findings"] == [] and report["collisions_blocking"] == []
+    assert report["blocking"] is False and report["ready_for_promotion"] is False
+    earlier = {p["id"] for p in load_bundle()["providers"] + load_bundle(STAGED)["providers"]}
+    assert earlier.isdisjoint(p["id"] for p in bundle["providers"])

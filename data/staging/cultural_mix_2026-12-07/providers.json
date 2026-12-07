@@ -1,0 +1,143 @@
+[
+  {
+    "id": "PUB-PENGUIN",
+    "name_ar": "PenguinCube",
+    "provider_type": "company",
+    "sector_tags": [
+      "exhibition"
+    ],
+    "base_city": null,
+    "service_area_cities": [],
+    "delivery_model": "unknown",
+    "service_codes": [
+      "exhibition.wayfinding"
+    ],
+    "project_type_tags": [
+      "exhibition"
+    ],
+    "portfolio_ids": [
+      "PUB-PENGUIN-W01"
+    ],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-ESTIA",
+    "name_ar": "Estia",
+    "provider_type": "company",
+    "sector_tags": [
+      "heritage"
+    ],
+    "base_city": null,
+    "service_area_cities": [],
+    "delivery_model": "unknown",
+    "service_codes": [
+      "heritage.conservation"
+    ],
+    "project_type_tags": [
+      "heritage_restoration"
+    ],
+    "portfolio_ids": [
+      "PUB-ESTIA-W01"
+    ],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-RPDESIGN",
+    "name_ar": "R&P Design",
+    "provider_type": "company",
+    "sector_tags": [
+      "exhibition"
+    ],
+    "base_city": null,
+    "service_area_cities": [],
+    "delivery_model": "unknown",
+    "service_codes": [
+      "exhibition.spatial_design",
+      "exhibition.wayfinding"
+    ],
+    "project_type_tags": [
+      "museum_exhibition"
+    ],
+    "portfolio_ids": [
+      "PUB-RPDESIGN-W01"
+    ],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-EYECATCH",
+    "name_ar": "Eye-catching Design",
+    "provider_type": "company",
+    "sector_tags": [
+      "theatre"
+    ],
+    "base_city": null,
+    "service_area_cities": [],
+    "delivery_model": "unknown",
+    "service_codes": [
+      "theatre.scenic_design",
+      "theatre.scenic_fabrication"
+    ],
+    "project_type_tags": [
+      "tv_production"
+    ],
+    "portfolio_ids": [
+      "PUB-EYECATCH-W01"
+    ],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-GOPPION",
+    "name_ar": "Goppion",
+    "provider_type": "company",
+    "sector_tags": [
+      "exhibition"
+    ],
+    "base_city": null,
+    "service_area_cities": [],
+    "delivery_model": "unknown",
+    "service_codes": [
+      "exhibition.fabrication",
+      "exhibition.conservation_support"
+    ],
+    "project_type_tags": [
+      "exhibition"
+    ],
+    "portfolio_ids": [
+      "PUB-GOPPION-W01"
+    ],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-OMA",
+    "name_ar": "OMA",
+    "provider_type": "company",
+    "sector_tags": [
+      "exhibition"
+    ],
+    "base_city": null,
+    "service_area_cities": [],
+    "delivery_model": "unknown",
+    "service_codes": [
+      "exhibition.spatial_design"
+    ],
+    "project_type_tags": [
+      "exhibition"
+    ],
+    "portfolio_ids": [
+      "PUB-OMA-W01"
+    ],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  }
+]
