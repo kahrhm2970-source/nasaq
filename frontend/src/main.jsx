@@ -21,7 +21,12 @@ const projectTypes = {
   museum_exhibition: 'معرض متحفي', heritage_restoration: 'ترميم تراثي', music_production: 'إنتاج موسيقي',
   theatre_production: 'إنتاج مسرحي',
 }
-const cities = { Riyadh: 'الرياض', Jeddah: 'جدة', Dammam: 'الدمام', Khobar: 'الخبر' }
+// Display labels for the canonical names in nasaq_contract/cities.py (the backend normalises the value).
+const cities = {
+  Riyadh: 'الرياض', Jeddah: 'جدة', Makkah: 'مكة المكرمة', Madinah: 'المدينة المنورة', Dammam: 'الدمام',
+  Khobar: 'الخبر', Dhahran: 'الظهران', Taif: 'الطائف', Abha: 'أبها', Tabuk: 'تبوك', Hail: 'حائل',
+  Buraydah: 'بريدة', Jazan: 'جازان', Najran: 'نجران', AlUla: 'العلا',
+}
 // Service labels come from GET /api/catalog (data/catalog/services.json): one source of truth.
 let services = {}
 const constraintLabels = { city: 'الموقع', budget: 'الميزانية', deadline: 'المهلة', availability: 'التوفّر' }

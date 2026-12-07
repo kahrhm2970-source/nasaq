@@ -17,6 +17,7 @@ from agent.service import AgentService
 from matching.filtering import check_constraints
 from matching.sqlite_tools import MatchingTools, constraint_context
 from nasaq_contract import catalog as service_catalog
+from nasaq_contract.cities import normalize_city
 from nasaq_contract.project_types import normalize_project_type
 
 from .contracts.adapter import CONTRACT_VERSION, from_agent_service, validate_agent_result
@@ -92,7 +93,7 @@ class MatchingService:
         city = body.get("city")
         if city is not None and (not isinstance(city, str) or not city.strip() or len(city) > 60):
             raise ApiError(422, "invalid_input", "city must be a non-empty string (max 60)")
-        city = city.strip() if city else None
+        city = normalize_city(city)
         budget = _opt_number(body, "budget_sar")
         deadline = _opt_number(body, "deadline_days", integer=True)
         start = _opt_number(body, "start_in_days", integer=True)

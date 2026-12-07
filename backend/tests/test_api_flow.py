@@ -127,6 +127,22 @@ def test_model_project_type_variant_is_normalised_before_matching():
     assert result["recommendations"][0]["target_service_code"] == "film.editing"
 
 
+def test_model_city_spelling_is_normalised_and_checked_like_the_canonical_name():
+    def run(city):
+        svc = new_service(ScriptedModel({"project_type": "documentary", "city": city,
+                                         "requirements": explicit("film.editing")}))
+        return analyze_confirm_match(svc)
+    canonical_proposal, canonical = run("Riyadh")
+    for spelling in ("الرياض", "riyadh", "الرياص"):
+        proposal, result = run(spelling)
+        assert proposal["city"] == "Riyadh"
+        assert ([r["provider_id"] for r in result["recommendations"]]
+                == [r["provider_id"] for r in canonical["recommendations"]])
+        assert ([r["constraint_checks"]["city"]["status"] for r in result["recommendations"]]
+                == [r["constraint_checks"]["city"]["status"] for r in canonical["recommendations"]])
+    assert canonical_proposal["city"] == "Riyadh"
+
+
 def test_user_edited_project_type_is_normalised_or_rejected():
     svc = new_service(ScriptedModel({"project_type": None, "requirements": explicit("film.editing")}))
     proposal = svc.analyze_project({"description": "مونتاج"})

@@ -20,6 +20,7 @@ from matching.filtering import number_ar
 from matching.ranking import CRITERIA_LABELS
 from matching.sqlite_tools import ENGINE_MODES, MatchingTools
 from nasaq_contract import catalog as service_catalog
+from nasaq_contract.cities import normalize_city
 from nasaq_contract.project_types import normalize_project_type
 from nasaq_contract.validation import REQUIREMENT_SOURCES, REQUIREMENT_STATES, confirmed_service_codes
 
@@ -201,6 +202,8 @@ class AgentService:
                 project[key] = (value.strip() or None) if value is not None else None
             # Matching filters works by type, so the model's spelling is mapped to a canonical code here.
             project["project_type"] = normalize_project_type(project["project_type"])
+            # The city check compares against English directory names, so spellings are unified too.
+            project["city"] = normalize_city(project["city"])
             if dropped and not project["clarifying_question"]:
                 project["clarifying_question"] = "يرجى مراجعة الخدمات المستخرجة وتوضيح أي طلب لم يظهر."
             for key in ("budget_sar", "deadline_days", "start_in_days", "duration_minutes"):

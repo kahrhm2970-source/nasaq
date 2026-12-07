@@ -1,8 +1,9 @@
 """Evaluate the four contract constraints against the directory records."""
 from __future__ import annotations
 
+from nasaq_contract.cities import city_label_ar, normalize_city
 
-_CITIES = {"Riyadh": "الرياض", "Jeddah": "جدة", "Dammam": "الدمام", "Khobar": "الخبر"}
+
 _DIGITS = str.maketrans("0123456789,.", "٠١٢٣٤٥٦٧٨٩٬٫")
 
 
@@ -43,14 +44,15 @@ def _availability(provider: dict, project: dict) -> dict:
 
 
 def _city(provider: dict, project: dict) -> dict:
-    project_city = project.get("city")
-    provider_city = provider.get("city")
-    areas = provider.get("cities_served", [])
+    # Both sides are normalised, so legacy rows and spelling variants compare equal.
+    project_city = normalize_city(project.get("city"))
+    provider_city = normalize_city(provider.get("city"))
+    areas = {normalize_city(area) for area in provider.get("cities_served", [])} - {None}
     if not project_city:
         return _c("unknown", "مدينة المشروع غير محددة.")
     if not provider_city and not areas:
         return _c("unknown", "لا توجد بيانات مدينة لهذا المزوّد.")
-    city = _CITIES.get(project_city, project_city)
+    city = city_label_ar(project_city)
     if provider_city == project_city:
         return _c("met", f"مقر المزوّد في {city} حسب الدليل.")
     if project_city in areas:
