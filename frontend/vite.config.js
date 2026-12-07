@@ -7,6 +7,9 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    // Inline the woff2 fonts (about 96 KB) into the CSS so the Arabic font never depends on
+    // separate font requests (they failed on long Windows paths); .woff stays as a legacy file.
+    build: { assetsInlineLimit: filePath => (filePath.endsWith('.woff2') ? true : undefined) },
     server: { proxy },
     preview: { proxy },
   }
