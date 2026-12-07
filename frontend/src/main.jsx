@@ -321,28 +321,136 @@ const CONSTRAINT_ORDER = ['budget', 'availability', 'deadline', 'city']
 // Budget is never shown as "met": a recorded minimum price is an estimate, so it needs a quote.
 const chipStyle = (name, status) => (name === 'budget' && status === 'met' ? 'unknown' : status)
 
-function ConstraintChip({ name, check }) {
+const arCompact = new Intl.NumberFormat('ar-SA', { notation: 'compact', maximumFractionDigits: 1 })
+const arDate = new Intl.DateTimeFormat('ar-SA', { calendar: 'gregory', day: 'numeric', month: 'long', timeZone: 'Asia/Riyadh' })
+const sar = value => `${arCompact.format(value)} ريال`
+const dateIn = days => arDate.format(new Date(Date.now() + days * 86400000))
+const monthLabel = ym => arMonth.format(new Date(`${ym}-01T00:00:00Z`))
+const pct = (value, max) => `${Math.max(0, Math.min(100, (value / max) * 100))}%`
+
+function TileHeader({ name, style }) {
+  const Icon = constraintIcons[name]
+  const { icon: Mark, label: generic } = statusMarks[style] || statusMarks.unknown
+  // Budget wording: an estimate is never "met", so say what the user must do.
+  const label = name === 'budget' ? (style === 'failed' ? 'فوق الميزانية' : 'يحتاج عرض سعر') : generic
+  return (
+    <div className="tile-head">
+      <Icon size={16} aria-hidden="true" />
+      <span>{constraintLabels[name]}</span>
+      <span className={`tile-mark ${style}`}><Mark size={14} aria-hidden="true" /> {label}</span>
+    </div>
+  )
+}
+
+// Price: budget as the track, the provider's recorded minimum (always an estimate) as a marker.
+function BudgetVisual({ values, status }) {
+  const { budget_sar: budget, minimum_price_sar: price, price_status: priceStatus } = values
+  if (price == null) {
+    return <p className="tile-caption">لا يوجد سعر مسجّل{priceStatus === 'quote_required' ? ' · يتطلب عرض سعر' : ''}</p>
+  }
+  if (budget == null) {
+    return <p className="tile-caption">يبدأ من <b>{sar(price)}</b> تقديريًا · الميزانية الكلية لا تُقسَّم على الخدمات</p>
+  }
+  const max = Math.max(budget, price) * 1.08
+  const over = price > budget
+  return (
+    <>
+      <div className="bar" role="img" aria-label={`ميزانيتك ${sar(budget)}، وأقل سعر تقديري للجهة ${sar(price)}`}>
+        <span className="bar-budget" style={{ width: pct(budget, max) }} />
+        <span className={`bar-marker ${over ? 'failed' : ''}`} style={{ insetInlineStart: pct(price, max) }} />
+      </div>
+      <div className="bar-legend">
+        <span><i className="dot budget" /> ميزانيتك {sar(budget)}</span>
+        <span><i className={`dot marker ${over ? 'failed' : ''}`} /> أقل سعر {sar(price)}</span>
+      </div>
+      <p className="tile-caption">
+        {over ? <>يتجاوز ميزانيتك بـ <b>{sar(price - budget)}</b></> : <>هامش تقديري <b>{sar(budget - price)}</b> · السعر النهائي يحتاج عرضًا</>}
+      </p>
+    </>
+  )
+}
+
+// Availability: project start vs the date the provider is free, as two dates on one line.
+function AvailabilityVisual({ values, status }) {
+  const { start_in_days: start, start_month: month, available_from_days: from } = values
+  if (from == null) return <p className="tile-caption">لا توجد بيانات توفّر مسجّلة</p>
+  const startText = start != null ? dateIn(start) : month ? monthLabel(month) : null
+  const gap = start != null ? start - from : null
+  return (
+    <>
+      {/* points are shown in time order (RTL: earliest on the right) */}
+      <div className="timeline" aria-hidden="true">
+        <span className={`tl-point provider ${status}`} style={{ order: gap != null && gap < 0 ? 2 : 0 }}><i />متاحة<b>{dateIn(from)}</b></span>
+        <span className="tl-line" style={{ order: 1 }} />
+        <span className="tl-point project" style={{ order: gap != null && gap < 0 ? 0 : 2 }}><i />بدء مشروعك<b>{startText || 'غير محدد'}</b></span>
+      </div>
+      <p className="tile-caption">
+        {gap == null ? 'موعد البدء غير محدد، فلا يمكن الحكم'
+          : gap >= 0 ? <>متاحة قبل البدء بـ <b>{arDays.format(gap)}</b></>
+          : <>تتأخر عن موعد البدء <b>{arDays.format(-gap)}</b></>}
+      </p>
+    </>
+  )
+}
+
+// Deadline: the deadline as the track, the provider's recorded lead time as the fill.
+function DeadlineVisual({ values, status }) {
+  const { deadline_days: deadline, lead_time_days: lead } = values
+  if (lead == null) return <p className="tile-caption">مدة التنفيذ غير مسجّلة</p>
+  if (deadline == null) return <p className="tile-caption">مدة التنفيذ <b>{arDays.format(lead)}</b> · لم تحدد مهلة</p>
+  const max = Math.max(deadline, lead) * 1.05
+  const over = lead > deadline
+  return (
+    <>
+      <div className="bar" role="img" aria-label={`مدة التنفيذ ${arDays.format(lead)} من مهلة ${arDays.format(deadline)}`}>
+        <span className="bar-track-limit" style={{ width: pct(deadline, max) }} />
+        <span className={`bar-fill ${over ? 'failed' : 'met'}`} style={{ width: pct(lead, max) }} />
+      </div>
+      <p className="tile-caption">
+        تنفيذ <b>{arDays.format(lead)}</b> من مهلة {arDays.format(deadline)} · {over ? <>يزيد <b>{arDays.format(lead - deadline)}</b></> : <>هامش <b>{arDays.format(deadline - lead)}</b></>}
+      </p>
+    </>
+  )
+}
+
+function CityVisual({ values, status }) {
+  const { project_city: project, provider_city: provider } = values
+  const label = city => (city ? cities[city] || city : 'غير محدد')
+  const same = project && provider && project === provider
+  return (
+    <>
+      <div className="city-row">
+        <span><MapPin size={14} aria-hidden="true" /> مشروعك <b>{label(project)}</b></span>
+        <span className="city-arrow" aria-hidden="true">←</span>
+        <span><Building2 size={14} aria-hidden="true" /> مقر الجهة <b>{label(provider)}</b></span>
+      </div>
+      <p className="tile-caption">
+        {status === 'met' ? (same ? 'في نفس المدينة' : 'تعلن الجهة تغطية مدينتك')
+          : status === 'failed' ? 'خارج نطاق تغطية الجهة' : 'تغطية المدينة غير مؤكدة'}
+      </p>
+    </>
+  )
+}
+
+const constraintVisuals = { budget: BudgetVisual, availability: AvailabilityVisual, deadline: DeadlineVisual, city: CityVisual }
+
+function ConstraintTile({ name, check, values }) {
   if (!check) return null
   const status = constraintStatus(check)
   const style = chipStyle(name, status)
-  const Icon = constraintIcons[name]
-  const { icon: Mark, label: markLabel } = statusMarks[style] || statusMarks.unknown
-  const text = constraintStatuses[name][status]
+  const Visual = constraintVisuals[name]
   return (
-    <li className={`chip ${style}`} data-constraint={name} title={check.note || undefined}
-        aria-label={`${constraintLabels[name]}: ${text} (${markLabel})${check.note ? `. ${check.note}` : ''}`}>
-      <Icon size={16} aria-hidden="true" />
-      <span className="chip-name">{constraintLabels[name]}</span>
-      <span className="chip-value">{text}</span>
-      <Mark size={15} aria-hidden="true" className="chip-mark" />
+    <li className={`tile ${style}`} data-constraint={name} title={check.note || undefined}>
+      <TileHeader name={name} style={style} />
+      <Visual values={values || {}} status={status} />
     </li>
   )
 }
 
-function ConstraintChips({ checks }) {
+function ConstraintChips({ checks, values }) {
   return (
-    <ul className="chips" aria-label="قيود المشروع">
-      {CONSTRAINT_ORDER.map(name => <ConstraintChip key={name} name={name} check={checks[name]} />)}
+    <ul className="tiles" aria-label="قيود المشروع">
+      {CONSTRAINT_ORDER.map(name => <ConstraintTile key={name} name={name} check={checks[name]} values={values} />)}
     </ul>
   )
 }
@@ -403,7 +511,7 @@ function ProviderCard({ provider, hasComparison, onSelect }) {
       {provider.difference_note && <p className="option-comparison">{provider.difference_note}</p>}
       {coverage.length > 0 && <ul className="service-list" aria-label="الخدمات المغطاة">{coverage.map(code => <li key={code}>{serviceLabel(code)}</li>)}</ul>}
       {provider.gap_service_codes?.length > 0 && <p className="gap-text">خدمات غير مغطاة · {provider.gap_service_codes.map(serviceLabel).join('، ')}</p>}
-      <ConstraintChips checks={checks} />
+      <ConstraintChips checks={checks} values={provider.constraint_values} />
       <details>
         <summary>الأدلة وتفاصيل القيود <ChevronDown size={16} aria-hidden="true" /></summary>
         <ul className="detail-list constraint-notes">
