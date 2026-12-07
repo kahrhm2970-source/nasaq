@@ -44,4 +44,4 @@
 
 ### غير منفذ في هذه الجولة
 
-اختبار الوكيل الحي، وJSON Schema رسمي، وبناء Docker ونشره، واختبارات الواجهة الآلية. التفاصيل في [docs/LIMITATIONS_AND_ROADMAP.md](docs/LIMITATIONS_AND_ROADMAP.md).
+اختبار حي لاختيار الوكيل للاستراتيجية وإعادة التخطيط (نجح اختبار حي واحد لسيناريو المونتاج بتفضيل صريح، انظر TEST_RESULTS)، وJSON Schema رسمي، وبناء Docker ونشره، واختبارات الواجهة الآلية. التفاصيل في [docs/LIMITATIONS_AND_ROADMAP.md](docs/LIMITATIONS_AND_ROADMAP.md).
