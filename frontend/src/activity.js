@@ -2,14 +2,10 @@ const countFormat = new Intl.NumberFormat('ar-SA')
 
 const toolActions = {
   search_providers: ['بحثت عن مزوّدين للخدمات المعتمدة', 'تعذّر البحث عن مزوّدين'],
-  providers_search: ['بحثت عن مزوّدين للخدمات المعتمدة', 'تعذّر البحث عن مزوّدين'],
+  select_matching_strategy: ['اختار طريقة البحث المناسبة للنطاق المعتمد', 'تعذّر اختيار طريقة البحث'],
+  switch_strategy: ['غيّر طريقة البحث لأن أدلة الطريقة الأولى لم تكفِ', 'تعذّر تغيير طريقة البحث'],
   rank_candidates: ['رتّبت المرشحين حسب ملاءمتهم للخدمات المطلوبة', 'تعذّر ترتيب المرشحين'],
-  candidates_rank: ['رتّبت المرشحين حسب ملاءمتهم للخدمات المطلوبة', 'تعذّر ترتيب المرشحين'],
   inspect_provider: ['راجعت ملف المزوّد وأعماله السابقة', 'تعذّرت مراجعة سجل أعمال المزوّد'],
-  provider_inspect: ['راجعت ملف المزوّد وأعماله السابقة', 'تعذّرت مراجعة سجل أعمال المزوّد'],
-  alternatives_search: ['بحثت عن بدائل للخدمات المعتمدة', 'تعذّر البحث عن بدائل'],
-  catalog_service_get: ['راجعت الخدمات المسجّلة في الدليل', 'تعذّرت قراءة دليل الخدمات'],
-  context_project_get: ['راجعت وصف المشروع', 'تعذّرت قراءة وصف المشروع'],
 }
 
 const finalMessages = {
@@ -35,18 +31,20 @@ export function activityCopy(event, resultStatus) {
   const reason = reason_summary_ar || ''
   if (type === 'finish') return [finalMessages[resultStatus] || 'انتهت هذه المحاولة.', '']
   if (status === 'failed') return [toolActions[tool]?.[1] || 'تعذّرت متابعة هذه الخطوة.', '']
-  if (type === 'plan') return ['جهّزت البحث باستخدام الخدمات التي اعتمدتها.', '']
+  if (type === 'plan') return [summary || 'جهّزت البحث باستخدام الخدمات التي اعتمدتها.', reason]
+  if (type === 'replan') return [summary, reason]
   if (type === 'analyze') return ['حدّدت احتياجات المشروع من وصفك.', '']
   if (type === 'await_confirmation') return ['بانتظار موافقتك على الاحتياجات قبل البحث.', '']
   if (status === 'waiting') return ['هذه الخطوة بانتظار معلومات إضافية.', '']
   if (tool === 'finish_matching') return [summary, reason]
+  if (type === 'evaluate' && !/\d/.test(summary)) return [summary, reason]
   if (type === 'evaluate') {
     const count = summary.match(/(?:المرشحين|المؤهلة:)\s*(\d+)/)?.[1]
     const label = summary.includes('المؤهلة') ? 'عدد النتائج المؤهلة' : 'عدد المرشحين'
     const result = count == null ? '' : `${label}: ${countFormat.format(Number(count))}.`
     return ['راجعت نتائج البحث لتحديد مدى كفايتها.', result]
   }
-  const isSearch = tool === 'search_providers' || tool === 'providers_search'
+  const isSearch = tool === 'search_providers'
   if (status === 'completed' || status === 'success') {
     if (type === 'search_revised' || (isSearch && reason.includes('توسيع البحث'))) {
       const action = reason.includes('خيار آخر')

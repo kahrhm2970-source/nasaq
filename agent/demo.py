@@ -1,4 +1,9 @@
-"""Confirm an Arabic project proposal and run matching on SQLite."""
+"""Confirm an Arabic project proposal and run matching on SQLite (CLI).
+
+Without --offline this uses the live model (OPENAI_API_KEY required). --offline injects
+DemoModel, an explicit fake used for tests and local demonstrations: every event it
+produces is marked is_simulated=true.
+"""
 from __future__ import annotations
 
 import argparse
@@ -10,13 +15,13 @@ from matching.demo import demo_database
 from matching.sqlite_tools import MatchingTools
 
 from .model import ModelError
-from .service import AgentService, REFERENCE
+from .service import AgentService
 
 EDIT_DESCRIPTION = "أحتاج متخصصاً مستقلاً للمونتاج فقط لفيلم وثائقي في الرياض."
 
 
 class DemoModel:
-    """Offline stub decisions for just the bundled demo descriptions."""
+    """Offline fake model with fixed decisions for the bundled demo descriptions only."""
     is_simulated = True
 
     def analyze(self, request: dict, catalog: dict) -> dict:
@@ -32,6 +37,7 @@ class DemoModel:
                                          (completed, "explicit", "completed"))
             for code in codes
         ]
+        # Both bundled descriptions state a delivery preference explicitly.
         return {"requirements": rows, "project_type": "documentary", "city": "Riyadh",
                 "budget_sar": None if editing else reference["budget_sar"],
                 "deadline_days": None if editing else reference["deadline_days"],
@@ -41,22 +47,30 @@ class DemoModel:
     def choose(self, history: list[dict], options: list[dict]) -> tuple:
         tool = options[0]["function"]
         args = {key: value["enum"][0] for key, value in tool["parameters"]["properties"].items()}
+        if tool["name"] == "select_matching_strategy":
+            services = json.loads(history[-1]["content"]).get("confirmed_services", [])
+            single = len(services) == 1
+            args = {"matching_mode": "service_level" if single else "project_level",
+                    "rationale": "single_service" if single else "integrated_scope"}
         return f"stub-{len(history)}", tool["name"], args
 
 
 def documentary() -> dict:
-    data = json.loads(REFERENCE.read_text(encoding="utf-8"))
+    from pathlib import Path
+    reference = Path(__file__).resolve().parents[1] / "02_Synthetic_Data/derived/pdf_reference_data.json"
+    data = json.loads(reference.read_text(encoding="utf-8"))
     return next(row for row in data["projects"] if row["project_type"] == "documentary")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--offline", action="store_true", help="Stub model; real SQLite tools.")
+    parser.add_argument("--offline", action="store_true", help="Inject the fake DemoModel; real SQLite tools.")
     parser.add_argument("--scope", choices=("documentary", "editing"), default="documentary")
     parser.add_argument("--db")
     args = parser.parse_args()
     if args.offline:
-        print("Offline demo. Model decisions are simulated. SQLite tools execute locally.", file=sys.stderr)
+        print("Offline demo: model decisions are SIMULATED by DemoModel. SQLite tools execute locally.",
+              file=sys.stderr)
     request = {"id": f"demo-{args.scope}", "description_ar":
                EDIT_DESCRIPTION if args.scope == "editing" else documentary()["description_ar"]}
     try:
@@ -67,27 +81,10 @@ def main() -> int:
             print("Project needs clarification before matching.", file=sys.stderr)
             return 0
         if not proposal.get("project_type"):
-            project_type = input("Project type (e.g. documentary): ").strip()
-            if not project_type:
-                return 0
-            proposal["project_type"] = project_type
-        if proposal["delivery_preference"] == "unsure":
-            preference = input("Delivery preference [specialists/end_to_end]: ").strip()
-            if preference not in {"specialists", "end_to_end"}:
-                return 0
-            proposal["delivery_preference"] = preference
+            print("Project type is unknown; clarify the description first.", file=sys.stderr)
+            return 0
         try:
-            if not proposal["project_type"]:
-                project_type = input("Project type [documentary/exhibition]: ").strip()
-                if project_type not in {"documentary", "exhibition"}:
-                    return 0
-                proposal["project_type"] = project_type
-            if proposal["delivery_preference"] == "unsure":
-                preference = input("Delivery preference [specialists/end_to_end]: ").strip()
-                if preference not in {"specialists", "end_to_end"}:
-                    return 0
-                proposal["delivery_preference"] = preference
-            approval = input("Approve the explicit proposed requirements and delivery preference? [y/N] ")
+            approval = input("Approve the explicit proposed requirements? [y/N] ")
         except EOFError:
             approval = ""
         if approval.strip().lower() not in {"y", "yes", "نعم"}:

@@ -1,3 +1,5 @@
+> **وثيقة تاريخية** — تصف مرحلة سابقة للتعديلات المؤرخة 2026-12-07 وقد لا تطابق الكود الحالي. المرجع الحالي: [README.md](../README.md) و[docs/ARCHITECTURE.md](ARCHITECTURE.md).
+
 # Matching and agent MVP handoff
 
 ## Run locally

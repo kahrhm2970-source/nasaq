@@ -1,12 +1,16 @@
 const baseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '')
 
 const messages = {
-  agent_analysis_failed: 'تعذّر تحليل المشروع الآن. جرّب مرة أخرى.',
+  agent_not_configured: 'خدمة الذكاء الاصطناعي غير مهيأة على هذا الخادم، لذلك لا يمكن التحليل أو المطابقة الآن.',
+  agent_analysis_failed: 'تعذّر على الوكيل تحليل المشروع الآن. جرّب مرة أخرى.',
+  catalog_out_of_sync: 'دليل الخدمات في الخادم غير محدّث. أبلغ فريق التشغيل.',
+  internal_error: 'حدث خطأ غير متوقع في الخادم. جرّب مرة أخرى.',
+  legacy_service_code: 'هذا المشروع يستخدم رموز خدمات قديمة لا يطابقها الوكيل. ابدأ مشروعًا جديدًا.',
+  mode_not_user_selectable: 'طريقة البحث يحددها الوكيل. اذكر تفضيلك في وصف المشروع إن وجد.',
   agent_failed: 'تعذّر إكمال المطابقة. يمكنك إعادة المحاولة.',
   contract_validation_failed: 'تعذّر التحقق من نتائج المطابقة. جرّب مرة أخرى.',
   inactive_requirement: 'عدّل وصف المشروع أولًا إذا أردت البحث عن خدمة استبعدتها أو ربطتها بشرط.',
   invalid_input: 'راجع المدخلات وحاول مرة أخرى.',
-  mode_not_set: 'اختر طريقة التنفيذ ثم أعد المحاولة.',
   project_not_found: 'المشروع غير موجود في الخادم الحالي.',
   requirements_not_confirmed: 'اعتمد خدمة واحدة على الأقل قبل البحث.',
   run_not_found: 'نتيجة البحث غير موجودة في الخادم الحالي.',
@@ -35,12 +39,16 @@ export function analyze(description) {
   return request('/projects/analyze', 'POST', { description })
 }
 
-export function confirm(projectId, requirements, mode, projectType) {
+// The user confirms WHAT is needed; the matching strategy is decided by the agent.
+export function confirm(projectId, requirements, projectType) {
   return request(`/projects/${encodeURIComponent(projectId)}/requirements`, 'PUT', {
     requirements,
-    mode_matching: mode,
     project_type: projectType,
   })
+}
+
+export function catalog() {
+  return request('/catalog')
 }
 
 export function match(projectId) {

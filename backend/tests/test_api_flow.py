@@ -1,109 +1,193 @@
-import json
+"""Handoff P0 scenarios (Section 5 of the engineering handoff), offline with injected fake models."""
+import pytest
 
+from agent.demo import DemoModel
+from agent.model import ModelError
 from backend.app.db.database import connect
-from backend.app.service import ApiError
-from matching.agent_adapters import build_registry
-from ._helpers import EDIT, EXH, FILM, confirm_all, full_flow, new_service
+from backend.app.service import ApiError, MatchingService
+from ._helpers import ScriptedModel, analyze_confirm_match, explicit, new_db, new_service
+
+TOOLS = {"select_matching_strategy", "switch_strategy", "search_providers", "rank_candidates",
+         "inspect_provider", "finish_matching"}
 
 
 def _err(fn, *a):
-    try:
+    with pytest.raises(ApiError) as caught:
         fn(*a)
-    except ApiError as e:
-        return e
-    raise AssertionError("expected ApiError")
+    return caught.value
 
 
-def test_film_end_to_end_from_sqlite_with_agentic_trace():
+def _tools(result):
+    return [e["tool_name"] for e in result["events"] if e["tool_name"]]
+
+
+def _count(path, table):
+    with connect(path) as conn:
+        return conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+
+
+# ---------------------------------------------------------------- P0.1 no rule-based fallback
+def test_missing_key_returns_503_and_never_falls_back(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    path = new_db()
+    svc = MatchingService(path)
+    assert svc.agent_status() == {"ready": False, "simulated": False}
+    projects = _count(path, "projects")
+    error = _err(svc.analyze_project, {"description": "أحتاج مونتاج فيلم وثائقي في الرياض"})
+    assert (error.status, error.code) == (503, "agent_not_configured")
+    assert _count(path, "projects") == projects                     # nothing stored, nothing invented
+    error = _err(svc.run_match, "P-EDIT-001")
+    assert error.status == 503 and _count(path, "runs_matching") == 0
+
+
+def test_model_errors_on_analysis_are_502_without_raw_details():
+    class Broken(DemoModel):
+        def analyze(self, request, catalog):
+            raise ModelError("OpenAI request failed (HTTP 500).")
+
+    class Malformed(DemoModel):
+        def analyze(self, request, catalog):
+            return {"requirements": [{"service_code": "made.up", "source": "explicit", "state": "proposed"}]}
+
+    for model in (Broken(), Malformed()):
+        svc = new_service(model)
+        before = _count(svc.db_path, "projects")
+        error = _err(svc.analyze_project, {"description": "وصف"})
+        assert (error.status, error.code) == (502, "agent_analysis_failed")
+        assert "HTTP" not in error.message and "made.up" not in error.message
+        assert _count(svc.db_path, "projects") == before
+
+
+def test_model_failure_during_matching_persists_a_failed_run_without_results():
+    class TimesOut(ScriptedModel):
+        def choose(self, history, options):
+            raise ModelError("OpenAI request failed (TimeoutError).")
+
+    svc = new_service(TimesOut({"project_type": "documentary", "city": "Riyadh",
+                                "requirements": explicit("film.editing")}))
+    _, result = analyze_confirm_match(svc)
+    assert result["status_run"] == "failed" and result["recommendations"] == []
+    assert result["mode_matching"] is None
+    assert svc.get_run(result["run_id"])["result"]["status_run"] == "failed"
+    assert set(_tools(result)) <= TOOLS
+
+
+def test_structured_input_errors():
     svc = new_service()
-    analysis, res = full_flow(svc, FILM)
-    assert analysis["mode_matching"] == "level_project"
-    states = {r["code"]: r["state"] for r in analysis["requirements"]}
-    assert states["scriptwriting.film"] == "completed"            # completed is never searched
-    assert res["status_run"] == "completed" and res["is_simulated"] is True
-    prim = [r for r in res["recommendations"] if r["recommendation_type"] == "primary"]
-    assert prim[0]["provider_id"] == "PROV-003F" and prim[0]["availability"] == "unknown"
-    searches = [e for e in res["events"] if e["tool_name"] == "providers_search" and e["event_type"] == "tool_call"]
-    assert len(searches) == 2                                      # weak first search -> broader search
-    assert all(e["is_simulated"] is True and e["timestamp"] is None for e in res["events"])
-    # evidence belongs to the same provider
-    owned = {e["id"] for e in svc.repo.portfolio_for("PROV-003F")}
-    assert prim[0]["refs_evidence"] and set(prim[0]["refs_evidence"]) <= owned
-
-
-def test_counter_case_no_unnecessary_broader_search():
-    svc = new_service()
-    analysis, res = full_flow(svc, EDIT)
-    assert analysis["mode_matching"] == "level_service" and res["status_run"] == "completed"
-    searches = [e for e in res["events"] if e["tool_name"] == "providers_search" and e["event_type"] == "tool_call"]
-    assert len(searches) == 1
-    assert res["recommendations"][0]["target_service_code"] == "editing.film"
-
-
-def test_exhibition_scenario_primary_is_integrated_company():
-    svc = new_service()
-    _, res = full_flow(svc, EXH)
-    assert res["status_run"] == "completed"
-    ids = {r["provider_id"]: r["recommendation_type"] for r in res["recommendations"]}
-    assert ids["PROV-005B"] == "primary"
-    assert ids.get("PROV-003E", "alternative") == "alternative" and ids.get("PROV-004A", "alternative") == "alternative"
-
-
-def test_run_is_persisted_and_readable():
-    svc = new_service()
-    _, res = full_flow(svc, FILM)
-    got = svc.get_run(res["run_id"])
-    assert got["status_run"] == "completed" and got["result"]["recommendations"] == res["recommendations"]
-    assert [e["sequence"] for e in got["events"]] == list(range(1, len(got["events"]) + 1))
-    with connect(svc.db_path) as c:
-        assert c.execute("SELECT COUNT(*) FROM events_agent WHERE run_id=? AND is_simulated=1",
-                         (res["run_id"],)).fetchone()[0] == len(res["events"])
-        assert c.execute("SELECT COUNT(*) FROM results_matching WHERE run_id=?", (res["run_id"],)).fetchone()[0] == len(res["recommendations"])
-
-
-def test_structured_errors_and_no_fabricated_results():
-    svc = new_service()
-    a = svc.analyze_project({"description": FILM})
-    assert _err(svc.run_match, a["project_id"]).code == "requirements_not_confirmed"
-    assert _err(svc.confirm_requirements, a["project_id"], {"requirements": [{"code": "made.up", "state": "confirmed"}]}).code == "unknown_service_code"
-    assert _err(svc.confirm_requirements, a["project_id"], {"requirements": [{"code": "production.film", "state": "done"}]}).code == "invalid_state"
+    a = svc.analyze_project({"description": "أحتاج متخصصاً مستقلاً للمونتاج فقط لفيلم وثائقي في الرياض."})
+    pid = a["project_id"]
+    assert _err(svc.run_match, pid).code == "requirements_not_confirmed"
+    assert _err(svc.confirm_requirements, pid, {"requirements": [{"code": "made.up", "state": "confirmed"}]}).code == "unknown_service_code"
+    assert _err(svc.confirm_requirements, pid, {"requirements": [{"code": "film.editing", "state": "done"}]}).code == "invalid_state"
+    assert _err(svc.confirm_requirements, pid, {"requirements": [{"code": "film.editing", "state": "confirmed"}],
+                                                "mode_matching": "level_service"}).code == "mode_not_user_selectable"
     assert _err(svc.analyze_project, {"description": ""}).status == 422
     assert _err(svc.analyze_project, {"description": "x" * 2001}).status == 422
-    assert _err(svc.analyze_project, {"description": FILM, "budget_sar": -5}).status == 422
+    assert _err(svc.analyze_project, {"description": "وصف", "budget_sar": -5}).status == 422
     assert _err(svc.run_match, "PRJ-NOPE").status == 404
     assert _err(svc.get_run, "RUN-NOPE").status == 404
+    assert _err(svc.run_match, "P-DOC-001").code == "legacy_service_code"   # old broad synthetic code
 
 
-def test_ambiguous_request_returns_question_and_blocks_match():
-    svc = new_service()
-    a = svc.analyze_project({"description": "أريد فيلماً"})
-    assert a["clarifying_question"] and a["mode_matching"] is None
-    confirm_all(svc, a["project_id"], a)
-    assert _err(svc.run_match, a["project_id"]).code == "mode_not_set"
+# ---------------------------------------------------------------- P0.2 the agent chooses the strategy
+ACTION = {"project_type": "action_film", "city": "Jeddah", "budget_sar": 100_000, "deadline_days": 60,
+          "start_in_days": 21, "delivery_preference": "unsure",
+          "requirements": explicit("film.production_management", "film.directing", "film.cinematography",
+                                   "film.location_sound", "film.editing")}
 
 
-def test_tool_failure_marks_run_failed_without_recommendations():
-    def factory(repo):
-        reg = build_registry(repo)
-        reg._tools["providers_search"] = lambda args: (_ for _ in ()).throw(ConnectionError("db down"))
-        return reg
-    from matching.agent_adapters import build_registry
-    svc = new_service(registry_factory=factory)
-    a = svc.analyze_project({"description": FILM})
-    confirm_all(svc, a["project_id"], a)
-    res = svc.run_match(a["project_id"])
-    assert res["status_run"] == "failed" and res["recommendations"] == []
-    assert any(e["event_type"] == "failed_tool" for e in res["events"])
+def test_agent_selects_project_level_for_integrated_scope_without_user_choice():
+    svc = new_service(ScriptedModel(ACTION), showcase=True)
+    proposal, result = analyze_confirm_match(svc)
+    assert proposal["user_delivery_preference"] is None and "mode_matching" not in proposal
+    assert result["mode_matching"] == "level_project"
+    assert result["strategy"]["strategy_source"] == "agent"
+    assert result["strategy"]["agent_selected_strategy"] == "project_level"
+    assert _tools(result)[0] == "select_matching_strategy"
+    assert result["status_run"] == "completed"
+    assert result["recommendations"][0]["provider_id"] == "DEMO-ACT-01"
+    assert result["recommendations"][0]["is_synthetic_demo"] is True
 
 
-def test_validator_rejects_tampered_results():
-    from backend.app.contracts.validators import validate_match_result
-    svc = new_service()
-    _, res = full_flow(svc, FILM)
-    assert validate_match_result(res, svc.repo) == []
-    bad = json.loads(json.dumps(res))
-    bad["recommendations"][0]["refs_evidence"] = ["PF-005B-01"]          # another provider's work
-    bad["recommendations"][0]["gap_service_codes"] = ["production.film"]
-    bad["recommendations"].append({**bad["recommendations"][0], "provider_id": "PROV-FAKE"})
-    errs = validate_match_result(bad, svc.repo)
-    assert any("not owned" in e for e in errs) and any("gaps" in e for e in errs) and any("never invent" in e for e in errs)
+def test_agent_selects_service_level_for_a_single_service():
+    svc = new_service(ScriptedModel({"project_type": "documentary", "city": "Riyadh",
+                                     "requirements": explicit("film.editing")}))
+    _, result = analyze_confirm_match(svc)
+    assert result["mode_matching"] == "level_service" and result["status_run"] == "completed"
+    assert result["recommendations"][0]["target_service_code"] == "film.editing"
+
+
+def test_agent_replans_to_service_level_when_no_integrated_evidence_exists():
+    heritage = {"project_type": "heritage_restoration", "city": "Riyadh",
+                "requirements": explicit("heritage.restoration", "heritage.conservation")}
+    svc = new_service(ScriptedModel(heritage), public=True)
+    _, result = analyze_confirm_match(svc)
+    assert result["strategy"]["strategies_tried"] == ["project_level", "service_level"]
+    assert result["strategy"]["replanned"] is True
+    assert "switch_strategy" in _tools(result) and set(_tools(result)) <= TOOLS
+    assert result["mode_matching"] == "level_service" and result["status_run"] == "completed"
+    targets = {r["target_service_code"] for r in result["recommendations"] if r["recommendation_type"] == "primary"}
+    assert targets == {"heritage.restoration", "heritage.conservation"}
+    for rec in result["recommendations"]:
+        assert rec["is_synthetic_demo"] is False and rec["data_source"] == "public_source"
+        assert rec["verification"] == "self_reported" and rec["source_url"].startswith("https://")
+        assert rec["constraint_checks"]["budget"]["status"] == "unknown"
+        assert rec["constraint_checks"]["availability"]["status"] == "unknown"
+        assert rec["constraint_values"]["price_status"] == "quote_required"
+        assert rec["provider_id"] != "PUB-KCG"          # its works list no service codes: not evidence
+
+
+def test_explicit_user_preference_is_binding_and_not_overridden():
+    heritage = {"project_type": "heritage_restoration", "city": "Riyadh", "delivery_preference": "end_to_end",
+                "requirements": explicit("heritage.restoration", "heritage.conservation")}
+    svc = new_service(ScriptedModel(heritage), public=True)
+    proposal, result = analyze_confirm_match(svc)
+    assert proposal["user_delivery_preference"] == "end_to_end"
+    assert result["strategy"]["strategy_source"] == "user_preference"
+    assert result["strategy"]["strategies_tried"] == ["project_level"]
+    assert "switch_strategy" not in _tools(result) and "select_matching_strategy" not in _tools(result)
+    assert result["status_run"] == "no_suitable_match" and result["recommendations"] == []
+    assert result["stop_reason_ar"]
+
+
+def test_public_exhibition_uses_explicit_type_equivalence_and_shows_alternative():
+    exhibition = {"project_type": "exhibition", "city": "Riyadh",
+                  "requirements": explicit("exhibition.spatial_design", "exhibition.fabrication")}
+    svc = new_service(ScriptedModel(exhibition), public=True)
+    _, result = analyze_confirm_match(svc)
+    assert result["mode_matching"] == "level_project" and result["status_run"] == "completed"
+    ids = {r["provider_id"]: r["recommendation_type"] for r in result["recommendations"]}
+    assert set(ids) <= {"PUB-PRIMIA", "PUB-DEEP"} and list(ids.values()).count("primary") == 1
+    for rec in result["recommendations"]:
+        assert rec["portfolio_evidence"] and all(w["source_url"] for w in rec["portfolio_evidence"])
+
+
+def test_known_failed_constraint_never_appears_in_a_primary():
+    svc = new_service(ScriptedModel(dict(ACTION, budget_sar=25_000)), showcase=True)
+    _, result = analyze_confirm_match(svc)
+    # Every integrated provider's recorded minimum exceeds the budget, so project level has no
+    # eligible primary; the agent re-plans to service level (the total budget is not split per service).
+    assert result["strategy"]["strategies_tried"] == ["project_level", "service_level"]
+    assert result["mode_matching"] == "level_service"
+    for rec in result["recommendations"]:
+        if rec["recommendation_type"] == "primary":
+            assert all(check["status"] != "failed" for check in rec["constraint_checks"].values())
+
+
+def test_no_candidates_returns_clear_empty_result():
+    music = {"project_type": "music_production", "city": "Riyadh",
+             "requirements": explicit("music.recording")}
+    svc = new_service(ScriptedModel(music), public=True)       # Brovah lists no works -> no evidence
+    _, result = analyze_confirm_match(svc)
+    assert result["status_run"] == "no_suitable_match" and result["recommendations"] == []
+    assert result["is_synthetic_demo"] is False
+
+
+def test_run_is_persisted_and_readable_with_strategy():
+    svc = new_service(ScriptedModel(ACTION), showcase=True)
+    _, result = analyze_confirm_match(svc)
+    got = svc.get_run(result["run_id"])["result"]
+    assert got["recommendations"] == result["recommendations"]
+    assert got["strategy"] == result["strategy"]
+    assert got["contract_version"] == "1.2-proposed"
+    assert [e["sequence"] for e in got["events"]] == list(range(1, len(got["events"]) + 1))

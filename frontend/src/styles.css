@@ -283,3 +283,13 @@ details[open] summary svg { transform: rotate(180deg); }
 }
 
 @media (max-width: 430px) { .checks { grid-template-columns: 1fr; } }
+
+/* Agent-selected strategy note (replaces the old user-facing mode switch). */
+.strategy-note { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 18px; padding: 14px; border-radius: 16px; background: var(--teal-soft); color: var(--teal); line-height: 1.6; }
+.strategy-note svg { flex: none; margin-top: 4px; }
+.strategy-note p { margin: 0; }
+/* Per-record data provenance on result cards. */
+.source-badge { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; font-size: .88rem; line-height: 1.55; }
+.source-badge.synthetic { background: var(--accent-soft); color: var(--accent-dark); }
+.source-badge.public { background: var(--teal-soft); color: var(--teal); }
+.source-badge a { color: inherit; font-weight: 700; display: inline-flex; gap: 3px; align-items: center; }

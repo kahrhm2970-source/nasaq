@@ -1,0 +1,47 @@
+# سجل التغييرات
+
+## [mvp-handoff-p0] — 2026-12-07
+
+تهيئة المشروع للتسليم إلى صندوق التنمية الثقافي وفق بنود P0 في وثيقة السياق الهندسي. مراجعة الحالة السابقة في [docs/AUDIT_2026-12-07.md](docs/AUDIT_2026-12-07.md).
+
+### P0.1 لا بديل صامت
+
+- أُزيل مسار القواعد (`agent/analyzer.py` و`policy.py` و`runtime.py` و`stub_tools.py` و`tool_registry.py` و`prompts.py` و`run_demo.py`، و`matching/agent_adapters.py` و`run_demo.py`، و`backend/app/contracts/validators.py`) مع اختباراته.
+- غياب المفتاح يعيد `503 agent_not_configured`، وفشل التحليل `502 agent_analysis_failed` دون نص خام. فشل المطابقة يُحفظ تشغيلًا `failed`. معالج عام يعيد `500 internal_error` دون traceback.
+- مهلة قابلة للضبط `OPENAI_TIMEOUT_SECONDS` وإعادة محاولة محدودة `OPENAI_MAX_RETRIES` للأخطاء العابرة فقط.
+- `GET /api/health` يعرض جاهزية الوكيل.
+
+### P0.2 الوكيل يختار الاستراتيجية
+
+- أداتان جديدتان: `select_matching_strategy` و`switch_strategy`. إعادة تخطيط واحدة كحد أقصى، فقط دون تفضيل صريح من المستخدم.
+- `user_delivery_preference` لا يُضبط إلا إن صرّح به المستخدم، وعندها يكون ملزمًا. `mode_matching` لم يعد مدخلًا (`422 mode_not_user_selectable`).
+- كائن `strategy` في النتيجة، و`contract_version: "1.2-proposed"`.
+- الواجهة: أُزيل زر اختيار المسار، وأضيفت بطاقة استراتيجية الوكيل، وتسمية "الأقرب لخدمة X"، وحالة فشل مع زر إعادة المحاولة.
+
+### P0.3 كتالوج ومصدر موحدان
+
+- `data/catalog/services.json` مصدر وحيد (24 معتمدًا + 7 مقترحة + 2 قديمة موسومة) عبر `nasaq_contract/catalog.py` و`GET /api/catalog`. الواجهة لم تعد تحمل قائمة ثابتة.
+- `is_synthetic_demo` و`source_kind` و`source_url` و`verification` لكل مزود وعمل وترشيح، وشارة المصدر في الواجهة.
+- التحليل لم يعد يضيف أكواد خدمات إلى القاعدة.
+
+### P0.4 المخطط والبيانات
+
+- مخطط v2: `provider_type` و`price_status` و`availability_status` وحقول المصدر، و`scope_ar` للأعمال، و`delivery = unknown`، وجدول `schema_meta`. ترحيل إضافي آمن لقواعد v1.
+- `data/public_sources/nasaq_data_v1/` (12 مزودًا و17 عملًا) مع `public_import.py` الذي يفحص الحزمة قبل الاستيراد.
+- أمر موحد: `python -m backend.app.db.seed [--reset] [--dataset synthetic|public|all] [--validate-only]`.
+
+### P0.5 محرك المطابقة
+
+- تكافؤ صريح لأنواع المشاريع (`PROJECT_TYPE_EQUIVALENTS`).
+- سياسة `general_v1` للقطاعات خارج الفيلم والمعرض بدل استخدام `documentary_v1` لكل شيء.
+- الأعمال بلا أكواد خدمات لا تُعد دليلًا.
+
+### P0.6 التوثيق والتشغيل
+
+- README جديد، و`docs/ARCHITECTURE.md`، و`docs/DATA_CONTRACT.md`، و`docs/TEST_RESULTS.md`، و`docs/LIMITATIONS_AND_ROADMAP.md`، و`DEMO.md`.
+- `.env.example` بكل المتغيرات دون قيم سرية. `Dockerfile` ينسخ `data/` ويشغّل البذر قبل الخادم (البناء لم يُجرَّب).
+- اختبارات معاد كتابتها لسيناريوهات P0: 123 اختبارًا ناجحًا و681 اختبارًا فرعيًا، دون مفتاح.
+
+### غير منفذ في هذه الجولة
+
+اختبار الوكيل الحي، وJSON Schema رسمي، وبناء Docker ونشره، واختبارات الواجهة الآلية. التفاصيل في [docs/LIMITATIONS_AND_ROADMAP.md](docs/LIMITATIONS_AND_ROADMAP.md).

@@ -6,24 +6,44 @@ from .repository import active_service_codes
 
 SEARCH_MODES = ("tag_only", "portfolio_and_capabilities")
 
+# Explicit, reviewable equivalences between project-type labels used by different sources.
+# A work of another sector is NEVER treated as matching evidence automatically.
+PROJECT_TYPE_EQUIVALENTS = {
+    "exhibition": {"museum_exhibition"},
+    "museum_exhibition": {"exhibition"},
+    "film": {"short_film", "feature_film"},
+    "short_film": {"film"},
+    "feature_film": {"film"},
+}
+
+
+def related_project_types(project_type) -> set:
+    if not project_type:
+        return set()
+    return {project_type} | PROJECT_TYPE_EQUIVALENTS.get(project_type, set())
+
 
 def resolve_filters(repo, filters: dict) -> dict:
     project = repo.get_project(filters["project_id"]) if filters.get("project_id") else {}
     level = filters.get("level") or project.get("mode_matching")
     if level not in ("level_project", "level_service"):
         raise ValueError("level must be level_project or level_service")
+    tags = set(filters.get("tags") or project.get("tags_type_project", []))
     return {
         "project": project,
         "level": level,
         "service_codes": list(filters.get("service_codes") or active_service_codes(project)),
         "project_type": filters.get("project_type") or project.get("project_type"),
-        "tags": list(filters.get("tags") or project.get("tags_type_project", [])),
+        "tags": sorted(set().union(*(related_project_types(tag) for tag in tags)) if tags else set()),
     }
 
 
 def matching_portfolio(repo, provider_id: str, project_type: str, codes) -> list:
+    """Owned works of the same (or explicitly equivalent) project type that list a required code.
+    Works without service codes never qualify as evidence."""
+    types = related_project_types(project_type)
     return [e for e in repo.portfolio_for(provider_id)
-            if e["project_type"] == project_type and set(e["services"]) & set(codes)]
+            if e["project_type"] in types and set(e["services"]) & set(codes)]
 
 
 def search_providers_impl(repo, filters: dict, search_mode: str) -> list:

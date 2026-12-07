@@ -1,8 +1,10 @@
 """Fixed, inspectable ranking policy. Technical fit is separate from price/availability.
 
-Weights are DESIGN ASSUMPTIONS for testing, not market-proven criteria.
-  documentary_v1 (from the guide): coverage .35 / portfolio .30 / delivery .25 / city .10
-  exhibition_v1: coverage .40 / portfolio .25 / delivery .25 / city .10   (our assumption)
+Weights are DESIGN ASSUMPTIONS for testing, not market-proven criteria. The agent cannot change them;
+policy_for() picks the policy from the project type only.
+  documentary_v1 (from the guide): coverage .35 / portfolio .30 / delivery .25 / city .10  — film family
+  exhibition_v1: coverage .40 / portfolio .25 / delivery .25 / city .10   (our assumption) — exhibition family
+  general_v1:    coverage .40 / portfolio .30 / delivery .20 / city .10   (our assumption) — other supported sectors
 
 Components (each 0..1):
   coverage  = |services provider declares ∩ required| / |required|
@@ -10,9 +12,10 @@ Components (each 0..1):
   delivery  = level_project only: 1.0 if an owned same-type entry shows end_to_end delivery of ALL
               required services; 0.5 if declared end_to_end and covers all but no such evidence; else 0
   city      = 1.0 base city matches, 0.5 declared coverage only, else 0
-level_service uses `delivery` to prefer the provider model requested by the user.
+level_service uses `delivery` to prefer providers registered as specialists for a single service.
 Primary eligibility requires no failed constraint, full coverage, and relevant portfolio evidence.
 Project-level matching additionally requires integrated delivery evidence.
+The score is a weighted design score, NOT a probability or a scientific confidence.
 """
 from __future__ import annotations
 
@@ -25,7 +28,18 @@ CRITERIA_LABELS = {"coverage": "تغطية الخدمات المعتمدة", "po
 POLICIES = {
     "documentary_v1": {"coverage": 0.35, "portfolio": 0.30, "delivery": 0.25, "city": 0.10},
     "exhibition_v1": {"coverage": 0.40, "portfolio": 0.25, "delivery": 0.25, "city": 0.10},
+    "general_v1": {"coverage": 0.40, "portfolio": 0.30, "delivery": 0.20, "city": 0.10},
 }
+FILM_TYPES = {"documentary", "film", "action_film", "short_film", "feature_film"}
+EXHIBITION_TYPES = {"exhibition", "museum_exhibition"}
+
+
+def policy_for(project_type) -> str:
+    if project_type in FILM_TYPES:
+        return "documentary_v1"
+    if project_type in EXHIBITION_TYPES:
+        return "exhibition_v1"
+    return "general_v1"
 
 
 def evaluate_provider(repo, provider: dict, project: dict, required: list, level: str,
@@ -59,8 +73,8 @@ def evaluate_provider(repo, provider: dict, project: dict, required: list, level
 
     if level == "level_service":
         delivery_note = {
-            "specialist": "مسجّل كمختص وفق طريقة التنفيذ المطلوبة.",
-            "end_to_end": "مسجّل كجهة متكاملة. طريقة التنفيذ المختارة تفضّل المختصين.",
+            "specialist": "مسجّل كمختص في الخدمة، وهذا يناسب المطابقة على مستوى الخدمة.",
+            "end_to_end": "مسجّل كجهة متكاملة. المطابقة على مستوى الخدمة تمنح المختص نقاطًا أعلى في هذا المعيار.",
         }.get(provider["model_delivery"], "طريقة تنفيذ المزوّد غير مسجّلة.")
     else:
         delivery_note = "أثبت سجل أعماله تنفيذ النطاق متكاملًا." if delivery == 1 else "الدليل على التنفيذ المتكامل غير مكتمل."

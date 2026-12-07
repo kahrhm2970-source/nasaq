@@ -1,0 +1,212 @@
+[
+  {
+    "id": "PUB-SABBAR-W01",
+    "provider_id": "PUB-SABBAR",
+    "title_ar": "يوم التأسيس – رياض آرت",
+    "sector": "film",
+    "project_type": "short_film",
+    "service_codes": [],
+    "scope_ar": "فيلم قصير مدرج في الأعمال لعام 2025؛ نطاق الخدمات التفصيلي غير منشور.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-SABBAR-W02",
+    "provider_id": "PUB-SABBAR",
+    "title_ar": "فيلم جائزة التميز – مدن",
+    "sector": "film",
+    "project_type": "documentary",
+    "service_codes": [],
+    "scope_ar": "فيلم وثائقي مدرج لعام 2025؛ لا توجد تفاصيل عن الخدمات المنفذة.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-INNOV-W01",
+    "provider_id": "PUB-INNOV",
+    "title_ar": "همة طويق",
+    "sector": "film",
+    "project_type": "documentary",
+    "service_codes": [],
+    "scope_ar": "تذكر الشركة إنشاء وإنتاج الفيلم؛ تفاصيل الأدوار غير منشورة.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-INNOV-W02",
+    "provider_id": "PUB-INNOV",
+    "title_ar": "الطريق إلى السعودية",
+    "sector": "film",
+    "project_type": "documentary",
+    "service_codes": [],
+    "scope_ar": "تذكر إنتاج ستة أفلام وثائقية كاملة.",
+    "delivered_end_to_end": true,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-INNOV-W03",
+    "provider_id": "PUB-INNOV",
+    "title_ar": "تاريخ التغيير",
+    "sector": "film",
+    "project_type": "documentary",
+    "service_codes": [],
+    "scope_ar": "فيلم وثائقي تاريخي مدرج.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-HEKAYA-W01",
+    "provider_id": "PUB-HEKAYA",
+    "title_ar": "Heart of a Warrior",
+    "sector": "film",
+    "project_type": "documentary",
+    "service_codes": [],
+    "scope_ar": "فيلم وثائقي مدرج سنة 2022.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-HEKAYA-W02",
+    "provider_id": "PUB-HEKAYA",
+    "title_ar": "Yesterday After Tomorrow",
+    "sector": "film",
+    "project_type": "feature_film",
+    "service_codes": [],
+    "scope_ar": "فيلم روائي مدرج سنة 2024.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-PRIMIA-W01",
+    "provider_id": "PUB-PRIMIA",
+    "title_ar": "الهجرة – على خطى الرسول",
+    "sector": "exhibition",
+    "project_type": "museum_exhibition",
+    "service_codes": [
+      "exhibition.spatial_design",
+      "exhibition.fabrication"
+    ],
+    "scope_ar": "معرض متحفي مدرج؛ نطاق التصميم والتصنيع تدعمه إفادة الشركة العامة عن جميع الأعمال.",
+    "delivered_end_to_end": true,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-PRIMIA-W02",
+    "provider_id": "PUB-PRIMIA",
+    "title_ar": "معرض أرامكو الدائم في الملعب",
+    "sector": "exhibition",
+    "project_type": "museum_exhibition",
+    "service_codes": [
+      "exhibition.spatial_design",
+      "exhibition.fabrication"
+    ],
+    "scope_ar": "معرض دائم مدرج ضمن الأعمال المنفذة داخليًا.",
+    "delivered_end_to_end": true,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-SARNER-W01",
+    "provider_id": "PUB-SARNER",
+    "title_ar": "واحة الملك سلمان للعلوم",
+    "sector": "exhibition",
+    "project_type": "museum_exhibition",
+    "service_codes": [
+      "exhibition.spatial_design",
+      "exhibition.lighting",
+      "exhibition.interactive_media",
+      "exhibition.installation"
+    ],
+    "scope_ar": "مصمم واستشاري رئيسي؛ تشمل قائمة النطاق تصميم الإضاءة والتقنيات التفاعلية والتركيب التقني.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-HAKAYA-W01",
+    "provider_id": "PUB-HAKAYA",
+    "title_ar": "معرض عبد الحليم حافظ",
+    "sector": "exhibition",
+    "project_type": "exhibition",
+    "service_codes": [
+      "exhibition.interactive_media"
+    ],
+    "scope_ar": "تذكر صفحة العمل تركيب شاشات تفاعلية وهولوغرام في المعرض.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-DEEP-W01",
+    "provider_id": "PUB-DEEP",
+    "title_ar": "جناح Massimo في معرض جودة العمارة الصحية",
+    "sector": "exhibition",
+    "project_type": "exhibition",
+    "service_codes": [
+      "exhibition.spatial_design"
+    ],
+    "scope_ar": "تذكر الشركة التصميم والتنفيذ؛ تفاصيل التصنيع غير محددة.",
+    "delivered_end_to_end": true,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-DEEP-W02",
+    "provider_id": "PUB-DEEP",
+    "title_ar": "جناح الجزيرة تكافل",
+    "sector": "exhibition",
+    "project_type": "exhibition",
+    "service_codes": [
+      "exhibition.spatial_design",
+      "exhibition.fabrication"
+    ],
+    "scope_ar": "تصميم وبناء الجناح، نوفمبر 2025.",
+    "delivered_end_to_end": true,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-FSA-W01",
+    "provider_id": "PUB-FSA",
+    "title_ar": "مشروع تطوير الطريف بالدرعية",
+    "sector": "heritage",
+    "project_type": "heritage_restoration",
+    "service_codes": [
+      "heritage.restoration",
+      "heritage.conservation"
+    ],
+    "scope_ar": "يشمل نطاق العقد ترميم وصون المباني والمناطق المرتبطة.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-FSA-W02",
+    "provider_id": "PUB-FSA",
+    "title_ar": "ترميم حي الدحو",
+    "sector": "heritage",
+    "project_type": "heritage_restoration",
+    "service_codes": [
+      "heritage.restoration"
+    ],
+    "scope_ar": "مشروع معلن لإعادة بناء وترميم وحفظ المنطقة التاريخية.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-KCG-W01",
+    "provider_id": "PUB-KCG",
+    "title_ar": "بيت الشربتلي",
+    "sector": "heritage",
+    "project_type": "heritage_restoration",
+    "service_codes": [],
+    "scope_ar": "مدرج في محفظة أعمال الترميم.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-KCG-W02",
+    "provider_id": "PUB-KCG",
+    "title_ar": "قصر قريش",
+    "sector": "heritage",
+    "project_type": "heritage_restoration",
+    "service_codes": [],
+    "scope_ar": "مدرج في محفظة أعمال الترميم.",
+    "delivered_end_to_end": false,
+    "is_synthetic_demo": false
+  }
+]

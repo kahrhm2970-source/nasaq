@@ -1,0 +1,46 @@
+{
+  "catalog_version": "1.2-proposed",
+  "note_ar": "المصدر الوحيد لأكواد الخدمات. الأكواد approved مستخرجة من دليل البيانات v1.1 (24 كودًا). الأكواد proposed_extension مقترحة في دفعة المصادر العامة 2026-12-07 وتحتاج اعتماد الفريق قبل اعتبارها جزءًا من العقد.",
+  "legacy_aliases": {
+    "editing.film": "film.editing",
+    "scriptwriting.film": "film.scriptwriting",
+    "exhibition.design": "exhibition.spatial_design"
+  },
+  "legacy_synthetic_codes": {
+    "production.film": "إنتاج فيلم (كود عام في البيانات الاصطناعية القديمة فقط)",
+    "exhibition.production": "تنفيذ معرض (كود عام في البيانات الاصطناعية القديمة فقط)"
+  },
+  "services": [
+    {"code": "film.scriptwriting", "name_ar": "كتابة السيناريو", "sector": "film", "status": "approved"},
+    {"code": "film.production_management", "name_ar": "إدارة الإنتاج", "sector": "film", "status": "approved"},
+    {"code": "film.directing", "name_ar": "الإخراج", "sector": "film", "status": "approved"},
+    {"code": "film.cinematography", "name_ar": "التصوير السينمائي", "sector": "film", "status": "approved"},
+    {"code": "film.location_sound", "name_ar": "تسجيل الصوت الميداني", "sector": "film", "status": "approved"},
+    {"code": "film.editing", "name_ar": "المونتاج", "sector": "film", "status": "approved"},
+    {"code": "film.color_grading", "name_ar": "تصحيح الألوان", "sector": "film", "status": "approved"},
+    {"code": "film.sound_post", "name_ar": "معالجة الصوت النهائية", "sector": "film", "status": "approved"},
+    {"code": "film.music_composition", "name_ar": "تأليف موسيقى", "sector": "film", "status": "approved"},
+    {"code": "film.subtitling", "name_ar": "الترجمة النصية", "sector": "film", "status": "approved"},
+    {"code": "film.motion_graphics", "name_ar": "موشن جرافيك", "sector": "film", "status": "approved"},
+    {"code": "film.production_logistics", "name_ar": "لوجستيات الإنتاج", "sector": "film", "status": "approved"},
+    {"code": "exhibition.spatial_design", "name_ar": "تصميم مساحات المعرض", "sector": "exhibition", "status": "approved"},
+    {"code": "exhibition.curatorial", "name_ar": "تنسيق المحتوى المعروضي", "sector": "exhibition", "status": "approved"},
+    {"code": "exhibition.fabrication", "name_ar": "تصنيع وتجهيز وحدات العرض", "sector": "exhibition", "status": "approved"},
+    {"code": "exhibition.installation", "name_ar": "تركيب التجهيزات", "sector": "exhibition", "status": "approved"},
+    {"code": "exhibition.lighting", "name_ar": "إضاءة المعرض", "sector": "exhibition", "status": "approved"},
+    {"code": "exhibition.transport", "name_ar": "نقل التجهيزات", "sector": "exhibition", "status": "approved"},
+    {"code": "exhibition.wayfinding", "name_ar": "لوحات التوجيه", "sector": "exhibition", "status": "approved"},
+    {"code": "exhibition.interactive_media", "name_ar": "وسائط تفاعلية", "sector": "exhibition", "status": "approved"},
+    {"code": "exhibition.exhibit_mounting", "name_ar": "تثبيت المعروضات", "sector": "exhibition", "status": "approved"},
+    {"code": "exhibition.conservation_support", "name_ar": "دعم حفظ القطع", "sector": "exhibition", "status": "approved"},
+    {"code": "exhibition.graphic_production", "name_ar": "إنتاج المواد الرسومية", "sector": "exhibition", "status": "approved"},
+    {"code": "exhibition.project_logistics", "name_ar": "لوجستيات تنفيذ المعرض", "sector": "exhibition", "status": "approved"},
+    {"code": "heritage.restoration", "name_ar": "ترميم المباني التراثية", "sector": "heritage", "status": "proposed_extension"},
+    {"code": "heritage.conservation", "name_ar": "صون المباني التراثية", "sector": "heritage", "status": "proposed_extension"},
+    {"code": "music.production", "name_ar": "إنتاج الموسيقى", "sector": "music", "status": "proposed_extension"},
+    {"code": "music.recording", "name_ar": "التسجيل الموسيقي", "sector": "music", "status": "proposed_extension"},
+    {"code": "music.mixing_mastering", "name_ar": "المزج والإتقان الصوتي", "sector": "music", "status": "proposed_extension"},
+    {"code": "theatre.scenic_design", "name_ar": "تصميم المناظر المسرحية", "sector": "theatre", "status": "proposed_extension"},
+    {"code": "theatre.scenic_fabrication", "name_ar": "تصنيع المناظر المسرحية", "sector": "theatre", "status": "proposed_extension"}
+  ]
+}

@@ -5,8 +5,14 @@ router = APIRouter(prefix="/api")
 
 
 @router.get("/health")
-def health():
-    return {"status": "ok"}
+def health(request: Request):
+    # Readiness only: never exposes the key or the model configuration details.
+    return {"status": "ok", "agent": request.app.state.service.agent_status()}
+
+
+@router.get("/catalog")
+def catalog(request: Request):
+    return request.app.state.service.catalog()
 
 
 @router.post("/projects/analyze", status_code=201)

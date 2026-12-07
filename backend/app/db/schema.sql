@@ -1,10 +1,19 @@
--- CulturaMatch demo schema (SQLite). Derived from the JSON demo data; NOT for real user data.
--- Tables follow Backend guide section 3. Fit scores live ONLY in results_matching (never on providers).
+-- Nasaq review schema (SQLite). For synthetic fixtures and reviewed public-source records only;
+-- NOT for real user or personal data. Fit scores live ONLY in results_matching (never on providers).
+-- Schema version 2: canonical catalog status, per-record provenance, user preference vs agent strategy.
 PRAGMA foreign_keys = ON;
+
+CREATE TABLE schema_meta (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
 
 CREATE TABLE services (
   code TEXT PRIMARY KEY,
-  label_ar TEXT NOT NULL
+  label_ar TEXT NOT NULL,
+  sector TEXT,
+  status TEXT NOT NULL DEFAULT 'approved'
+    CHECK (status IN ('approved','proposed_extension','legacy_synthetic'))
 );
 
 CREATE TABLE projects (
@@ -18,6 +27,9 @@ CREATE TABLE projects (
   start_in_days INTEGER CHECK (start_in_days IS NULL OR start_in_days >= 0),
   start_month TEXT,                                       -- Gregorian YYYY-MM when no day was specified
   mode_matching TEXT CHECK (mode_matching IS NULL OR mode_matching IN ('level_project','level_service')),
+                                                          -- legacy fixture field; the agent now records the actual mode per run
+  user_delivery_preference TEXT CHECK (user_delivery_preference IS NULL
+    OR user_delivery_preference IN ('end_to_end','specialists')),  -- only when the user stated it
   created_at TEXT NOT NULL
 );
 
@@ -34,12 +46,20 @@ CREATE TABLE requirements_project (
 CREATE TABLE providers (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
-  city TEXT,
+  city TEXT,                                              -- NULL = not established by the source
   model_delivery TEXT NOT NULL CHECK (model_delivery IN ('end_to_end','specialist','unknown')),
   price_min_sar REAL,                                     -- NULL = unknown
   available_from_days INTEGER,                            -- NULL = unknown
   lead_time_days INTEGER,                                 -- NULL = unknown
-  tags_json TEXT NOT NULL DEFAULT '[]'                    -- JSON list (team addition: provider tags)
+  tags_json TEXT NOT NULL DEFAULT '[]',                   -- JSON list of project-type tags
+  provider_type TEXT CHECK (provider_type IS NULL OR provider_type IN ('company','freelancer')),
+  price_status TEXT,                                      -- e.g. quote_required; NULL = not recorded
+  availability_status TEXT,                               -- e.g. unknown; NULL = not recorded
+  is_synthetic_demo INTEGER NOT NULL DEFAULT 1,
+  source_kind TEXT NOT NULL DEFAULT 'synthetic_fixture'
+    CHECK (source_kind IN ('synthetic_fixture','public_source')),
+  source_url TEXT,
+  verification TEXT                                       -- e.g. self_reported; never "verified" without evidence
 );
 
 CREATE TABLE services_provider (
@@ -65,8 +85,12 @@ CREATE TABLE projects_portfolio (
   provider_id TEXT NOT NULL REFERENCES providers(id) ON DELETE CASCADE,
   title TEXT NOT NULL,
   project_type TEXT NOT NULL,
-  delivery TEXT NOT NULL,
-  year INTEGER
+  delivery TEXT NOT NULL,                                 -- end_to_end | specialist | unknown (not proven)
+  year INTEGER,
+  scope_ar TEXT,
+  is_synthetic_demo INTEGER NOT NULL DEFAULT 1,
+  source_url TEXT,
+  verification TEXT
 );
 
 CREATE TABLE services_portfolio (
@@ -80,12 +104,12 @@ CREATE TABLE runs_matching (
   project_id TEXT NOT NULL REFERENCES projects(id),
   status_run TEXT NOT NULL CHECK (status_run IN
     ('running','completed','partial_results','no_suitable_match','needs_input','failed')),
-  mode_matching TEXT,
+  mode_matching TEXT,                                     -- actual mode used by the agent (NULL if none was reached)
   started_at TEXT NOT NULL,
   finished_at TEXT,
   stop_reason_ar TEXT,
   is_simulated INTEGER NOT NULL DEFAULT 0,
-  summary_json TEXT,                                      -- confirmed requirements + notes snapshot
+  summary_json TEXT,                                      -- confirmed requirements, strategy, data flags
   error_json TEXT
 );
 

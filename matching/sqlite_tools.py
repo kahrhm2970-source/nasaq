@@ -11,19 +11,12 @@ from backend.app.db.sqlite_repository import SqliteRepository
 
 from . import tools
 from .filtering import check_constraints, has_failed
-from .ranking import POLICIES
+from .ranking import policy_for
 
 SearchMode = Literal["tag_only", "portfolio_and_capabilities"]
 MatchingMode = Literal["project_level", "service_level"]
 ENGINE_MODES = {"project_level": "level_project", "service_level": "level_service"}
-
-# The older demo fixture uses these names for the same individual services.
-# Its broad production code does not establish cinematography or sound.
-ALIASES = {
-    "editing.film": "film.editing",
-    "scriptwriting.film": "film.scriptwriting",
-    "exhibition.design": "exhibition.spatial_design",
-}
+# Legacy alias codes are canonicalized once, at seed/migration time (nasaq_contract.catalog).
 
 
 class ReadOnlyRepository(SqliteRepository):
@@ -46,17 +39,6 @@ class ProjectRepository(ReadOnlyRepository):
         if self.project["id"] != project_id:
             raise KeyError(project_id)
         return self.project
-
-    def _provider(self, row: dict) -> dict:
-        provider = super()._provider(row)
-        provider["services"] = [ALIASES.get(code, code) for code in provider["services"]]
-        return provider
-
-    def portfolio_for(self, provider_id: str) -> list[dict]:
-        entries = super().portfolio_for(provider_id)
-        for entry in entries:
-            entry["services"] = [ALIASES.get(code, code) for code in entry["services"]]
-        return entries
 
 
 def constraint_context(project: dict) -> dict:
@@ -83,11 +65,10 @@ class MatchingTools:
         return tools.inspect_provider(provider_id, repo=self._repo({}))
 
     def rank_candidates(self, project: dict, candidate_ids: list[str]) -> list[dict]:
-        policy = f"{project['project_type']}_v1"
         repo = self._repo(project)
         profiles = {provider_id: repo.get_provider(provider_id) for provider_id in set(candidate_ids)}
         rows = tools.rank_candidates(project["id"], sorted(profiles),
-                                     policy if policy in POLICIES else "documentary_v1", repo=repo)
+                                     policy_for(project["project_type"]), repo=repo)
         rows = [row for row in rows if not has_failed(row["constraint_checks"])]
 
         def order(row):

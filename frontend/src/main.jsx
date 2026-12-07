@@ -14,40 +14,16 @@ import './styles.css'
 import * as api from './api.js'
 import { activityCopy } from './activity.js'
 import { projectExamples } from './examples.js'
-const modes = { level_project: 'جهة واحدة', level_service: 'متخصصون' }
-const projectTypes = { documentary: 'فيلم وثائقي', action_film: 'فيلم أكشن', film: 'فيلم', exhibition: 'معرض ثقافي' }
-const cities = { Riyadh: 'الرياض', Jeddah: 'جدة', Dammam: 'الدمام', Khobar: 'الخبر' }
-const services = {
-  'production.film': 'إنتاج الأفلام',
-  'editing.film': 'مونتاج الفيلم',
-  'film.editing': 'مونتاج الفيلم',
-  'scriptwriting.film': 'كتابة السيناريو',
-  'film.scriptwriting': 'كتابة السيناريو',
-  'film.cinematography': 'التصوير السينمائي',
-  'film.location_sound': 'الصوت الميداني',
-  'film.sound_post': 'معالجة الصوت',
-  'film.color_grading': 'تصحيح الألوان',
-  'film.music_composition': 'تأليف الموسيقى',
-  'film.subtitling': 'الترجمة النصية',
-  'film.motion_graphics': 'الرسوم المتحركة',
-  'film.directing': 'الإخراج',
-  'film.production_management': 'إدارة الإنتاج',
-  'film.production_logistics': 'لوجستيات الإنتاج',
-  'exhibition.design': 'تصميم المعرض',
-  'exhibition.spatial_design': 'تصميم مساحة المعرض',
-  'exhibition.production': 'تجهيز المعرض',
-  'exhibition.fabrication': 'تصنيع وتجهيز وحدات العرض',
-  'exhibition.installation': 'التركيب',
-  'exhibition.lighting': 'الإضاءة',
-  'exhibition.curatorial': 'تنسيق المحتوى المعروضي',
-  'exhibition.transport': 'نقل التجهيزات',
-  'exhibition.wayfinding': 'لوحات التوجيه',
-  'exhibition.interactive_media': 'وسائط تفاعلية',
-  'exhibition.exhibit_mounting': 'تثبيت المعروضات',
-  'exhibition.conservation_support': 'دعم حفظ القطع',
-  'exhibition.graphic_production': 'إنتاج المواد الرسومية',
-  'exhibition.project_logistics': 'لوجستيات تنفيذ المعرض',
+// Matching level actually used by the agent for the returned evidence (never chosen by the user).
+const modes = { level_project: 'على مستوى المشروع (جهة واحدة)', level_service: 'على مستوى الخدمات (خيار لكل خدمة)' }
+const projectTypes = {
+  documentary: 'فيلم وثائقي', action_film: 'فيلم أكشن', film: 'فيلم', exhibition: 'معرض ثقافي',
+  museum_exhibition: 'معرض متحفي', heritage_restoration: 'ترميم تراثي', music_production: 'إنتاج موسيقي',
+  theatre_production: 'إنتاج مسرحي',
 }
+const cities = { Riyadh: 'الرياض', Jeddah: 'جدة', Dammam: 'الدمام', Khobar: 'الخبر' }
+// Service labels come from GET /api/catalog (data/catalog/services.json): one source of truth.
+let services = {}
 const constraintLabels = { city: 'الموقع', budget: 'الميزانية', deadline: 'المهلة', availability: 'التوفّر' }
 const constraintStatuses = {
   budget: { met: 'يحتاج عرض سعر', unknown: 'يحتاج عرض سعر', failed: 'يتجاوز الميزانية' },
@@ -201,20 +177,18 @@ function RequirementGroup({ title, description, icon: Icon, rows, selected, togg
   )
 }
 
-function ModeSwitch({ mode, choose, disabled }) {
+const preferenceLabels = {
+  end_to_end: 'ذكرت في وصفك أنك تريد جهة واحدة تتولى النطاق كاملًا، وسيلتزم الوكيل بذلك.',
+  specialists: 'ذكرت في وصفك أنك تريد متخصصين مستقلين، وسيلتزم الوكيل بذلك.',
+}
+
+function StrategyNote({ preference }) {
   return (
-    <fieldset className="mode-field" disabled={disabled}>
-      <legend>طريقة التنفيذ</legend>
-      <div className="mode-switch">
-        {Object.entries(modes).map(([value, label]) => (
-          <label className={mode === value ? 'active' : ''} key={value}>
-            <input type="radio" name="mode" value={value} checked={mode === value} onChange={() => choose(value)} />
-            {value === 'level_project' ? <Building2 size={17} /> : <UserRound size={17} />}
-            {label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
+    <div className="strategy-note">
+      {preference ? <UserRound size={17} aria-hidden="true" /> : <Building2 size={17} aria-hidden="true" />}
+      <p>{preferenceLabels[preference]
+        || 'سيختار الوكيل طريقة البحث المناسبة (جهة واحدة أو خيار لكل خدمة) وفق نطاق العمل والأدلة المتاحة، ويوضح سبب اختياره في النتائج.'}</p>
+    </div>
   )
 }
 
@@ -270,7 +244,7 @@ function ProjectContext({ proposal, projectType, setProjectType, busy }) {
   )
 }
 
-function Review({ proposal, selected, toggle, mode, choose, projectType, setProjectType, submit, busy }) {
+function Review({ proposal, selected, toggle, projectType, setProjectType, submit, busy }) {
   const selectable = proposal.requirements.filter(row => ['proposed', 'confirmed'].includes(row.state))
   const requested = selectable.filter(row => row.origin === 'explicit')
   const inferred = selectable.filter(row => row.origin === 'inferred')
@@ -312,9 +286,9 @@ function Review({ proposal, selected, toggle, mode, choose, projectType, setProj
           )}
         </div>
         <aside className="review-options">
-          <h2>إعدادات البحث</h2>
-          <ModeSwitch mode={mode} choose={choose} disabled={busy} />
-          <Action className="full-width" icon={busy ? LoaderCircle : ArrowLeft} disabled={busy || !selected.length || !mode || !projectType}>
+          <h2>طريقة البحث</h2>
+          <StrategyNote preference={proposal.user_delivery_preference} />
+          <Action className="full-width" icon={busy ? LoaderCircle : ArrowLeft} disabled={busy || !selected.length || !projectType}>
             {busy ? 'جارٍ البحث عن المزوّدين…' : 'تأكيد وابدأ البحث'}
           </Action>
         </aside>
@@ -341,13 +315,27 @@ function ConstraintCard({ name, check }) {
   )
 }
 
+function SourceBadge({ provider }) {
+  if (provider.is_synthetic_demo !== false) {
+    return <p className="source-badge synthetic"><Info size={15} aria-hidden="true" /> بيانات خيالية للتجربة، وليست جهة حقيقية.</p>
+  }
+  return (
+    <p className="source-badge public">
+      <Info size={15} aria-hidden="true" /> جهة حقيقية من مصدر عام. المعلومات منشورة ذاتيًا ولم يتحقق منها نسق، والسعر والتوفر يحتاجان تواصلًا مباشرًا.
+      {provider.source_url && <> <a href={provider.source_url} target="_blank" rel="noopener noreferrer">المصدر <ExternalLink size={13} aria-hidden="true" /></a></>}
+    </p>
+  )
+}
+
 function ProviderCard({ provider, hasComparison, onSelect }) {
   const primary = provider.recommendation_type === 'primary'
   const score = provider.technical_fit_score
   const closest = provider.target_service_code
     ? `الأقرب لخدمة ${serviceLabel(provider.target_service_code)}`
     : 'الخيار الأقرب حسب البيانات'
-  const role = primary ? (hasComparison ? closest : 'مطابقة أساسية') : 'خيار إضافي للمقارنة'
+  const role = primary
+    ? (hasComparison || provider.target_service_code ? closest : 'مطابقة أساسية')
+    : `خيار إضافي للمقارنة${provider.target_service_code ? ` · ${serviceLabel(provider.target_service_code)}` : ''}`
   const coverage = provider.covered_service_codes || []
   const evidence = provider.refs_evidence || []
   const evidenceDetails = provider.portfolio_evidence || []
@@ -362,8 +350,9 @@ function ProviderCard({ provider, hasComparison, onSelect }) {
       <div className="provider-heading">
         <ProviderIcon type={provider.recommendation_type} />
         <div><h2>{provider.name}</h2><p>{role}</p></div>
-        {typeof score === 'number' && <span className="score">ملاءمة فنية {arNumber.format(score * 100)}٪</span>}
+        {typeof score === 'number' && <span className="score" title="درجة ترجيح وفق أوزان تصميمية موثقة، وليست احتمالًا أو ضمانًا">ملاءمة فنية {arNumber.format(score * 100)} / ١٠٠</span>}
       </div>
+      <SourceBadge provider={provider} />
       {reason && <div className="match-reason"><h3>لماذا هذا الترشيح؟</h3><p>{reason}</p></div>}
       {provider.difference_note && <p className="option-comparison">{provider.difference_note}</p>}
       {coverage.length > 0 && <ul className="service-list" aria-label="الخدمات المغطاة">{coverage.map(code => <li key={code}>{serviceLabel(code)}</li>)}</ul>}
@@ -394,7 +383,12 @@ function ProviderCard({ provider, hasComparison, onSelect }) {
           <div className="evidence">
             <strong>أعمال سابقة في الدليل</strong>
             <ul className="detail-list">
-              {evidenceDetails.map(work => <li key={work.id}>{work.title}{work.year && ` · ${arNumber.format(work.year)}`}</li>)}
+              {evidenceDetails.map(work => (
+                <li key={work.id}>{work.title}{work.year && ` · ${arNumber.format(work.year)}`}
+                  {work.scope_ar && <p>{work.scope_ar}</p>}
+                  {work.source_url && <p><a href={work.source_url} target="_blank" rel="noopener noreferrer">مصدر العمل (منشور ذاتيًا)</a></p>}
+                </li>
+              ))}
             </ul>
           </div>
         )}
@@ -430,20 +424,45 @@ function ActivityEvent({ event, resultStatus }) {
   )
 }
 
-function Results({ result, onSelect, revisit, newProject, canReview }) {
+function strategySummary(strategy) {
+  if (!strategy) return null
+  if (strategy.strategy_source === 'user_preference') return 'التزم الوكيل بطريقة التنفيذ التي ذكرتها في وصفك.'
+  if (strategy.replanned) return 'جرّب الوكيل طريقتي البحث لأن أدلة الطريقة الأولى لم تكفِ، واعتمد النتيجة الأوفى بالأدلة.'
+  return 'اختار الوكيل طريقة البحث وفق نطاق العمل المعتمد.'
+}
+
+function Results({ result, onSelect, revisit, newProject, canReview, retry, busy }) {
   const recommendations = result.recommendations || []
+  const serviceLevel = result.mode_matching === 'level_service'
+  const covered = new Set(recommendations.filter(row => row.recommendation_type === 'primary').map(row => row.target_service_code))
+  const uncovered = serviceLevel
+    ? (result.confirmed_requirements || []).map(row => row.service_code).filter(code => !covered.has(code))
+    : []
+  const hasSynthetic = recommendations.some(row => row.is_synthetic_demo !== false)
   return (
     <>
       <div className="page-heading">
         <span className="accent-icon"><Search size={24} /></span>
         <h1>نتائج المطابقة<span>.</span></h1>
-        <p>{resultStates[result.status_run] || 'نتيجة البحث'} · {modes[result.mode_matching] || 'مشروع ثقافي'}</p>
+        <p>{resultStates[result.status_run] || 'نتيجة البحث'}{modes[result.mode_matching] ? ` · ${modes[result.mode_matching]}` : ''}</p>
+        {strategySummary(result.strategy) && <p className="subtle">{strategySummary(result.strategy)}</p>}
       </div>
-      {result.is_synthetic_demo && (
-        <p className="notice demo-directory"><Info size={18} aria-hidden="true" /> أسماء المزوّدين وأعمالهم بيانات خيالية للتجربة.</p>
+      {hasSynthetic && (
+        <p className="notice demo-directory"><Info size={18} aria-hidden="true" /> بعض المزوّدين في النتائج بيانات خيالية للتجربة، وكل بطاقة توضح مصدرها.</p>
+      )}
+      {serviceLevel && recommendations.length > 0 && (
+        <p className="notice compact"><Info size={17} aria-hidden="true" /> الخيارات لكل خدمة مستقلة، وليست فريقًا متعاقدًا أو منسّقًا.
+          {uncovered.length > 0 && ` خدمات بلا مرشح موثّق: ${uncovered.map(serviceLabel).join('، ')}.`}</p>
       )}
       <div className="results-layout">
         <section className="provider-list" aria-label="الجهات المقترحة">
+          {result.status_run === 'failed' && (
+            <div className="notice"><Info size={20} /><div><h2>توقفت المطابقة</h2>
+              <p>{result.stop_reason_ar || 'تعذّر إكمال المطابقة.'} احتياجاتك المعتمدة محفوظة.</p>
+              {canReview && <Action className="secondary" onClick={retry} disabled={busy} icon={busy ? LoaderCircle : ArrowLeft}>
+                {busy ? 'جارٍ إعادة المحاولة…' : 'إعادة المحاولة'}</Action>}
+            </div></div>
+          )}
           {result.status_run === 'no_suitable_match' && recommendations.length > 0 && (
             <div className="notice"><Info size={20} /><div><h2>لم نجد تطابقًا موثّقًا</h2><p>راجع قيود البدائل قبل الاختيار.</p></div></div>
           )}
@@ -453,7 +472,7 @@ function Results({ result, onSelect, revisit, newProject, canReview }) {
                   hasComparison={recommendations.some(option => option.recommendation_type === 'alternative'
                     && option.target_service_code === row.target_service_code)} />
               ))
-            : <div className="empty-state"><span className="accent-icon"><Search size={24} /></span>
+            : result.status_run !== 'failed' && <div className="empty-state"><span className="accent-icon"><Search size={24} /></span>
                 <h2>{resultStates[result.status_run] || 'لا توجد نتائج'}</h2>
                 <p>{result.stop_reason_ar || 'بإمكانك مراجعة احتياجاتك أو بدء مشروع جديد.'}</p>
                 <Action className="secondary" onClick={canReview ? revisit : newProject}>
@@ -463,7 +482,7 @@ function Results({ result, onSelect, revisit, newProject, canReview }) {
         </section>
         <aside className="activity">
           <h2><Compass size={21} aria-hidden="true" /> ماذا فعل الوكيل؟</h2>
-          {result.is_simulated === true && <p className="notice compact"><Info size={17} /> نتائج تشغيل تجريبي</p>}
+          {result.is_simulated === true && <p className="notice compact"><Info size={17} /> قرارات الوكيل في هذا التشغيل محاكاة (نموذج اختبار)، وليست نموذجًا لغويًا حيًا.</p>}
           <ol>
             {(result.events || []).map(event => (
               <ActivityEvent key={event.sequence} event={event} resultStatus={result.status_run} />
@@ -497,7 +516,7 @@ function App() {
   const [description, setDescription] = useState('')
   const [proposal, setProposal] = useState(null)
   const [selected, setSelected] = useState([])
-  const [mode, setMode] = useState('')
+  const [, setCatalogVersion] = useState(null)
   const [projectType, setProjectType] = useState('')
   const [result, setResult] = useState(null)
   const [provider, setProvider] = useState(null)
@@ -507,6 +526,14 @@ function App() {
   const [help, setHelp] = useState(false)
   const [menu, setMenu] = useState(false)
   const main = useRef(null)
+
+  useEffect(() => {
+    // Labels for service codes; without them the UI shows the raw code instead of inventing a label.
+    api.catalog().then(data => {
+      services = Object.fromEntries(data.services.map(row => [row.code, row.name_ar]))
+      setCatalogVersion(data.catalog_version)
+    }).catch(() => {})
+  }, [])
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -534,7 +561,6 @@ function App() {
       const next = await api.analyze(description.trim())
       setProposal(next)
       setSelected(next.requirements.filter(row => row.state === 'confirmed').map(row => row.code))
-      setMode(next.mode_matching || '')
       setProjectType(next.project_type || '')
       navigate('review')
     } catch (failure) {
@@ -546,7 +572,7 @@ function App() {
 
   async function confirmAndMatch(event) {
     event.preventDefault()
-    if (busy || !selected.length || !projectType || !mode) return
+    if (busy || !selected.length || !projectType) return
     setBusy(true)
     setError('')
     const requirements = proposal.requirements.flatMap(row => {
@@ -554,14 +580,29 @@ function App() {
       return selected.includes(row.code) ? [{ code: row.code, state: 'confirmed' }] : []
     })
     try {
-      await api.confirm(proposal.project_id, requirements, mode, projectType)
+      await api.confirm(proposal.project_id, requirements, projectType)
+    } catch (failure) {
+      setError(failure.message)
+      setBusy(false)
+      return
+    }
+    await runMatch()
+  }
+
+  // Runs matching for the already-confirmed requirements. On failure the description and the
+  // confirmed requirements stay as they are, and no older result is shown as if it were new.
+  async function runMatch() {
+    setBusy(true)
+    setError('')
+    try {
       const next = await api.match(proposal.project_id)
       setResult(next)
       setRunId(next.run_id)
       try { localStorage.setItem('nasaq.latestRun', next.run_id) } catch { /* session state still works */ }
       navigate('results')
     } catch (failure) {
-      setError(failure.message)
+      setResult(current => (current?.project_id === proposal.project_id ? null : current))
+      setError(`${failure.message} احتياجاتك المعتمدة محفوظة، ويمكنك إعادة المحاولة.`)
     } finally {
       setBusy(false)
     }
@@ -619,10 +660,11 @@ function App() {
         )}
         {error && <p className="error" role="alert"><Info size={19} />{error}</p>}
         {stage === 'home' && <Home description={description} setDescription={setDescription} submit={submit} busy={busy} />}
-        {stage === 'review' && <Review proposal={proposal} selected={selected} toggle={toggle} mode={mode} choose={setMode}
+        {stage === 'review' && <Review proposal={proposal} selected={selected} toggle={toggle}
                                       projectType={projectType} setProjectType={setProjectType} submit={confirmAndMatch} busy={busy} />}
         {stage === 'results' && result && <Results result={result} onSelect={selectProvider} revisit={() => navigate('review')}
-                                                   newProject={newProject} canReview={proposal?.project_id === result.project_id} />}
+                                                   newProject={newProject} canReview={proposal?.project_id === result.project_id}
+                                                   retry={runMatch} busy={busy} />}
         {stage === 'saved' && provider && <Saved provider={provider} returnToResults={() => navigate('results')} newProject={newProject} />}
         {stage === 'projects' && (
           <section className="projects-page">
@@ -631,7 +673,7 @@ function App() {
             {busy ? <p role="status">جارٍ استرجاع نتيجة المطابقة…</p> : result?.run_id === runId && result
               ? <button type="button" className="project-link" onClick={() => navigate('results')}>
                   <BookOpen size={24} /><span><strong>{resultStates[result.status_run] || 'نتائج المطابقة'}</strong>
-                    <small>{modes[result.mode_matching] || 'مشروع ثقافي'}</small></span><ExternalLink size={19} />
+                    <small>{modes[result.mode_matching] || 'لم يُحدد مستوى المطابقة'}</small></span><ExternalLink size={19} />
                 </button>
               : <div className="empty-state"><p>لا توجد نتيجة محفوظة للعرض.</p><Action onClick={newProject}>ابدأ مشروعًا</Action></div>}
           </section>

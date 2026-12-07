@@ -8,6 +8,7 @@
 
 ```sh
 python -m pip install -r requirements.txt
+python -m backend.app.db.seed --reset --dataset all
 python -m uvicorn backend.app.main:app --port 8000
 ```
 
@@ -19,7 +20,7 @@ npm ci
 npm run dev
 ```
 
-افتح العنوان الذي يعرضه Vite. أثناء التطوير، يمرّر Vite طلبات `/api` إلى `http://127.0.0.1:8000`. يمكن تغيير هذا العنوان بوضع `NASAQ_DEV_API` في بيئة Vite. يُضبط `OPENAI_API_KEY` في بيئة FastAPI لتفعيل الوكيل الحي.
+افتح العنوان الذي يعرضه Vite. أثناء التطوير، يمرّر Vite طلبات `/api` إلى `http://127.0.0.1:8000`. يمكن تغيير هذا العنوان بوضع `NASAQ_DEV_API` في بيئة Vite. يُضبط `OPENAI_API_KEY` في بيئة FastAPI لتفعيل الوكيل الحي، وبدونه يعرض التحليل رسالة أن الوكيل غير مهيأ (لا يوجد بديل صامت). كتالوج الخدمات يُجلب من `GET /api/catalog`.
 
 ## البناء
 

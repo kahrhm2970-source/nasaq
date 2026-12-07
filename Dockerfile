@@ -14,8 +14,9 @@ COPY --chown=nasaq:nasaq agent/ ./agent/
 COPY --chown=nasaq:nasaq backend/ ./backend/
 COPY --chown=nasaq:nasaq matching/ ./matching/
 COPY --chown=nasaq:nasaq nasaq_contract/ ./nasaq_contract/
+COPY --chown=nasaq:nasaq data/ ./data/
 COPY --chown=nasaq:nasaq 02_Synthetic_Data/derived/pdf_reference_data.json ./02_Synthetic_Data/derived/pdf_reference_data.json
 COPY --from=frontend --chown=nasaq:nasaq /build/dist ./frontend/dist
 USER nasaq
 EXPOSE 8000
-CMD ["sh", "-c", "exec python -m uvicorn backend.app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "python -m backend.app.db.seed --dataset all > /dev/null && exec python -m uvicorn backend.app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

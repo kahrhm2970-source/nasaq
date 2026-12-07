@@ -15,6 +15,7 @@ RECOMMENDATION_TYPES = frozenset({"primary", "alternative"})
 REQUIREMENT_SOURCES = frozenset({"explicit", "inferred"})
 REQUIREMENT_STATES = frozenset({"proposed", "confirmed", "completed", "excluded", "conditional"})
 CONSTRAINT_STATES = frozenset({"met", "failed", "unknown"})
+SUPPORTED_CONTRACT_VERSIONS = frozenset({"1.1", "1.2-proposed"})
 FINAL_RUN_STATUSES = frozenset({"completed", "partial_results", "no_suitable_match", "needs_input", "failed"})
 CONSTRAINT_NAMES = ("budget", "availability", "city", "deadline")
 
@@ -141,12 +142,15 @@ def validate_match_result(
         if nonempty_text(owner, path + ".provider_id") and not isinstance(provider_map.get(owner), Mapping):
             issue(path + ".provider_id", "Portfolio owner is absent from provider references.")
 
-    if result.get("contract_version") != "1.1":
-        issue("$.contract_version", "This supplementary validator supports contract version 1.1 only.")
+    if result.get("contract_version") not in SUPPORTED_CONTRACT_VERSIONS:
+        issue("$.contract_version", "This supplementary validator supports contract versions 1.1 and 1.2-proposed only.")
     nonempty_text(result.get("project_id"), "$.project_id")
     nonempty_text(result.get("run_id"), "$.run_id")
     mode = result.get("matching_mode")
-    enum(mode, MATCHING_MODES, "$.matching_mode")
+    # A run that stopped before any strategy was executed (needs_input / failed) has no mode.
+    if not (mode is None and result.get("run_status") in {"needs_input", "failed"}
+            and not result.get("recommendations")):
+        enum(mode, MATCHING_MODES, "$.matching_mode")
     enum(result.get("run_status"), FINAL_RUN_STATUSES, "$.run_status")
     demo_flag(result, "$")
 

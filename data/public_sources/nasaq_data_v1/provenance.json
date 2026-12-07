@@ -1,0 +1,176 @@
+{
+  "PUB-SABBAR-W01": {
+    "source_url": "https://sabbars.com/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "فيلم قصير مدرج في الأعمال لعام 2025؛ نطاق الخدمات التفصيلي غير منشور."
+  },
+  "PUB-SABBAR-W02": {
+    "source_url": "https://sabbars.com/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "فيلم وثائقي مدرج لعام 2025؛ لا توجد تفاصيل عن الخدمات المنفذة."
+  },
+  "PUB-SABBAR": {
+    "source_url": "https://sabbars.com/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "تعلن الشركة الإنتاج المتكامل والكتابة والمونتاج وتصحيح الألوان؛ لا تنسب الخدمات التفصيلية للأعمال دون دليل."
+  },
+  "PUB-INNOV-W01": {
+    "source_url": "https://www.saudinnov.sa/our-work-en.html",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "تذكر الشركة إنشاء وإنتاج الفيلم؛ تفاصيل الأدوار غير منشورة."
+  },
+  "PUB-INNOV-W02": {
+    "source_url": "https://www.saudinnov.sa/our-work-en.html",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "تذكر إنتاج ستة أفلام وثائقية كاملة."
+  },
+  "PUB-INNOV-W03": {
+    "source_url": "https://www.saudinnov.sa/our-work-en.html",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "فيلم وثائقي تاريخي مدرج."
+  },
+  "PUB-INNOV": {
+    "source_url": "https://www.saudinnov.sa/our-work-en.html",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "تعلن تنفيذ أعمال إعلامية متكاملة من الكتابة حتى ما بعد الإنتاج."
+  },
+  "PUB-HEKAYA-W01": {
+    "source_url": "https://hekayastudios.com/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "فيلم وثائقي مدرج سنة 2022."
+  },
+  "PUB-HEKAYA-W02": {
+    "source_url": "https://hekayastudios.com/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "فيلم روائي مدرج سنة 2024."
+  },
+  "PUB-HEKAYA": {
+    "source_url": "https://hekayastudios.com/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "الاستوديو يذكر الكتابة والإخراج والتصوير عمومًا؛ لا يحدد الأدوار لكل عنوان."
+  },
+  "PUB-PRIMIA-W01": {
+    "source_url": "https://primiainternational.com/projects.html",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "معرض متحفي مدرج؛ نطاق التصميم والتصنيع تدعمه إفادة الشركة العامة عن جميع الأعمال."
+  },
+  "PUB-PRIMIA-W02": {
+    "source_url": "https://primiainternational.com/projects.html",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "معرض دائم مدرج ضمن الأعمال المنفذة داخليًا."
+  },
+  "PUB-PRIMIA": {
+    "source_url": "https://primiainternational.com/projects.html",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "تصرح بتنفيذ التصميم والتصنيع والمحتوى داخليًا لكل المشاريع المعروضة."
+  },
+  "PUB-SADIM": {
+    "source_url": "https://al-sadim.com/portfolio/kacst-permanent-exhibition-interior-design/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "تصميم داخلي؛ المشروع المعلن قيد الإنشاء، ليس دليل تسليم معرض مكتمل."
+  },
+  "PUB-SARNER-W01": {
+    "source_url": "https://sarner.com/our-work/king-salman-science-oasis",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "مصمم واستشاري رئيسي؛ تشمل قائمة النطاق تصميم الإضاءة والتقنيات التفاعلية والتركيب التقني."
+  },
+  "PUB-SARNER": {
+    "source_url": "https://sarner.com/our-work/king-salman-science-oasis",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "تذكر صفحة المشروع التصميم والاستشارات والتقنيات التفاعلية والتركيب."
+  },
+  "PUB-HAKAYA-W01": {
+    "source_url": "https://hakaya-fenia.com.sa/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "تذكر صفحة العمل تركيب شاشات تفاعلية وهولوغرام في المعرض."
+  },
+  "PUB-HAKAYA": {
+    "source_url": "https://hakaya-fenia.com.sa/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "تعلن التصنيع حسب الطلب والتجارب التفاعلية."
+  },
+  "PUB-DEEP-W01": {
+    "source_url": "https://deepvision.sa/en/our-work/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "تذكر الشركة التصميم والتنفيذ؛ تفاصيل التصنيع غير محددة."
+  },
+  "PUB-DEEP-W02": {
+    "source_url": "https://deepvision.sa/en/our-work/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "تصميم وبناء الجناح، نوفمبر 2025."
+  },
+  "PUB-DEEP": {
+    "source_url": "https://deepvision.sa/en/our-work/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "تعلن تصميم وتنفيذ الأجنحة والفعاليات."
+  },
+  "PUB-FSA-W01": {
+    "source_url": "https://fsa.com.sa/portfolio-category/heritage-projects/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "يشمل نطاق العقد ترميم وصون المباني والمناطق المرتبطة."
+  },
+  "PUB-FSA-W02": {
+    "source_url": "https://fsa.com.sa/portfolio-category/heritage-projects/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "مشروع معلن لإعادة بناء وترميم وحفظ المنطقة التاريخية."
+  },
+  "PUB-FSA": {
+    "source_url": "https://fsa.com.sa/portfolio-category/heritage-projects/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "صفحة الشركة توثق نطاق أعمال الترميم والصون."
+  },
+  "PUB-KCG-W01": {
+    "source_url": "https://kcg-ikk.com/nweb/wp-content/uploads/2025/09/2-KCG-Restoration-Heritage-Brochure_2025.pdf#page=13",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "مدرج في محفظة أعمال الترميم."
+  },
+  "PUB-KCG-W02": {
+    "source_url": "https://kcg-ikk.com/nweb/wp-content/uploads/2025/09/2-KCG-Restoration-Heritage-Brochure_2025.pdf#page=13",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "مدرج في محفظة أعمال الترميم."
+  },
+  "PUB-KCG": {
+    "source_url": "https://kcg-ikk.com/nweb/wp-content/uploads/2025/09/2-KCG-Restoration-Heritage-Brochure_2025.pdf#page=13",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "كتيب الشركة يسرد أعمال الترميم؛ نطاق كل مبنى غير مفصل."
+  },
+  "PUB-BROVAH": {
+    "source_url": "https://brovah.com/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "استوديو يعلن الإنتاج والتسجيل والمزج والإتقان؛ لا توجد في المصدر المفحوص أدلة عمل مسمى."
+  },
+  "PUB-EVOLUTION": {
+    "source_url": "https://en.evolutionscenic.sa/",
+    "source_type": "provider_public_website",
+    "verification": "self_reported",
+    "scope_note": "ورش بجدة والرياض وتصميم وتصنيع وتركيب المناظر؛ لم نضف أعمالًا غير مسماة."
+  }
+}

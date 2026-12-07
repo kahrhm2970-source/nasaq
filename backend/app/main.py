@@ -1,4 +1,5 @@
 """Run: uvicorn backend.app.main:app --reload"""
+import logging
 import mimetypes
 import os
 from pathlib import Path
@@ -31,6 +32,13 @@ def create_app(db_path: str = None, service: MatchingService = None) -> FastAPI:
         return JSONResponse(status_code=422, content={"error": {
             "code": "invalid_input", "message": "request body is invalid",
             "details": [{"loc": list(e["loc"]), "msg": e["msg"]} for e in exc.errors()]}})
+
+    @app.exception_handler(Exception)
+    async def unexpected_handler(request, exc: Exception):
+        # Never return a traceback or raw upstream error to the client.
+        logging.getLogger("nasaq.api").error("unhandled error: %s", type(exc).__name__)
+        return JSONResponse(status_code=500, content={"error": {
+            "code": "internal_error", "message": "unexpected server error"}})
 
     if service is None:
         ensure_demo_db(db_path)         # creates the DEMO db only if missing

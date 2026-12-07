@@ -12,7 +12,23 @@ from .grounding import source_segments
 
 
 class ModelError(RuntimeError):
-    pass
+    """The model could not produce a usable answer. Messages never contain the key or raw bodies."""
+    transient = False
+
+
+class ModelNotConfigured(ModelError):
+    """No credentials: a configuration error, never retried."""
+
+
+def _env_number(name: str, default, cast, low, high):
+    try:
+        value = cast(os.getenv(name, default))
+    except (TypeError, ValueError):
+        return default
+    return min(max(value, low), high)
+
+
+TRANSIENT_HTTP = {408, 409, 429, 500, 502, 503, 504}
 
 
 class OpenAIModel:
@@ -21,10 +37,24 @@ class OpenAIModel:
     def __init__(self) -> None:
         self.key = os.getenv("OPENAI_API_KEY")
         if not self.key:
-            raise ModelError("OPENAI_API_KEY is required for live analysis and matching.")
+            raise ModelNotConfigured("OPENAI_API_KEY is required for live analysis and matching.")
         self.model = os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
+        self.timeout = _env_number("OPENAI_TIMEOUT_SECONDS", 30, float, 5, 120)
+        self.max_retries = _env_number("OPENAI_MAX_RETRIES", 1, int, 0, 3)
 
     def _complete(self, messages: list[dict], **options) -> dict:
+        """One chat completion. Transient failures (timeouts, 429, 5xx) are retried a bounded
+        number of times; client/configuration errors (400/401/403/404) are not retried."""
+        attempts = 1 + getattr(self, "max_retries", 0)
+        for attempt in range(attempts):
+            try:
+                return self._complete_once(messages, **options)
+            except ModelError as exc:
+                if not exc.transient or attempt == attempts - 1:
+                    raise
+        raise ModelError("OpenAI request failed.")  # pragma: no cover - loop always returns or raises
+
+    def _complete_once(self, messages: list[dict], **options) -> dict:
         request = Request(
             "https://api.openai.com/v1/chat/completions",
             data=json.dumps({"model": self.model, "messages": messages, "store": False,
@@ -32,7 +62,7 @@ class OpenAIModel:
             headers={"Authorization": f"Bearer {self.key}", "Content-Type": "application/json"},
         )
         try:
-            with urlopen(request, timeout=30) as response:
+            with urlopen(request, timeout=getattr(self, "timeout", 30)) as response:
                 return json.load(response)["choices"][0]["message"]
         except HTTPError as exc:
             details = [f"HTTP {exc.code}"]
@@ -48,8 +78,14 @@ class OpenAIModel:
                     if (isinstance(value, str) and re.fullmatch(r"[a-zA-Z0-9_.\[\]]{1,80}", value)
                             and self.key not in value):
                         details.append(f"{field}={value}")
-            raise ModelError(f"OpenAI request failed ({', '.join(details)}).") from exc
-        except (URLError, TimeoutError, ValueError, KeyError, IndexError) as exc:
+            error = ModelError(f"OpenAI request failed ({', '.join(details)}).")
+            error.transient = exc.code in TRANSIENT_HTTP
+            raise error from exc
+        except (URLError, TimeoutError, OSError) as exc:
+            error = ModelError(f"OpenAI request failed ({type(exc).__name__}).")
+            error.transient = True
+            raise error from exc
+        except (ValueError, KeyError, IndexError) as exc:
             raise ModelError(f"OpenAI request failed ({type(exc).__name__}).") from exc
 
     def analyze(self, request: dict, catalog: dict[str, str]) -> dict:
@@ -97,15 +133,20 @@ class OpenAIModel:
                 "budget_sar, deadline_days, start_in_days, start_month, duration_minutes, delivery_preference "
                 "(end_to_end/specialists/unsure), and clarifying_question (Arabic or null). "
                 "Use documentary for documentary films, action_film for an action film, "
-                "film for other non-documentary films, and exhibition for cultural exhibitions. "
+                "film for other non-documentary films, exhibition for cultural exhibitions, "
+                "museum_exhibition for museum exhibitions, heritage_restoration for restoring or conserving "
+                "heritage buildings, music_production for music production and theatre_production for theatre. "
                 "Identify the main deliverable from the meaning of the description, including dialect and "
                 "misspellings. For example, نصور قصة أكشن indicates action_film, and a heritage exhibition "
                 "remains exhibition when filming is only a supporting service. Extract the type even when "
                 "budget, scope or delivery preference are unknown. Use a concise Arabic name for the type "
                 "in project_type_label_ar. For other identifiable types use an English snake_case code and "
                 "an Arabic label. If there is not enough evidence to infer a type, set both fields to null. "
-                "A request for one independent specialist is specialists, and a request for one "
-                "provider to handle the whole scope is end_to_end. Preserve the requested role and "
+                "delivery_preference records ONLY a preference the user explicitly states; it is binding on "
+                "the matching route, so never infer it from the scope. An explicit request for one independent "
+                "specialist is specialists, an explicit request for one provider to handle the whole scope is "
+                "end_to_end, and anything else is unsure (the agent will choose the route later). "
+                "Preserve the requested role and "
                 "independence in the requirement note in Arabic (e.g. مونتير مستقل for film.editing). "
                 "Use null for unknown constraints. If a budget has no currency but the project is "
                 "in Saudi Arabia, treat it as SAR. deadline_days is the time available to complete "
@@ -115,7 +156,8 @@ class OpenAIModel:
                 "or a stated number of days until starting, set start_in_days. For a month without "
                 "a specified day such as أبدا الشهر القادم, return the Gregorian month as YYYY-MM in "
                 "start_month and keep start_in_days null. Never invent an exact start day. "
-                "Ask only when a missing answer prevents identifying the scope or delivery route. "
+                "Ask only when a missing answer prevents identifying the scope; never ask the user to choose "
+                "between one integrated provider and specialists. "
                 "Set suggestion_intent to requested if the user asks what else is needed or for optional "
                 "suggestions, including وش باقي أحتاج and اقترح خدمات مساندة. Set it to open for a clear but "
                 "incomplete project scope where additional services are plausibly needed. Set it to closed "

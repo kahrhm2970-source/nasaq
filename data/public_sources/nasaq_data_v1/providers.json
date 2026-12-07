@@ -1,0 +1,294 @@
+[
+  {
+    "id": "PUB-SABBAR",
+    "name_ar": "صبّار للإنتاج الإعلامي",
+    "provider_type": "company",
+    "sector_tags": [
+      "film"
+    ],
+    "base_city": null,
+    "service_area_cities": [],
+    "delivery_model": "end_to_end",
+    "service_codes": [
+      "film.scriptwriting",
+      "film.editing",
+      "film.color_grading"
+    ],
+    "project_type_tags": [
+      "documentary",
+      "short_film"
+    ],
+    "portfolio_ids": [
+      "PUB-SABBAR-W01",
+      "PUB-SABBAR-W02"
+    ],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-INNOV",
+    "name_ar": "Saudi Innovators",
+    "provider_type": "company",
+    "sector_tags": [
+      "film"
+    ],
+    "base_city": null,
+    "service_area_cities": [],
+    "delivery_model": "end_to_end",
+    "service_codes": [
+      "film.scriptwriting",
+      "film.directing"
+    ],
+    "project_type_tags": [
+      "documentary"
+    ],
+    "portfolio_ids": [
+      "PUB-INNOV-W01",
+      "PUB-INNOV-W02",
+      "PUB-INNOV-W03"
+    ],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-HEKAYA",
+    "name_ar": "Hekaya Studios",
+    "provider_type": "company",
+    "sector_tags": [
+      "film"
+    ],
+    "base_city": "Jeddah",
+    "service_area_cities": [],
+    "delivery_model": "unknown",
+    "service_codes": [
+      "film.scriptwriting",
+      "film.directing",
+      "film.cinematography"
+    ],
+    "project_type_tags": [
+      "documentary",
+      "feature_film"
+    ],
+    "portfolio_ids": [
+      "PUB-HEKAYA-W01",
+      "PUB-HEKAYA-W02"
+    ],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-PRIMIA",
+    "name_ar": "PRIMIA International",
+    "provider_type": "company",
+    "sector_tags": [
+      "exhibition"
+    ],
+    "base_city": null,
+    "service_area_cities": [],
+    "delivery_model": "end_to_end",
+    "service_codes": [
+      "exhibition.spatial_design",
+      "exhibition.fabrication"
+    ],
+    "project_type_tags": [
+      "museum_exhibition"
+    ],
+    "portfolio_ids": [
+      "PUB-PRIMIA-W01",
+      "PUB-PRIMIA-W02"
+    ],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-SADIM",
+    "name_ar": "AlSadim Architects",
+    "provider_type": "company",
+    "sector_tags": [
+      "exhibition"
+    ],
+    "base_city": null,
+    "service_area_cities": [],
+    "delivery_model": "specialist",
+    "service_codes": [
+      "exhibition.spatial_design"
+    ],
+    "project_type_tags": [],
+    "portfolio_ids": [],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-SARNER",
+    "name_ar": "Sarner",
+    "provider_type": "company",
+    "sector_tags": [
+      "exhibition"
+    ],
+    "base_city": null,
+    "service_area_cities": [],
+    "delivery_model": "specialist",
+    "service_codes": [
+      "exhibition.spatial_design",
+      "exhibition.lighting",
+      "exhibition.interactive_media",
+      "exhibition.installation"
+    ],
+    "project_type_tags": [
+      "museum_exhibition"
+    ],
+    "portfolio_ids": [
+      "PUB-SARNER-W01"
+    ],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-HAKAYA",
+    "name_ar": "حكايا فنية",
+    "provider_type": "company",
+    "sector_tags": [
+      "exhibition"
+    ],
+    "base_city": null,
+    "service_area_cities": [],
+    "delivery_model": "unknown",
+    "service_codes": [
+      "exhibition.fabrication",
+      "exhibition.interactive_media"
+    ],
+    "project_type_tags": [
+      "exhibition"
+    ],
+    "portfolio_ids": [
+      "PUB-HAKAYA-W01"
+    ],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-DEEP",
+    "name_ar": "Deep Vision",
+    "provider_type": "company",
+    "sector_tags": [
+      "exhibition"
+    ],
+    "base_city": null,
+    "service_area_cities": [],
+    "delivery_model": "end_to_end",
+    "service_codes": [
+      "exhibition.spatial_design",
+      "exhibition.fabrication"
+    ],
+    "project_type_tags": [
+      "exhibition"
+    ],
+    "portfolio_ids": [
+      "PUB-DEEP-W01",
+      "PUB-DEEP-W02"
+    ],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-FSA",
+    "name_ar": "Freyssinet Saudi Arabia",
+    "provider_type": "company",
+    "sector_tags": [
+      "heritage"
+    ],
+    "base_city": null,
+    "service_area_cities": [],
+    "delivery_model": "unknown",
+    "service_codes": [
+      "heritage.restoration",
+      "heritage.conservation"
+    ],
+    "project_type_tags": [
+      "heritage_restoration"
+    ],
+    "portfolio_ids": [
+      "PUB-FSA-W01",
+      "PUB-FSA-W02"
+    ],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-KCG",
+    "name_ar": "KCG",
+    "provider_type": "company",
+    "sector_tags": [
+      "heritage"
+    ],
+    "base_city": null,
+    "service_area_cities": [],
+    "delivery_model": "specialist",
+    "service_codes": [
+      "heritage.restoration"
+    ],
+    "project_type_tags": [
+      "heritage_restoration"
+    ],
+    "portfolio_ids": [
+      "PUB-KCG-W01",
+      "PUB-KCG-W02"
+    ],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-BROVAH",
+    "name_ar": "Brovah Studio",
+    "provider_type": "company",
+    "sector_tags": [
+      "music"
+    ],
+    "base_city": "Riyadh",
+    "service_area_cities": [],
+    "delivery_model": "specialist",
+    "service_codes": [
+      "music.production",
+      "music.recording",
+      "music.mixing_mastering"
+    ],
+    "project_type_tags": [],
+    "portfolio_ids": [],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  },
+  {
+    "id": "PUB-EVOLUTION",
+    "name_ar": "Evolution Scenic",
+    "provider_type": "company",
+    "sector_tags": [
+      "theatre"
+    ],
+    "base_city": null,
+    "service_area_cities": [
+      "Jeddah",
+      "Riyadh"
+    ],
+    "delivery_model": "specialist",
+    "service_codes": [
+      "theatre.scenic_design",
+      "theatre.scenic_fabrication"
+    ],
+    "project_type_tags": [],
+    "portfolio_ids": [],
+    "price_status": "quote_required",
+    "availability_status": "unknown",
+    "is_synthetic_demo": false
+  }
+]

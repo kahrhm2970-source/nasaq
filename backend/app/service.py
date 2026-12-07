@@ -1,32 +1,31 @@
-"""Business logic (framework-independent so it is testable without FastAPI)."""
+"""Business logic (framework-independent so it is testable without FastAPI).
+
+The product path uses the LLM agent only. There is no rule-based fallback: without a configured
+model the API answers 503 agent_not_configured, and model failures are reported as errors or as a
+persisted `failed` run. Offline tests inject a fake model explicitly via `agent_service=`.
+"""
 from __future__ import annotations
 
 import json
+import logging
 import math
 import os
 import uuid
-from typing import Callable, Optional
 
-from agent.analyzer import Analysis, KeywordAnalyzer
-from agent.model import ModelError
-from agent.service import AgentService, DELIVERY_MODES
-from agent.runtime import AgentRuntime
-from agent.schemas import Requirement
-from matching.agent_adapters import build_registry
+from agent.model import ModelError, ModelNotConfigured
+from agent.service import AgentService
 from matching.filtering import check_constraints
-from matching.sqlite_tools import ALIASES, ENGINE_MODES, MatchingTools, constraint_context
+from matching.sqlite_tools import MatchingTools, constraint_context
+from nasaq_contract import catalog as service_catalog
 
-from .contracts.adapter import from_agent_service, to_contract, validate_agent_result
-from .contracts.validators import validate_match_result
+from .contracts.adapter import CONTRACT_VERSION, from_agent_service, validate_agent_result
 from .db.database import session, utc_now
 from .db.sqlite_repository import SqliteRepository
 
 MAX_DESCRIPTION = 2000
 REQ_STATES = ("proposed", "confirmed", "completed", "excluded", "conditional")
 INACTIVE_SCOPE = {"excluded", "conditional"}
-MODES = ("level_project", "level_service")
-DELIVERY_BY_MODE = {ENGINE_MODES[mode]: preference for preference, mode in DELIVERY_MODES.items()}
-CITY_KEYWORDS = {"الرياض": "Riyadh", "جدة": "Jeddah", "الدمام": "Dammam"}
+log = logging.getLogger("nasaq.service")
 
 
 class ApiError(Exception):
@@ -39,15 +38,6 @@ class ApiError(Exception):
         if self.details is not None:
             err["details"] = self.details
         return {"error": err}
-
-
-class StoredAnalyzer:
-    """Feeds the agent the requirements the USER already confirmed (no re-analysis)."""
-    def __init__(self, requirements: list, mode: str):
-        self.requirements, self.mode = requirements, mode
-
-    def analyze(self, text: str) -> Analysis:
-        return Analysis(self.requirements, self.mode, None)
 
 
 def _opt_number(body: dict, key: str, integer: bool = False):
@@ -63,21 +53,30 @@ def _opt_number(body: dict, key: str, integer: bool = False):
 
 
 class MatchingService:
-    def __init__(self, db_path: str, registry_factory: Optional[Callable] = None, analyzer=None, agent_service: AgentService | None = None):
+    def __init__(self, db_path: str, agent_service: AgentService | None = None):
         self.db_path = db_path
-        self.is_synthetic_demo = "demo" in os.path.basename(db_path)
         self.repo = SqliteRepository(db_path)
-        self.registry_factory = registry_factory or (lambda repo: build_registry(repo))
-        self.analyzer = analyzer or KeywordAnalyzer()
+        # None = create the live agent lazily on first use (needs OPENAI_API_KEY).
         self.agent_service = agent_service
-        if self.agent_service is None and analyzer is None and registry_factory is None and os.getenv("OPENAI_API_KEY"):
-            self.agent_service = AgentService()
+
+    # ------------------------------------------------------------------ agent
+    def agent_status(self) -> dict:
+        if self.agent_service is not None:
+            return {"ready": True, "simulated": bool(self.agent_service.model.is_simulated)}
+        return {"ready": bool(os.getenv("OPENAI_API_KEY")), "simulated": False}
+
+    def _agent(self) -> AgentService:
+        if self.agent_service is None:
+            try:
+                self.agent_service = AgentService()
+            except ModelNotConfigured as exc:
+                raise ApiError(503, "agent_not_configured",
+                               "the AI agent is not configured on this server (OPENAI_API_KEY is missing)") from exc
+        return self.agent_service
 
     @staticmethod
-    def _storage_codes(codes) -> dict:
-        mapping = {ALIASES.get(code, code): code for code in codes}
-        mapping.update({code: code for code in codes if code not in ALIASES})
-        return mapping
+    def catalog() -> dict:
+        return {"catalog_version": service_catalog.version(), "services": service_catalog.services()}
 
     # ------------------------------------------------------------------ analyze
     def analyze_project(self, body: dict) -> dict:
@@ -96,66 +95,55 @@ class MatchingService:
         budget = _opt_number(body, "budget_sar")
         deadline = _opt_number(body, "deadline_days", integer=True)
         start = _opt_number(body, "start_in_days", integer=True)
-        start_month = duration_minutes = None
-        project_type_label = None
+        start_month = None
 
+        agent = self._agent()
         project_id = f"PRJ-{uuid.uuid4().hex[:8].upper()}"
-        labels, unmapped = {}, []
-        if self.agent_service:
-            try:
-                proposal = self.agent_service.analyze_project({"id": project_id, "description_ar": desc})
-            except ModelError as exc:
-                raise ApiError(502, "agent_analysis_failed", str(exc)) from exc
-            ptype = proposal["project_type"]
-            project_type_label = proposal.get("project_type_label_ar")
-            question = proposal["clarifying_question"]
-            mode = ENGINE_MODES.get(DELIVERY_MODES.get(proposal["delivery_preference"]))
-            city = city or proposal["city"]
-            if budget is None:
-                budget = _opt_number(proposal, "budget_sar")
-            if deadline is None:
-                deadline = _opt_number(proposal, "deadline_days", integer=True)
-            if start is None:
-                start = _opt_number(proposal, "start_in_days", integer=True)
-                start_month = proposal["start_month"] if start is None else None
-            duration_minutes = proposal.get("duration_minutes")
-            labels = self.agent_service.catalog
-            unmapped = proposal.get("unmapped_requirements", [])
-            requirements = [Requirement(r["service_code"], r["source"], r["state"], r["note"], r.get("evidence_quote"))
-                            for r in proposal["requirements"]]
-        else:
-            analysis = self.analyzer.analyze(desc)
-            ptype, question, mode = analysis.project_type, analysis.clarifying_question, analysis.mode_matching
-            requirements = analysis.requirements
-            city = city or next((v for k, v in CITY_KEYWORDS.items() if k in desc), None)
+        try:
+            proposal = agent.analyze_project({"id": project_id, "description_ar": desc})
+        except ModelError as exc:
+            # The message is already key-free; the user's description is never logged.
+            log.warning("analysis failed for %s: %s", project_id, exc)
+            raise ApiError(502, "agent_analysis_failed",
+                           "the AI agent could not analyze the project; please retry") from exc
+        city = city or proposal["city"]
+        if budget is None:
+            budget = _opt_number(proposal, "budget_sar")
+        if deadline is None:
+            deadline = _opt_number(proposal, "deadline_days", integer=True)
+        if start is None:
+            start = _opt_number(proposal, "start_in_days", integer=True)
+            start_month = proposal["start_month"] if start is None else None
+        ptype = proposal["project_type"]
+        preference = proposal.get("user_delivery_preference")
+        requirements = [{"code": r["service_code"], "origin": r["source"], "state": r["state"],
+                         "note": r["note"], "evidence_quote": r.get("evidence_quote")}
+                        for r in proposal["requirements"]]
 
         with session(self.db_path) as conn:
-            known = {r["code"] for r in conn.execute("SELECT code FROM services")}
-            storage_codes = self._storage_codes(known)
-            if self.agent_service:
-                missing = {r.code for r in requirements if r.code not in storage_codes}
-                conn.executemany("INSERT OR IGNORE INTO services(code, label_ar) VALUES (?,?)",
-                                 [(code, labels[code]) for code in sorted(missing)])
-                known.update(missing)
-                requirements = [Requirement(storage_codes.get(r.code, r.code), r.origin, r.state, r.note, r.evidence_quote)
-                                for r in requirements]
-            bad = [r.code for r in requirements if r.code not in known]
-            if bad:
-                raise ApiError(422, "unknown_service_code", "analyzer produced codes outside the catalog", bad)
+            known = {r["code"] for r in conn.execute(
+                "SELECT code FROM services WHERE status IN ('approved','proposed_extension')")}
+            missing = sorted({r["code"] for r in requirements} - known)
+            if missing:  # the catalog is seeded by migration; never insert codes from model output
+                raise ApiError(500, "catalog_out_of_sync", "database catalog is missing canonical codes", missing)
             conn.execute(
                 "INSERT INTO projects(id,description_ar,project_type,tags_type_project,city,budget_sar,"
-                "deadline_days,start_in_days,start_month,mode_matching,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                "deadline_days,start_in_days,start_month,mode_matching,user_delivery_preference,created_at) "
+                "VALUES (?,?,?,?,?,?,?,?,?,NULL,?,?)",
                 (project_id, desc, ptype, json.dumps([ptype] if ptype else []), city, budget,
-                 deadline, start, start_month, mode, utc_now()))
+                 deadline, start, start_month, preference, utc_now()))
             conn.executemany(
                 "INSERT INTO requirements_project(project_id,service_code,origin,state,note,evidence_quote) VALUES (?,?,?,?,?,?)",
-                [(project_id, r.code, r.origin, r.state, r.note, r.evidence_quote) for r in requirements])
+                [(project_id, r["code"], r["origin"], r["state"], r["note"], r["evidence_quote"]) for r in requirements])
         return {"project_id": project_id, "project_type": ptype,
-                "project_type_label_ar": project_type_label, "city": city,
+                "project_type_label_ar": proposal.get("project_type_label_ar"), "city": city,
                 "budget_sar": budget, "deadline_days": deadline, "start_in_days": start,
-                "start_month": start_month, "duration_minutes": duration_minutes, "mode_matching": mode,
-                "requirements": [r.to_dict() for r in requirements],
-                "clarifying_question": question, "unmapped_requirements": unmapped, "needs_confirmation": True}
+                "start_month": start_month, "duration_minutes": proposal.get("duration_minutes"),
+                "user_delivery_preference": preference,
+                "requirements": requirements,
+                "clarifying_question": proposal["clarifying_question"],
+                "unmapped_requirements": proposal.get("unmapped_requirements", []),
+                "needs_confirmation": True}
 
     # ------------------------------------------------------------------ confirm
     def confirm_requirements(self, project_id: str, body: dict) -> dict:
@@ -163,27 +151,22 @@ class MatchingService:
         reqs = body.get("requirements") if isinstance(body, dict) else None
         if not isinstance(reqs, list) or not reqs:
             raise ApiError(422, "invalid_input", "requirements must be a non-empty list")
-        mode = body.get("mode_matching", project["mode_matching"])
-        if mode is not None and mode not in MODES:
-            raise ApiError(422, "invalid_input", f"mode_matching must be one of {MODES}")
+        if "mode_matching" in body:
+            raise ApiError(422, "mode_not_user_selectable",
+                           "the matching strategy is chosen by the agent; state a preference in the description instead")
         project_type = project["project_type"]
-        if self.agent_service and "project_type" in body:
+        if "project_type" in body:
             project_type = body["project_type"]
-            if not isinstance(project_type, str) or not project_type.strip():
+            if not isinstance(project_type, str) or not project_type.strip() or len(project_type) > 60:
                 raise ApiError(422, "invalid_input", "project_type must be a non-empty string")
             project_type = project_type.strip()
-        catalog, seen, old = set(self.repo.catalog_codes()), set(), {r["code"]: r for r in project["requirements"]}
+        stored, matchable = set(self.repo.catalog_codes()), service_catalog.labels()
+        seen, old = set(), {r["code"]: r for r in project["requirements"]}
         rows = []
-        normalized_codes = self._storage_codes(catalog)
         for r in reqs:
             code, state = (r.get("code"), r.get("state")) if isinstance(r, dict) else (None, None)
-            if self.agent_service and isinstance(code, str):
-                code = normalized_codes.get(ALIASES.get(code, code), code)
-            if not isinstance(code, str) or code not in catalog:
+            if not isinstance(code, str) or code not in stored or (code not in old and code not in matchable):
                 raise ApiError(422, "unknown_service_code", f"service code not in catalog: {code}")
-            if (self.agent_service and code not in old
-                    and ALIASES.get(code, code) not in self.agent_service.catalog):
-                raise ApiError(422, "unknown_service_code", f"service code not supported by the agent: {code}")
             if state not in REQ_STATES:
                 raise ApiError(422, "invalid_state", f"state must be one of {REQ_STATES}", {"code": code})
             if code in seen:
@@ -201,10 +184,11 @@ class MatchingService:
             conn.executemany("INSERT INTO requirements_project(project_id,service_code,origin,state,note,evidence_quote) "
                              "VALUES (?,?,?,?,?,?)", rows)
             tags = project["tags_type_project"] if project_type == project["project_type"] else [project_type]
-            conn.execute("UPDATE projects SET mode_matching=?, project_type=?, tags_type_project=? WHERE id=?",
-                         (mode, project_type, json.dumps(tags), project_id))
+            conn.execute("UPDATE projects SET project_type=?, tags_type_project=? WHERE id=?",
+                         (project_type, json.dumps(tags), project_id))
         p = self.repo.get_project(project_id)
-        return {"project_id": project_id, "mode_matching": p["mode_matching"], "requirements": p["requirements"]}
+        return {"project_id": project_id, "project_type": p["project_type"],
+                "user_delivery_preference": p.get("user_delivery_preference"), "requirements": p["requirements"]}
 
     # ------------------------------------------------------------------ match
     def run_match(self, project_id: str) -> dict:
@@ -212,77 +196,64 @@ class MatchingService:
         confirmed = [r for r in project["requirements"] if r["state"] == "confirmed"]
         if not confirmed:
             raise ApiError(409, "requirements_not_confirmed", "confirm at least one requirement first")
-        if project["mode_matching"] is None:
-            raise ApiError(409, "mode_not_set", "mode_matching must be set when confirming requirements")
+        matchable = service_catalog.labels()
+        legacy = sorted({r["code"] for r in project["requirements"]} - matchable.keys())
+        if legacy:
+            raise ApiError(409, "legacy_service_code",
+                           "this project uses legacy synthetic codes that the agent does not match", legacy)
+        agent = self._agent()        # 503 before any run is created
 
         run_id = f"RUN-{uuid.uuid4().hex[:8].upper()}"
         with session(self.db_path) as conn:
             conn.execute("INSERT INTO runs_matching(run_id,project_id,status_run,mode_matching,started_at) "
-                         "VALUES (?,?,?,?,?)", (run_id, project_id, "running", project["mode_matching"], utc_now()))
-
+                         "VALUES (?,?,?,NULL,?)", (run_id, project_id, "running", utc_now()))
         try:
-            canonical_codes = {ALIASES.get(r["code"], r["code"]) for r in project["requirements"]}
-            if self.agent_service and canonical_codes <= self.agent_service.catalog.keys():
-                comparison_project = constraint_context(project)
-                requirements = {
-                    ALIASES.get(r["code"], r["code"]): {
-                        "service_code": ALIASES.get(r["code"], r["code"]), "source": r["origin"],
-                        "state": r["state"], "note": r["note"],
-                    } for r in project["requirements"]
-                }
-                agent_project = dict(project, confirmation_status="confirmed",
-                                     delivery_preference=DELIVERY_BY_MODE[project["mode_matching"]],
-                                     requirements=list(requirements.values()))
-                result = self.agent_service.run_matching(agent_project, MatchingTools(self.db_path), run_id)
-                errors = validate_agent_result(result, self.repo, self.agent_service.catalog)
-                storage_codes = self._storage_codes(self.repo.catalog_codes())
-                contract = from_agent_service(result, self.agent_service.model.is_simulated, storage_codes)
-            else:
-                comparison_project = project
-                reqs = [Requirement(r["code"], r["origin"], r["state"], r["note"])
-                        for r in project["requirements"]]
-                registry = self.registry_factory(self.repo)
-                runtime = AgentRuntime(registry, analyzer=StoredAnalyzer(reqs, project["mode_matching"]))
-                result = runtime.run(project["description_ar"], confirm=lambda rs, m: rs, project_id=project_id)
-                contract = to_contract(result, project_id, is_simulated=True)
-                contract["run_id"] = run_id
-                for event in contract["events"]:
-                    event["run_id"] = run_id
-                errors = validate_match_result(contract, self.repo)
-
+            agent_project = dict(project, confirmation_status="confirmed", requirements=[
+                {"service_code": r["code"], "source": r["origin"], "state": r["state"], "note": r["note"]}
+                for r in project["requirements"]])
+            result = agent.run_matching(agent_project, MatchingTools(self.db_path), run_id)
+            errors = validate_agent_result(result, self.repo, matchable)
             if errors:
                 self._fail(run_id, "contract_validation_failed", errors)
                 raise ApiError(500, "contract_validation_failed", "result does not satisfy the contract",
                                {"run_id": run_id, "errors": errors})
-            contract["is_synthetic_demo"] = self.is_synthetic_demo
+            contract = from_agent_service(result, agent.model.is_simulated)
+            comparison_project = constraint_context(project)
             for recommendation in contract["recommendations"]:
-                provider_id = recommendation["provider_id"]
-                provider = self.repo.get_provider(provider_id)
-                for name, evaluation in check_constraints(provider, comparison_project).items():
-                    check = recommendation["constraint_checks"].get(name)
-                    if check and check["status"] == evaluation["status"]:
-                        check["note"] = evaluation["note"]
-                evidence_ids = set(recommendation["refs_evidence"])
-                recommendation["portfolio_evidence"] = [
-                    {"id": item["id"], "title": item["title"], "year": item["year"],
-                     "delivery": item["delivery"], "service_codes": item["services"]}
-                    for item in self.repo.portfolio_for(provider_id) if item["id"] in evidence_ids
-                ]
-                recommendation["constraint_values"] = {
-                    "budget_sar": project["budget_sar"] if contract["mode_matching"] == "level_project" else None,
-                    "minimum_price_sar": provider["price_min_sar"],
-                    "start_in_days": project["start_in_days"], "start_month": project.get("start_month"),
-                    "available_from_days": provider["available_from_days"],
-                    "deadline_days": project["deadline_days"], "lead_time_days": provider["lead_time_days"],
-                    "project_city": project["city"], "provider_city": provider["city"],
-                }
+                self._enrich(recommendation, project, comparison_project, contract["mode_matching"])
             self._persist(run_id, contract)
         except ApiError:
             raise
         except Exception as exc:
+            log.warning("matching run %s failed: %s", run_id, type(exc).__name__)
             self._fail(run_id, "agent_failed", type(exc).__name__)
             raise ApiError(500, "agent_failed", "the agent run failed", {"run_id": run_id}) from exc
         return contract
+
+    def _enrich(self, recommendation: dict, project: dict, comparison_project: dict, mode) -> None:
+        provider_id = recommendation["provider_id"]
+        provider = self.repo.get_provider(provider_id)
+        for name, evaluation in check_constraints(provider, comparison_project).items():
+            check = recommendation["constraint_checks"].get(name)
+            if check and check["status"] == evaluation["status"]:
+                check["note"] = evaluation["note"]
+        evidence_ids = set(recommendation["refs_evidence"])
+        recommendation["portfolio_evidence"] = [
+            {"id": item["id"], "title": item["title"], "year": item["year"], "delivery": item["delivery"],
+             "service_codes": item["services"], "scope_ar": item.get("scope_ar"),
+             "is_synthetic_demo": bool(item.get("is_synthetic_demo", 1)),
+             "source_url": item.get("source_url"), "verification": item.get("verification")}
+            for item in self.repo.portfolio_for(provider_id) if item["id"] in evidence_ids
+        ]
+        recommendation["constraint_values"] = {
+            "budget_sar": project["budget_sar"] if mode == "level_project" else None,
+            "minimum_price_sar": provider["price_min_sar"], "price_status": provider.get("price_status"),
+            "start_in_days": project["start_in_days"], "start_month": project.get("start_month"),
+            "available_from_days": provider["available_from_days"],
+            "availability_status": provider.get("availability_status"),
+            "deadline_days": project["deadline_days"], "lead_time_days": provider["lead_time_days"],
+            "project_city": project["city"], "provider_city": provider["city"],
+        }
 
     def _fail(self, run_id: str, code: str, detail) -> None:
         with session(self.db_path) as conn:
@@ -290,7 +261,7 @@ class MatchingService:
                          (utc_now(), json.dumps({"code": code, "detail": detail}, ensure_ascii=False), run_id))
 
     def _persist(self, run_id: str, c: dict) -> None:
-        summary = {"is_synthetic_demo": c["is_synthetic_demo"],
+        summary = {"is_synthetic_demo": c["is_synthetic_demo"], "strategy": c.get("strategy"),
                    "confirmed_requirements": c["confirmed_requirements"],
                    "constraints_and_evidence": c["constraints_and_evidence"]}
         with session(self.db_path) as conn:
@@ -329,14 +300,15 @@ class MatchingService:
             return {**base, "result": None, "error": json.loads(run["error_json"])}
         summary = json.loads(run["summary_json"] or "{}")
         return {**base, "result": {
-            "contract_version": "1.1", "run_id": run_id, "project_id": run["project_id"],
+            "contract_version": CONTRACT_VERSION, "run_id": run_id, "project_id": run["project_id"],
             "status_run": run["status_run"], "mode_matching": run["mode_matching"],
+            "strategy": summary.get("strategy"),
             "confirmed_requirements": summary.get("confirmed_requirements", []),
             "recommendations": recs,
             "constraints_and_evidence": summary.get("constraints_and_evidence", []),
             "stop_reason_ar": run["stop_reason_ar"], "events": events,
             "is_simulated": bool(run["is_simulated"]),
-            "is_synthetic_demo": summary.get("is_synthetic_demo", self.is_synthetic_demo)}}
+            "is_synthetic_demo": summary.get("is_synthetic_demo", False)}}
 
     def _project(self, project_id: str) -> dict:
         try:

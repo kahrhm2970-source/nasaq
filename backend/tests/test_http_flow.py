@@ -1,16 +1,19 @@
 from fastapi.testclient import TestClient
 
 from backend.app.main import create_app
-from ._helpers import FILM, new_service
+from agent.demo import EDIT_DESCRIPTION
+from ._helpers import new_service
 
 
 def test_http_requires_confirmation_and_returns_persisted_result():
     with TestClient(create_app(service=new_service())) as client:
-        assert client.get("/api/health").json() == {"status": "ok"}
+        assert client.get("/api/health").json() == {"status": "ok", "agent": {"ready": True, "simulated": True}}
+        catalog = client.get("/api/catalog").json()
+        assert len(catalog["services"]) == 31 and "editing.film" not in {s["code"] for s in catalog["services"]}
         assert client.get("/docs").status_code == 200
         bad = client.post("/api/projects/analyze", content=b'{"description": 1}')
         assert bad.status_code == 422
-        created = client.post("/api/projects/analyze", json={"description": FILM})
+        created = client.post("/api/projects/analyze", json={"description": EDIT_DESCRIPTION})
         assert created.status_code == 201
         analysis = created.json()
         url = f"/api/projects/{analysis['project_id']}"
@@ -66,7 +69,9 @@ def test_http_new_agent_analyzes_matches_and_persists():
                 assert result["recommendations"][0]["refs_evidence"] == ["PF-011C-01"]
                 evidence, = result["recommendations"][0]["portfolio_evidence"]
                 assert evidence == {"id": "PF-011C-01", "title": "مونتاج وثائقي (تجريبي)", "year": 2024,
-                                    "delivery": "specialist", "service_codes": ["editing.film"]}
+                                    "delivery": "specialist", "service_codes": ["film.editing"],
+                                    "scope_ar": None, "is_synthetic_demo": True, "source_url": None,
+                                    "verification": None}
                 values = result["recommendations"][0]["constraint_values"]
                 assert values["budget_sar"] is None and values["minimum_price_sar"] is None
                 assert values["available_from_days"] is None and values["provider_city"] == "Riyadh"
@@ -90,7 +95,7 @@ def test_http_weak_search_expands_and_persists_evidence():
     with session(service.db_path) as conn:
         conn.execute("UPDATE providers SET tags_json = ? WHERE id = ?",
                      ('["documentary"]', "PROV-001A"))
-        conn.execute("INSERT INTO services_provider VALUES (?, ?)", ("PROV-001A", "editing.film"))
+        conn.execute("INSERT INTO services_provider VALUES (?, ?)", ("PROV-001A", "film.editing"))
 
     with TestClient(create_app(service=service)) as client:
         response = client.post("/api/projects/analyze", json={"description": EDIT_DESCRIPTION})
@@ -131,7 +136,7 @@ def test_analysis_keeps_specialist_mode_and_role_note_with_clarification():
         response = client.post("/api/projects/analyze", json={"description": EDIT_DESCRIPTION})
         assert response.status_code == 201
         proposal = response.json()
-        assert proposal["mode_matching"] == "level_service"
+        assert proposal["user_delivery_preference"] == "specialists"
         assert proposal["requirements"][0]["note"] == "المطلوب مونتير مستقل."
         assert proposal["clarifying_question"]
         assert client.post(f"/api/projects/{proposal['project_id']}/match").status_code == 409
@@ -177,7 +182,7 @@ def test_analysis_exposes_and_stores_action_film_constraints(tmp_path):
         stored = service.repo.get_project(proposal["project_id"])
         assert {k: proposal[k] for k in expected} == expected
         assert {k: stored[k] for k in expected} == expected
-        assert proposal["mode_matching"] is None
+        assert proposal["user_delivery_preference"] is None
         assert proposal["project_type_label_ar"] == "فيلم أكشن"
         suggestion, = proposal["requirements"]
         assert (suggestion["origin"], suggestion["state"]) == ("inferred", "proposed")
@@ -239,7 +244,7 @@ def test_scope_preserves_grounded_exclusions_and_conditions(tmp_path):
     from pathlib import Path
     from agent.demo import DemoModel
     from agent.service import AgentService
-    from backend.app.db.database import SCHEMA_PATH, import_fixtures, session
+    from backend.app.db.database import session
     from matching.repository import DEFAULT_FIXTURES
 
     class ScopedModel(DemoModel):
@@ -257,11 +262,20 @@ def test_scope_preserves_grounded_exclusions_and_conditions(tmp_path):
             }
 
     path = str(tmp_path / 'scope-demo.sqlite')
-    legacy_schema = Path(SCHEMA_PATH).read_text().replace(
+    # An older v1 database: narrower state CHECK, no evidence_quote, legacy alias codes.
+    legacy_schema = Path(__file__).with_name('fixtures').joinpath('schema_v1.sql').read_text(encoding='utf-8').replace(
         "'completed','excluded','conditional'", "'completed'").replace('  evidence_quote TEXT,\n', '')
+    fixture = json.loads(Path(DEFAULT_FIXTURES).read_text(encoding='utf-8'))
     with session(path) as conn:
         conn.executescript(legacy_schema)
-        import_fixtures(conn, json.loads(Path(DEFAULT_FIXTURES).read_text()))
+        conn.executemany('INSERT INTO services VALUES (?,?)', [(s['code'], s['label_ar']) for s in fixture['catalog']])
+        conn.execute("INSERT INTO projects(id,description_ar,created_at) VALUES ('P-DOC-001','قديم','2026-01-01')")
+        conn.execute("INSERT INTO requirements_project(project_id,service_code,origin,state) "
+                     "VALUES ('P-DOC-001','production.film','explicit','confirmed')")
+        conn.execute("INSERT INTO providers(id,name,city,model_delivery) VALUES ('PROV-011C','مونتير (تجريبي)','Jeddah','specialist')")
+        conn.execute("INSERT INTO services_provider VALUES ('PROV-011C','editing.film')")
+        conn.execute("INSERT INTO projects_portfolio VALUES ('PF-011C-01','PROV-011C','مونتاج (تجريبي)','action_film','specialist',2024)")
+        conn.execute("INSERT INTO services_portfolio VALUES ('PF-011C-01','editing.film')")
     app = create_app(db_path=path)
     app.state.service.agent_service = AgentService(ScopedModel())
     with TestClient(app) as client:
@@ -271,7 +285,7 @@ def test_scope_preserves_grounded_exclusions_and_conditions(tmp_path):
         proposal = response.json()
         assert proposal['unmapped_requirements'] == ['تأمين مسؤولية مدنية']
         rows = {row['code']: row for row in proposal['requirements']}
-        assert set(rows) == {'editing.film', 'film.cinematography', 'film.color_grading'}
+        assert set(rows) == {'film.editing', 'film.cinematography', 'film.color_grading'}
         assert rows['film.cinematography']['evidence_quote'] == 'ما نبي تصوير'
         assert rows['film.color_grading']['state'] == 'conditional'
         endpoint = f"/api/projects/{proposal['project_id']}"
@@ -280,13 +294,13 @@ def test_scope_preserves_grounded_exclusions_and_conditions(tmp_path):
         })
         assert blocked.status_code == 422
         confirmed = client.put(endpoint + '/requirements', json={
-            'requirements': [{'code': 'editing.film', 'state': 'confirmed'}],
+            'requirements': [{'code': 'film.editing', 'state': 'confirmed'}],
         })
         assert confirmed.status_code == 200
         assert {row['state'] for row in confirmed.json()['requirements']} == {'confirmed', 'excluded', 'conditional'}
         result = client.post(endpoint + '/match').json()
         assert result['status_run'] == 'completed'
-        assert [row['service_code'] for row in result['confirmed_requirements']] == ['editing.film']
+        assert [row['service_code'] for row in result['confirmed_requirements']] == ['film.editing']
         criteria = result['recommendations'][0]['score_criteria']
         assert sum(row['points'] for row in criteria) == 100
         assert app.state.service.repo.get_project('P-DOC-001')['requirements']

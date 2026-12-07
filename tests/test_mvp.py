@@ -41,7 +41,7 @@ def validate(result, tools, catalog):
                                        "is_synthetic_demo": True}
         catalog.update(provider["services"])
     assert validate_match_result(json.loads(json.dumps(result)), service_codes=catalog,
-                                 providers=providers, portfolios=portfolios) == []
+                                 providers=providers, portfolios=portfolios, demo_only=False) == []
 
 
 def test_sqlite_expansion_and_owned_evidence(database):
@@ -115,10 +115,10 @@ def test_weak_narrow_hit_revises_before_recommending(database):
                            ('["documentary"]', "PROV-001A"))
     service = AgentService(DemoModel())
     project = confirmed(service, EDIT_DESCRIPTION)
-    project["delivery_preference"] = "end_to_end"
+    project["user_delivery_preference"] = "end_to_end"
     # Give the narrow provider a declared service but no supporting portfolio.
     with sqlite3.connect(database) as connection:
-        connection.execute("INSERT INTO services_provider VALUES (?,?)", ("PROV-001A", "editing.film"))
+        connection.execute("INSERT INTO services_provider VALUES (?,?)", ("PROV-001A", "film.editing"))
     tools = MatchingTools(database)
     result = service.run_matching(project, tools, "run")
     assert result["run_status"] == "completed"
@@ -218,7 +218,7 @@ def test_declared_specialist_without_portfolio_is_not_recommended(database, remo
             connection.execute(
                 "DELETE FROM projects_portfolio WHERE id IN "
                 "(SELECT portfolio_id FROM services_portfolio WHERE service_code = ?)",
-                ("editing.film",),
+                ("film.editing",),
             )
 
     service = AgentService(DemoModel())
