@@ -110,6 +110,21 @@ JSON Schema الرسمي لـv1.2 لم يُكتب بعد، وهو بند مفت�
 
 فحص الحزمة العامة (`public_import.validate_bundle`) يرفض الحقول خارج القائمة المسموحة (بما فيها حقول التواصل)، والمعرفات التي لا تبدأ بـ`PUB-`، والأكواد خارج الكتالوج، والأعمال المنسوبة لمزود غير موجود، وأي سجل بلا مصدر `https` أو بغير `self_reported`، وأي تعارض بين `services.json` في الحزمة وكتالوج المستودع. عند الاستيراد: `delivered_end_to_end: false` يُسجل `unknown`، وتبقى حقول السعر والتوفر `NULL`.
 
+### الدفعات المرحلية (`data/staging/<batch_id>/`)
+
+دفعات جديدة من مصادر عامة تُكتب أولًا في `data/staging/<batch_id>/` **بنفس الملفات الأربعة ونفس الحقول** أعلاه، لذا يطبق عليها `validate_bundle` و`import_bundle` دون تعديل. إضافات مسموحة لا يقرؤها الاستيراد:
+
+| الموضع | الإضافة |
+|---|---|
+| `provenance.json` لكل سجل | `retrieved` (تاريخ القراءة `YYYY-MM-DD`)، و`year` (رقم، عند نشره)، و`source_type` ∈ `provider_public_website` \| `client_public_page` \| `official_public_page` |
+| مجلد الدفعة | `README.md` (وصف ونقاط شك)، و`REVIEW_REPORT.md` (ناتج أمر المراجعة)، و`review.json` اختياري: `{"reviewer", "date", "decisions": {id: approve \| reject \| needs_changes}}` |
+
+`python -m backend.app.db.review_bundle data/staging/<batch_id>` يفحص الدفعة ولا يكتب شيئًا، ويرفض أيضًا بيانات التواصل في حقول الأعمال والمصادر التي لا يغطيها `validate_bundle`. الترقية إلى القاعدة أو إلى حزمة جديدة (`nasaq_data_v2`) يدوية بعد المراجعة، ولا تغيّر `DEFAULT_BUNDLE`. انظر [DATA_COLLECTION.md](DATA_COLLECTION.md).
+
+| الدفعة | العدد | الحالة |
+|---|---|---|
+| `data/staging/exhibitions_2026-12-07/` | 8 مزودين، 23 عملًا (معارض) | تجتاز الفحص؛ غير مراجَعة وغير مستوردة |
+
 ## 5. ترحيل القاعدة
 
 `ensure_demo_db` (يُستدعى عند الإقلاع وفي أمر البذر) يرحّل قاعدة v1 في مكانها: يضيف الأعمدة الناقصة، ويعيد بناء `requirements_project` إن كان ينقصها `evidence_quote`، ويبذر الكتالوج، ويحوّل الأكواد البديلة إلى المعتمدة، ويسجل `schema_version = 2` في `schema_meta`. الترحيل لا يحذف صفوفًا، ويمكن تشغيله مرتين. يغطيه الاختبار `test_v1_database_is_migrated_in_place_without_losing_rows` على نسخة من المخطط الأصلي (`backend/tests/fixtures/schema_v1.sql`).

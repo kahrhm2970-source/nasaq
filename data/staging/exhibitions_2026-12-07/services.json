@@ -1,0 +1,219 @@
+[
+  {
+    "code": "film.scriptwriting",
+    "name_ar": "كتابة السيناريو",
+    "sector": "film",
+    "notes_ar": "قد تكون مكتملة",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "film.production_management",
+    "name_ar": "إدارة الإنتاج",
+    "sector": "film",
+    "notes_ar": "مهمة في التنفيذ المتكامل",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "film.directing",
+    "name_ar": "الإخراج",
+    "sector": "film",
+    "notes_ar": "يتوقف على نطاق العمل",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "film.cinematography",
+    "name_ar": "التصوير السينمائي",
+    "sector": "film",
+    "notes_ar": "تصوير المشاهد والمقابلات",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "film.location_sound",
+    "name_ar": "تسجيل الصوت الميداني",
+    "sector": "film",
+    "notes_ar": "مختلف عن معالجة الصوت النهائية",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "film.editing",
+    "name_ar": "المونتاج",
+    "sector": "film",
+    "notes_ar": "مرحلة ما بعد الإنتاج",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "film.color_grading",
+    "name_ar": "تصحيح الألوان",
+    "sector": "film",
+    "notes_ar": "احتياج محتمل بحسب التسليم",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "film.sound_post",
+    "name_ar": "معالجة الصوت النهائية",
+    "sector": "film",
+    "notes_ar": "مزج وتنظيف وإعداد الصوت",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "film.music_composition",
+    "name_ar": "تأليف موسيقى",
+    "sector": "film",
+    "notes_ar": "ليس إلزاميًا لكل فيلم",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "film.subtitling",
+    "name_ar": "الترجمة النصية",
+    "sector": "film",
+    "notes_ar": "بحسب الجمهور المطلوب",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "film.motion_graphics",
+    "name_ar": "موشن جرافيك",
+    "sector": "film",
+    "notes_ar": "بحسب المحتوى",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "film.production_logistics",
+    "name_ar": "لوجستيات الإنتاج",
+    "sector": "film",
+    "notes_ar": "قد تشمل تجهيزات وتنظيم مواقع",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "exhibition.spatial_design",
+    "name_ar": "تصميم مساحات المعرض",
+    "sector": "exhibition",
+    "notes_ar": "مكتمل في السيناريو B",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "exhibition.curatorial",
+    "name_ar": "تنسيق المحتوى المعروضي",
+    "sector": "exhibition",
+    "notes_ar": "يعتمد على صاحب المشروع",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "exhibition.fabrication",
+    "name_ar": "تصنيع وتجهيز وحدات العرض",
+    "sector": "exhibition",
+    "notes_ar": "مطلوب صراحة في السيناريو B",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "exhibition.installation",
+    "name_ar": "تركيب التجهيزات",
+    "sector": "exhibition",
+    "notes_ar": "مطلوب صراحة",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "exhibition.lighting",
+    "name_ar": "إضاءة المعرض",
+    "sector": "exhibition",
+    "notes_ar": "مطلوب صراحة",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "exhibition.transport",
+    "name_ar": "نقل التجهيزات",
+    "sector": "exhibition",
+    "notes_ar": "يحتاج مراجعة بحسب نطاق المعرض",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "exhibition.wayfinding",
+    "name_ar": "لوحات التوجيه",
+    "sector": "exhibition",
+    "notes_ar": "اختياري بحسب تصميم التجربة",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "exhibition.interactive_media",
+    "name_ar": "وسائط تفاعلية",
+    "sector": "exhibition",
+    "notes_ar": "اختياري",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "exhibition.exhibit_mounting",
+    "name_ar": "تثبيت المعروضات",
+    "sector": "exhibition",
+    "notes_ar": "قد يتطلب تخصصًا خاصًا",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "exhibition.conservation_support",
+    "name_ar": "دعم حفظ القطع",
+    "sector": "exhibition",
+    "notes_ar": "ليس لكل معرض؛ يحتاج خبرة مناسبة",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "exhibition.graphic_production",
+    "name_ar": "إنتاج المواد الرسومية",
+    "sector": "exhibition",
+    "notes_ar": "بحسب التصميم المعتمد",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "exhibition.project_logistics",
+    "name_ar": "لوجستيات تنفيذ المعرض",
+    "sector": "exhibition",
+    "notes_ar": "نقل وترتيب وتنسيق التنفيذ",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "heritage.restoration",
+    "name_ar": "ترميم المباني التراثية",
+    "sector": "heritage",
+    "notes_ar": "كود توسع مقترح، يحتاج اعتمادًا",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "heritage.conservation",
+    "name_ar": "صون المباني التراثية",
+    "sector": "heritage",
+    "notes_ar": "كود توسع مقترح، يحتاج اعتمادًا",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "music.production",
+    "name_ar": "إنتاج الموسيقى",
+    "sector": "music",
+    "notes_ar": "كود توسع مقترح، يحتاج اعتمادًا",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "music.recording",
+    "name_ar": "التسجيل الموسيقي",
+    "sector": "music",
+    "notes_ar": "كود توسع مقترح، يحتاج اعتمادًا",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "music.mixing_mastering",
+    "name_ar": "المزج والإتقان الصوتي",
+    "sector": "music",
+    "notes_ar": "كود توسع مقترح، يحتاج اعتمادًا",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "theatre.scenic_design",
+    "name_ar": "تصميم المناظر المسرحية",
+    "sector": "theatre",
+    "notes_ar": "كود توسع مقترح، يحتاج اعتمادًا",
+    "is_synthetic_demo": false
+  },
+  {
+    "code": "theatre.scenic_fabrication",
+    "name_ar": "تصنيع المناظر المسرحية",
+    "sector": "theatre",
+    "notes_ar": "كود توسع مقترح، يحتاج اعتمادًا",
+    "is_synthetic_demo": false
+  }
+]
