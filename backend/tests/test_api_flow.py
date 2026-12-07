@@ -191,3 +191,36 @@ def test_run_is_persisted_and_readable_with_strategy():
     assert got["strategy"] == result["strategy"]
     assert got["contract_version"] == "1.2-proposed"
     assert [e["sequence"] for e in got["events"]] == list(range(1, len(got["events"]) + 1))
+
+
+# ---------------------------------------------------------------- model-written strategy explanation
+class Explaining(ScriptedModel):
+    def __init__(self, analysis, text):
+        super().__init__(analysis)
+        self.text = text
+
+    def choose(self, history, options):
+        call_id, name, args = super().choose(history, options)
+        if "explanation_ar" in options[0]["function"]["parameters"]["properties"]:
+            args["explanation_ar"] = self.text
+        return call_id, name, args
+
+
+def test_model_explanation_is_kept_separate_normalised_and_bounded():
+    from agent.service import EXPLANATION_MAX_CHARS
+    svc = new_service(Explaining(ACTION, "  الخدمات\nمترابطة   " + "ت" * 400), showcase=True)
+    _, result = analyze_confirm_match(svc)
+    item, = result["strategy"]["agent_explanations"]
+    assert item["step"] == "select_matching_strategy"
+    assert item["text_ar"].startswith("الخدمات مترابطة ت") and len(item["text_ar"]) == EXPLANATION_MAX_CHARS
+    # the fixed, validated rationale still drives the event; the free text never replaces it
+    plan = next(e for e in result["events"] if e["tool_name"] == "select_matching_strategy")
+    assert plan["reason_summary_ar"] and "ت" * 50 not in plan["reason_summary_ar"]
+    assert svc.get_run(result["run_id"])["result"]["strategy"]["agent_explanations"] == [item]
+
+
+def test_simulated_model_writes_no_explanation_and_non_text_is_rejected():
+    _, result = analyze_confirm_match(new_service(ScriptedModel(ACTION), showcase=True))
+    assert result["strategy"]["agent_explanations"] == []
+    _, result = analyze_confirm_match(new_service(Explaining(ACTION, {"x": 1}), showcase=True))
+    assert result["status_run"] == "failed" and result["recommendations"] == []

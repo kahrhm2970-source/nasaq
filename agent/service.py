@@ -41,6 +41,10 @@ MAX_TOOL_CALLS = 8          # per strategy
 MAX_STRATEGIES = 2          # initial strategy + at most one re-plan
 SUFFICIENCY_SCORE = 0.4
 OPTIONS_PER_TARGET = 2
+EXPLANATION_MAX_CHARS = 280  # model-written strategy explanation, shown labelled as the model's own words
+EXPLANATION_FIELD = {"type": "string", "description": (
+    "One or two short Arabic sentences explaining this choice from the confirmed scope only. "
+    "Do not name providers or claim prices, availability or quality.")}
 
 
 def _spec(name: str, description: str, **properties) -> dict:
@@ -53,6 +57,16 @@ def _spec(name: str, description: str, **properties) -> dict:
 
 def _choice(values) -> dict:
     return {"type": "string", "enum": list(values)}
+
+
+def _explanation(value) -> str | None:
+    """Normalise free text written by the model: plain text only, bounded, never required."""
+    if not isinstance(value, str):
+        return None
+    text = " ".join(value.split())
+    if len(text) > EXPLANATION_MAX_CHARS:
+        text = text[:EXPLANATION_MAX_CHARS - 1].rstrip() + "…"
+    return text or None
 
 
 def _provenance(record: dict) -> dict:
@@ -230,9 +244,12 @@ class AgentService:
         allowed = {option["function"]["name"]: option["function"]["parameters"] for option in options}
         spec = allowed.get(name)
         if (not spec or not isinstance(args, dict) or args.keys() != set(spec["required"])
-                or any(args[key] not in prop["enum"] for key, prop in spec["properties"].items())):
+                or any(args[key] not in prop["enum"] for key, prop in spec["properties"].items() if "enum" in prop)
+                or any(not isinstance(args[key], str) for key, prop in spec["properties"].items()
+                       if "enum" not in prop)):
             raise ModelError("Model requested an unavailable action.")
-        return call_id, name, args
+        return call_id, name, {key: (value if "enum" in spec["properties"][key] else _explanation(value))
+                               for key, value in args.items()}
 
     def run_matching(self, confirmed_project: dict, matching_tools: MatchingTools,
                      run_id: str, event_sink: Callable[[dict], None] | None = None) -> dict:
@@ -256,7 +273,9 @@ class AgentService:
         strategy = {"user_delivery_preference": preference, "agent_selected_strategy": None,
                     "strategy_source": "user_preference" if preference else "agent",
                     "strategies_tried": [], "replanned": False, "max_strategies": MAX_STRATEGIES,
-                    "max_tool_calls_per_strategy": MAX_TOOL_CALLS}
+                    "max_tool_calls_per_strategy": MAX_TOOL_CALLS,
+                    # Free text written by the model; not verified, shown labelled as such.
+                    "agent_explanations": []}
 
         def emit(kind, summary, reason="", tool=None, status="completed"):
             event = log.log(kind, summary, reason, tool_name=tool, status=status).to_dict()
@@ -304,13 +323,16 @@ class AgentService:
                     {"role": "user", "content": json.dumps(brief, ensure_ascii=False)},
                 ], [_spec("select_matching_strategy", "Choose the initial matching strategy.",
                           matching_mode=_choice(MATCHING_MODES),
-                          rationale=_choice(STRATEGY_RATIONALES))])
+                          rationale=_choice(STRATEGY_RATIONALES), explanation_ar=EXPLANATION_FIELD)])
             except ModelError as exc:
                 emit("plan", "تعذر اختيار مسار المطابقة.", str(exc)[:200],
                      tool="select_matching_strategy", status="failed")
                 return finish("failed", "تعذر على الوكيل اختيار مسار المطابقة. يمكنك إعادة المحاولة.")
             mode = args["matching_mode"]
             strategy["agent_selected_strategy"] = mode
+            if args.get("explanation_ar"):
+                strategy["agent_explanations"].append({"step": "select_matching_strategy",
+                                                       "text_ar": args["explanation_ar"]})
             emit("plan", f"اختار الوكيل المطابقة على {MODE_LABELS[mode]}.",
                  STRATEGY_RATIONALES[args["rationale"]], tool="select_matching_strategy")
 
@@ -322,7 +344,7 @@ class AgentService:
                 and len(strategy["strategies_tried"]) < MAX_STRATEGIES):
             other = "service_level" if mode == "project_level" else "project_level"
             try:
-                _, name, _ = self._decide([
+                _, name, switch_args = self._decide([
                     {"role": "system", "content": (
                         "The first matching strategy finished without full verified coverage. Decide whether "
                         "trying the other strategy could produce evidence-backed results, or finish with the "
@@ -331,12 +353,14 @@ class AgentService:
                         brief, first_strategy=mode, first_status=outcome["status"],
                         verified_recommendations=len(outcome["recommendations"])), ensure_ascii=False)},
                 ], [_spec("switch_strategy", "Run the other matching strategy once.",
-                          matching_mode=_choice([other])),
-                    _spec("finish_matching", "Keep the current result.")])
+                          matching_mode=_choice([other]), explanation_ar=EXPLANATION_FIELD),
+                    _spec("finish_matching", "Keep the current result.", explanation_ar=EXPLANATION_FIELD)])
             except ModelError as exc:
                 emit("evaluate", "تعذر تقييم الحاجة لتغيير المسار؛ أُبقيت النتيجة الحالية.", str(exc)[:200],
                      status="failed")
-                name = "finish_matching"
+                name, switch_args = "finish_matching", {}
+            if switch_args.get("explanation_ar"):
+                strategy["agent_explanations"].append({"step": name, "text_ar": switch_args["explanation_ar"]})
             if name == "switch_strategy":
                 strategy["replanned"] = True
                 emit("replan", f"أعاد الوكيل التخطيط: المطابقة على {MODE_LABELS[other]}.",

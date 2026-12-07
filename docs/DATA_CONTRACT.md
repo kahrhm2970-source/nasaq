@@ -63,7 +63,10 @@ JSON Schema الرسمي لـv1.2 لم يُكتب بعد، وهو بند مفت�
     "strategy_source": "agent | user_preference",
     "strategies_tried": ["project_level", "service_level"],
     "replanned": true,
-    "max_strategies": 2, "max_tool_calls_per_strategy": 8
+    "max_strategies": 2, "max_tool_calls_per_strategy": 8,
+    "agent_explanations": [         // نص يكتبه النموذج: غير متحقق منه، ≤ 280 حرفًا، ويُعرض موسومًا بذلك
+      {"step": "select_matching_strategy | switch_strategy | finish_matching", "text_ar": "…"}
+    ]
   },
   "recommendations": [{
     "provider_id": "…", "name": "…", "provider_type": "…",
@@ -91,6 +94,8 @@ JSON Schema الرسمي لـv1.2 لم يُكتب بعد، وهو بند مفت�
 ```
 
 `GET /api/matching-runs/{id}` يعيد هذا الكائن داخل `result`، مع `run_id` و`status_run` و`mode_matching` و`events` في المستوى الأعلى.
+
+سبب الاختيار في الأحداث (`reason_summary_ar`) يبقى جملة ثابتة يختار النموذج نوعها من قائمة مغلقة، أما `agent_explanations` فنص حر يكتبه النموذج. يُطبَّع الأخير (مسافات، وحد 280 حرفًا)، وأي قيمة غير نصية تُفشل التشغيل. النموذج الوهمي لا يكتب شرحًا.
 
 أدوات الوكيل المسموحة: `select_matching_strategy`، و`switch_strategy`، و`search_providers`، و`rank_candidates`، و`inspect_provider`، و`finish_matching`.
 

@@ -17,7 +17,7 @@ python -m pytest -q
 
 ```text
 python -m pytest -q
-124 passed, 681 subtests passed
+126 passed, 681 subtests passed
 ```
 
 | الملف | العدد | ما يغطيه |

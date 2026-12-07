@@ -244,6 +244,13 @@ function ProjectContext({ proposal, projectType, setProjectType, busy }) {
   )
 }
 
+// Services the user asked for start selected (they can untick); agent suggestions start unselected.
+function defaultSelection(requirements) {
+  return requirements
+    .filter(row => row.state === 'confirmed' || (row.origin === 'explicit' && row.state === 'proposed'))
+    .map(row => row.code)
+}
+
 function Review({ proposal, selected, toggle, projectType, setProjectType, submit, busy }) {
   const selectable = proposal.requirements.filter(row => ['proposed', 'confirmed'].includes(row.state))
   const requested = selectable.filter(row => row.origin === 'explicit')
@@ -265,9 +272,9 @@ function Review({ proposal, selected, toggle, projectType, setProjectType, submi
           {proposal.clarifying_question && (
             <div className="notice"><Info size={20} /><p>{proposal.clarifying_question}</p></div>
           )}
-          <RequirementGroup title="ذكرتها في طلبك" description="الخدمات التي استخرجها نسق من وصفك."
+          <RequirementGroup title="ذكرتها في طلبك" description="محددة تلقائيًا لأنك ذكرتها. ألغِ تحديد ما لا تريده."
                             icon={ClipboardList} rows={requested} selected={selected} toggle={toggle} kind="explicit" />
-          <RequirementGroup title="اقترحها الوكيل" description="أضف ما يناسب مشروعك إلى البحث."
+          <RequirementGroup title="اقترحها الوكيل" description="غير محددة. حدّد ما يناسب مشروعك لإضافته إلى البحث."
                             icon={Sparkles} rows={inferred} selected={selected} toggle={toggle} kind="inferred" />
           <RequirementGroup title="أعمال مكتملة" description="تُستبعد من نطاق البحث."
                             icon={FileCheck2} rows={completed} selected={selected} toggle={toggle} kind="completed" />
@@ -431,6 +438,25 @@ function strategySummary(strategy) {
   return 'اختار الوكيل طريقة البحث وفق نطاق العمل المعتمد.'
 }
 
+const explanationSteps = {
+  select_matching_strategy: 'سبب اختيار طريقة البحث',
+  switch_strategy: 'سبب تغيير طريقة البحث',
+  finish_matching: 'سبب الاكتفاء بالنتيجة',
+}
+
+function AgentExplanations({ strategy }) {
+  const items = (strategy?.agent_explanations || []).filter(item => item?.text_ar)
+  if (!items.length) return null
+  return (
+    <aside className="agent-explanation" aria-label="شرح الوكيل بكلماته">
+      <p className="agent-explanation-label"><Sparkles size={16} aria-hidden="true" /> شرح الوكيل بكلماته · نص مولَّد آليًا وغير متحقق منه</p>
+      {items.map((item, index) => (
+        <p key={index}><strong>{explanationSteps[item.step] || 'شرح'}:</strong> {item.text_ar}</p>
+      ))}
+    </aside>
+  )
+}
+
 function Results({ result, onSelect, revisit, newProject, canReview, retry, busy }) {
   const recommendations = result.recommendations || []
   const serviceLevel = result.mode_matching === 'level_service'
@@ -447,6 +473,7 @@ function Results({ result, onSelect, revisit, newProject, canReview, retry, busy
         <p>{resultStates[result.status_run] || 'نتيجة البحث'}{modes[result.mode_matching] ? ` · ${modes[result.mode_matching]}` : ''}</p>
         {strategySummary(result.strategy) && <p className="subtle">{strategySummary(result.strategy)}</p>}
       </div>
+      <AgentExplanations strategy={result.strategy} />
       {hasSynthetic && (
         <p className="notice demo-directory"><Info size={18} aria-hidden="true" /> بعض المزوّدين في النتائج بيانات خيالية للتجربة، وكل بطاقة توضح مصدرها.</p>
       )}
@@ -560,7 +587,7 @@ function App() {
     try {
       const next = await api.analyze(description.trim())
       setProposal(next)
-      setSelected(next.requirements.filter(row => row.state === 'confirmed').map(row => row.code))
+      setSelected(defaultSelection(next.requirements))
       setProjectType(next.project_type || '')
       navigate('review')
     } catch (failure) {

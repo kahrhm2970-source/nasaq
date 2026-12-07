@@ -46,12 +46,14 @@ class DemoModel:
 
     def choose(self, history: list[dict], options: list[dict]) -> tuple:
         tool = options[0]["function"]
-        args = {key: value["enum"][0] for key, value in tool["parameters"]["properties"].items()}
+        # Enum fields take the first offered value; free-text fields stay empty (nothing is simulated as model prose).
+        args = {key: value["enum"][0] if "enum" in value else ""
+                for key, value in tool["parameters"]["properties"].items()}
         if tool["name"] == "select_matching_strategy":
             services = json.loads(history[-1]["content"]).get("confirmed_services", [])
             single = len(services) == 1
             args = {"matching_mode": "service_level" if single else "project_level",
-                    "rationale": "single_service" if single else "integrated_scope"}
+                    "rationale": "single_service" if single else "integrated_scope", "explanation_ar": ""}
         return f"stub-{len(history)}", tool["name"], args
 
 
