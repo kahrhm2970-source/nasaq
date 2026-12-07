@@ -17,6 +17,7 @@ from agent.service import AgentService
 from matching.filtering import check_constraints
 from matching.sqlite_tools import MatchingTools, constraint_context
 from nasaq_contract import catalog as service_catalog
+from nasaq_contract.project_types import normalize_project_type
 
 from .contracts.adapter import CONTRACT_VERSION, from_agent_service, validate_agent_result
 from .db.database import session, utc_now
@@ -159,7 +160,9 @@ class MatchingService:
             project_type = body["project_type"]
             if not isinstance(project_type, str) or not project_type.strip() or len(project_type) > 60:
                 raise ApiError(422, "invalid_input", "project_type must be a non-empty string")
-            project_type = project_type.strip()
+            project_type = normalize_project_type(project_type)
+            if project_type is None:
+                raise ApiError(422, "invalid_input", "project_type must be a project-type code")
         stored, matchable = set(self.repo.catalog_codes()), service_catalog.labels()
         seen, old = set(), {r["code"]: r for r in project["requirements"]}
         rows = []

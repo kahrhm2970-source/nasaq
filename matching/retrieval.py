@@ -2,6 +2,8 @@
 automatic re-search; the agent decides which mode to call."""
 from __future__ import annotations
 
+from nasaq_contract.project_types import normalize_project_type
+
 from .repository import active_service_codes
 
 SEARCH_MODES = ("tag_only", "portfolio_and_capabilities")
@@ -20,6 +22,8 @@ PROJECT_TYPE_EQUIVALENTS = {
 def related_project_types(project_type) -> set:
     if not project_type:
         return set()
+    # Projects stored before normalisation may still hold a variant such as film.documentary.
+    project_type = normalize_project_type(project_type) or project_type
     return {project_type} | PROJECT_TYPE_EQUIVALENTS.get(project_type, set())
 
 

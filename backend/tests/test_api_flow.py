@@ -117,6 +117,25 @@ def test_agent_selects_service_level_for_a_single_service():
     assert result["recommendations"][0]["target_service_code"] == "film.editing"
 
 
+def test_model_project_type_variant_is_normalised_before_matching():
+    # Live run 2026-12-07: the model returned film.documentary, which matched no documentary work.
+    svc = new_service(ScriptedModel({"project_type": "film.documentary", "city": "Riyadh",
+                                     "requirements": explicit("film.editing")}))
+    proposal, result = analyze_confirm_match(svc)
+    assert proposal["project_type"] == "documentary"
+    assert result["status_run"] == "completed"
+    assert result["recommendations"][0]["target_service_code"] == "film.editing"
+
+
+def test_user_edited_project_type_is_normalised_or_rejected():
+    svc = new_service(ScriptedModel({"project_type": None, "requirements": explicit("film.editing")}))
+    proposal = svc.analyze_project({"description": "مونتاج"})
+    body = {"requirements": [{"code": "film.editing", "state": "confirmed"}]}
+    assert _err(svc.confirm_requirements, proposal["project_id"], dict(body, project_type="فيلم")).status == 422
+    assert svc.confirm_requirements(proposal["project_id"],
+                                    dict(body, project_type="Documentary Film"))["project_type"] == "documentary"
+
+
 def test_agent_replans_to_service_level_when_no_integrated_evidence_exists():
     heritage = {"project_type": "heritage_restoration", "city": "Riyadh",
                 "requirements": explicit("heritage.restoration", "heritage.conservation")}
