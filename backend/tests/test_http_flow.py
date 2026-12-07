@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 
 from backend.app.main import create_app
-from agent.demo import EDIT_DESCRIPTION
+from backend.tests.fake_model import EDIT_DESCRIPTION
 from ._helpers import new_service
 
 
@@ -38,7 +38,7 @@ def test_http_requires_confirmation_and_returns_persisted_result():
 
 
 def test_http_new_agent_analyzes_matches_and_persists():
-    from agent.demo import DemoModel, EDIT_DESCRIPTION, documentary
+    from backend.tests.fake_model import DemoModel, EDIT_DESCRIPTION, documentary
     from agent.service import AgentService
 
     service = new_service(agent_service=AgentService(DemoModel()))
@@ -83,7 +83,7 @@ def test_http_new_agent_analyzes_matches_and_persists():
 
 
 def test_http_weak_search_expands_and_persists_evidence():
-    from agent.demo import DemoModel, EDIT_DESCRIPTION
+    from backend.tests.fake_model import DemoModel, EDIT_DESCRIPTION
     from agent.service import AgentService
     from backend.app.db.database import session
 
@@ -121,7 +121,7 @@ def test_http_weak_search_expands_and_persists_evidence():
 
 
 def test_analysis_keeps_specialist_mode_and_role_note_with_clarification():
-    from agent.demo import DemoModel, EDIT_DESCRIPTION
+    from backend.tests.fake_model import DemoModel, EDIT_DESCRIPTION
     from agent.service import AgentService
 
     class EditingWithQuestion(DemoModel):
@@ -195,7 +195,7 @@ def test_analysis_exposes_and_stores_action_film_constraints(tmp_path):
 
 
 def test_action_match_compares_verified_options_and_budget(tmp_path):
-    from agent.demo import DemoModel
+    from backend.tests.fake_model import DemoModel
     from agent.service import AgentService
 
     class ActionFilmModel(DemoModel):
@@ -242,7 +242,7 @@ def test_action_match_compares_verified_options_and_budget(tmp_path):
 def test_scope_preserves_grounded_exclusions_and_conditions(tmp_path):
     import json
     from pathlib import Path
-    from agent.demo import DemoModel
+    from backend.tests.fake_model import DemoModel
     from agent.service import AgentService
     from backend.app.db.database import session
     from matching.repository import DEFAULT_FIXTURES

@@ -1,5 +1,5 @@
 {
-  "_note": "Synthetic demo fixtures. Replace with shared/synthetic-data/*.json once the real schema is confirmed with the integration owner.",
+  "_note": "Synthetic demo fixtures for the matching engine tests. Not real providers.",
   "catalog": [
     {"code": "scriptwriting.film", "label_ar": "كتابة سيناريو فيلم"},
     {"code": "production.film", "label_ar": "إنتاج فيلم"},

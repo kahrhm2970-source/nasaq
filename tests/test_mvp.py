@@ -4,7 +4,7 @@ import sqlite3
 
 import pytest
 
-from agent.demo import DemoModel, EDIT_DESCRIPTION, documentary
+from backend.tests.fake_model import DemoModel, EDIT_DESCRIPTION, documentary
 from agent.model import OpenAIModel
 from agent.service import AgentService
 from backend.app.db.database import reset_demo_db

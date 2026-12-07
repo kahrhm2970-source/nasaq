@@ -3,7 +3,7 @@ on OPENAI_API_KEY and nothing is selected automatically because a secret is miss
 import os
 import tempfile
 
-from agent.demo import DemoModel
+from backend.tests.fake_model import DemoModel
 from agent.service import AgentService
 from backend.app.db.database import add_showcase_data, reset_demo_db, session
 from backend.app.db.public_import import import_bundle, load_bundle

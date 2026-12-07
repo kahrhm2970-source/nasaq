@@ -2,7 +2,7 @@
 
 نموذج أولي (MVP) لمطابقة احتياجات المشاريع الثقافية مع مقدمي الخدمات. يشرح النظام سبب كل ترشيح، ويعرض البدائل والقيود غير المعروفة. هذه النسخة مُهيأة **للدراسة والتطوير المشترك**، وليست منتجًا جاهزًا للإنتاج.
 
-> آخر تحديث للوثائق: 2026-12-07 (فرع `mvp-handoff-p0`). ما اختُبر فعلًا موثق في [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md).
+> آخر تحديث للوثائق: 2026-12-07. ما اختُبر فعلًا موثق في [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md).
 
 ## الفكرة في سطرين
 
@@ -20,7 +20,7 @@
 
 - Python 3.10+ (اختُبر على 3.12)
 - Node.js 20+ للواجهة فقط (بُنيت محليًا على 26.14، وصورة Docker تستخدم 22)
-- مفتاح OpenAI للتحليل والمطابقة الحيين. **بدونه** يعمل الخادم والواجهة، لكن التحليل والمطابقة يعيدان `503 agent_not_configured`. لا يوجد بديل قواعد صامت.
+- مفتاح OpenAI API **خاص بالجهة المشغِّلة** للتحليل والمطابقة. لا يُسلَّم مع المشروع أي مفتاح. **بدونه** يعمل الخادم والواجهة، لكن التحليل والمطابقة يعيدان `503 agent_not_configured`. لا يوجد بديل قواعد صامت، ولا يُستخدم نموذج وهمي خارج الاختبارات.
 
 ## التشغيل من نسخة نظيفة
 
@@ -74,11 +74,19 @@ npm run dev        # أو npm run build ليقدّمها FastAPI من frontend/d
 python -m pytest -q
 ```
 
-**6) عرض سطر الأوامر دون مفتاح** (نموذج وهمي محقون صراحة، وأدوات SQLite حقيقية):
+**6) تجربة الوكيل الحي من سطر الأوامر** (يتطلب `OPENAI_API_KEY`، ويطلب اعتمادك قبل المطابقة):
 
 ```sh
-python -m agent.demo --offline --scope editing
+python -m agent.demo --scope editing
 ```
+
+**7) تقييم الوكيل الحي** على 20 مشروعًا ثقافيًا بتوقعات مكتوبة يصححها الكود (التفاصيل في [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md#تقييم-الوكيل-الحي-التحليل)):
+
+```sh
+python -m agent.evaluate --repeat 3      # أو على ويندوز: .\scripts\run_agent_eval.ps1 -Repeat 3
+```
+
+السكربت `scripts/run_agent_eval.ps1` يقرأ المفتاح مخفيًا ويحذفه من الجلسة بعد التشغيل، والنتائج تُحفظ في `eval_results/`.
 
 سيناريوهات العرض أمام الصندوق في [DEMO.md](DEMO.md).
 
@@ -98,16 +106,17 @@ python -m agent.demo --offline --scope editing
 ## تنظيم المستودع
 
 ```text
-agent/            وكيل LLM: التحليل، واختيار الاستراتيجية، وحلقة الأدوات (service.py)، والعميل (model.py)، والنموذج الوهمي (demo.py)
+agent/            وكيل LLM: التحليل، واختيار الاستراتيجية، وحلقة الأدوات (service.py)، وعميل OpenAI (model.py)، وعرض سطر الأوامر (demo.py)، والتقييم الحي (evaluate.py)
 matching/         محرك حتمي: الاسترجاع، والقيود، والترتيب (ranking.py)، والبدائل، والأدوات للقراءة فقط (sqlite_tools.py)
 backend/app/      FastAPI، وMatchingService، وSQLite (schema.sql، database.py، seed.py، public_import.py)
 nasaq_contract/   الكتالوج الموحد (catalog.py) وفحوص العقد الدلالية
 data/catalog/     services.json: المصدر الوحيد لأكواد الخدمات
-data/public_sources/nasaq_data_v1/   حزمة بيانات عامة مرحلية مع مصادرها
+data/public_sources/nasaq_data_v1/   حزمة بيانات عامة مستوردة مع مصادرها
+data/staging/     دفعتا بيانات عامة جديدتان بانتظار مراجعة بشرية (غير مستوردتين، انظر docs/DATA_COLLECTION.md)
+data/eval/        حالات تقييم الوكيل الحي
+scripts/          سكربت تشغيل التقييم الحي على ويندوز
 frontend/         React + Vite، عربية RTL
-docs/             المعمارية، والعقد، ونتائج الاختبار، والحدود، ومراجعة الكود
-references/       قائمة أسماء مرجعية (486 اسمًا). ليست مزودين ولا تُستورد
-00_…/ 01_…/ 02_…  وثائق PDF الأصلية (العقد v1.1، والواجهة، والبيانات) دون تعديل
+docs/             المعمارية، والعقد، وجمع البيانات، ونتائج الاختبار، والحدود
 ```
 
 ## الوثائق
@@ -117,9 +126,8 @@ references/       قائمة أسماء مرجعية (486 اسمًا). ليست 
 - [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md): نتائج مؤرخة وحدود الاختبار.
 - [docs/LIMITATIONS_AND_ROADMAP.md](docs/LIMITATIONS_AND_ROADMAP.md): الحدود المعروفة وخارطة التطوير.
 - [DEMO.md](DEMO.md): سيناريوها الفيلم والمعرض.
+- [docs/DATA_COLLECTION.md](docs/DATA_COLLECTION.md): جمع البيانات العامة ومراجعتها وترقيتها.
 - [CHANGELOG.md](CHANGELOG.md): التغييرات.
-- [docs/AUDIT_2026-12-07.md](docs/AUDIT_2026-12-07.md): مراجعة الكود قبل تعديلات P0.
-- وثائق تاريخية تصف مراحل سابقة: `docs/BACKEND_HANDOFF.md`، و`docs/CONTRACT_NOTES.md`، و`README_AR.md`، و`CODEX_*`.
 
 ## حدود المنتج والأمان
 

@@ -1,7 +1,7 @@
 """Handoff P0 scenarios (Section 5 of the engineering handoff), offline with injected fake models."""
 import pytest
 
-from agent.demo import DemoModel
+from backend.tests.fake_model import DemoModel
 from agent.model import ModelError
 from backend.app.db.database import connect
 from backend.app.service import ApiError, MatchingService

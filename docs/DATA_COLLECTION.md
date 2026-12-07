@@ -34,7 +34,7 @@
 - **أكواد الكتالوج فقط:** من `data/catalog/services.json`. يُنسب الكود لعمل فقط إن ذكرت صفحة العمل الخدمة صراحة. عمل بلا أكواد يُعرض ولا يصلح دليل مطابقة.
 - **التنفيذ المتكامل:** `delivered_end_to_end: true` فقط إن أظهرت الصفحة التصميم والتنفيذ معًا. `delivery_model: end_to_end` للمزود فقط إن أسنده عمل منشور؛ إعلان الشركة وحده يبقى `unknown` مع ملاحظة.
 - **المعرفات:** `PUB-<اسم مختصر>` للمزود و`PUB-<…>-W01` للعمل، ولا تعيد استخدام معرف موجود.
-- **منفصل عن الافتراضي:** `is_synthetic_demo: false` في كل سجل، ولا تُخلط الدفعة ببيانات الاختبار. لا تُستورد أسماء `references/creative_directory_names_cleaned.json` كمزودين.
+- **منفصل عن الافتراضي:** `is_synthetic_demo: false` في كل سجل، ولا تُخلط الدفعة ببيانات الاختبار.
 - **حقول إضافية في `provenance.json`:** مسموح بـ`source_type` و`scope_note` و`retrieved` (تاريخ القراءة) و`year` (رقم، إن نُشر). قيم `source_type` المقبولة كمصدر جهة: `provider_public_website`، `client_public_page`، `official_public_page`.
 
 ## 4. المراجعة

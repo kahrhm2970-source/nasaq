@@ -15,7 +15,6 @@ COPY --chown=nasaq:nasaq backend/ ./backend/
 COPY --chown=nasaq:nasaq matching/ ./matching/
 COPY --chown=nasaq:nasaq nasaq_contract/ ./nasaq_contract/
 COPY --chown=nasaq:nasaq data/ ./data/
-COPY --chown=nasaq:nasaq 02_Synthetic_Data/derived/pdf_reference_data.json ./02_Synthetic_Data/derived/pdf_reference_data.json
 COPY --from=frontend --chown=nasaq:nasaq /build/dist ./frontend/dist
 USER nasaq
 EXPOSE 8000

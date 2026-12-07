@@ -17,7 +17,7 @@ cd frontend && npm run dev
 **بدون مفتاح**: الواجهة تعمل، لكن زر التحليل يعرض رسالة أن الوكيل غير مهيأ (503). هذا مقصود: لا يوجد بديل قواعد. للعرض دون اتصال استخدم سطر الأوامر:
 
 ```sh
-python -m agent.demo --offline --scope editing
+python -m agent.demo --scope editing      # حي: يتطلب OPENAI_API_KEY
 ```
 
 يعرض هذا الأمر الرحلة كاملة بنموذج وهمي على قاعدة SQLite حقيقية، ويطبع `is_simulated: true`.
