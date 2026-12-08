@@ -38,4 +38,20 @@ def test_city_check_compares_normalised_names():
     assert _city_check("riyadh", "Riyadh") == "met"          # legacy lower-case project row
     assert _city_check("الرياض", "Riyadh") == "met"
     assert _city_check("Riyadh", None, ["jeddah", "الرياض"]) == "met"
-    assert _city_check("Jeddah", "Riyadh") == "failed"
+    assert _city_check("Jeddah", "Riyadh", ["Riyadh"]) == "failed"   # declared list excludes Jeddah
+
+
+def test_missing_coverage_is_unknown_not_failed():
+    # Base elsewhere with no coverage list: not evidence of inability, so the check stays open.
+    assert _city_check("Riyadh", "Jeddah") == "unknown"
+    assert _city_check("Riyadh", None) == "unknown"
+    # Declared coverage of the project city is met even when the base is elsewhere.
+    assert _city_check("Riyadh", "Jeddah", ["Jeddah", "Riyadh"]) == "met"
+    # A base in the project city is met, and the note says it is the base, not declared coverage.
+    provider = {"city": "Riyadh", "cities_served": []}
+    check = check_constraints(provider, {"city": "Riyadh"})["city"]
+    assert check["status"] == "met" and "مقر" in check["note"] and "لا قائمة تغطية" in check["note"]
+    # An explicit coverage list that omits the project city is the only exclusion.
+    provider = {"city": "Jeddah", "cities_served": ["Jeddah"]}
+    check = check_constraints(provider, {"city": "Riyadh"})["city"]
+    assert check["status"] == "failed" and "فقط" in check["note"]

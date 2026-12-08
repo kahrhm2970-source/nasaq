@@ -131,6 +131,8 @@ class OpenAIModel:
             "start_month": {"type": ["string", "null"]},
             "duration_minutes": {"type": ["number", "null"]},
             "delivery_preference": {"type": "string", "enum": ["end_to_end", "specialists", "unsure"]},
+            "required_provider_type": {"type": ["string", "null"], "enum": ["freelancer", "company", None]},
+            "required_provider_type_quote": {"type": ["string", "null"]},
             "clarifying_question": {"type": ["string", "null"]},
         }
         response_format = {"type": "json_schema", "json_schema": {
@@ -149,7 +151,8 @@ class OpenAIModel:
                 "suggestion_intent, unmapped_requirements, "
                 "project_type, project_type_label_ar, city (English, e.g. Riyadh), "
                 "budget_sar, deadline_days, start_in_days, start_month, duration_minutes, delivery_preference "
-                "(end_to_end/specialists/unsure), and clarifying_question (Arabic or null). "
+                "(end_to_end/specialists/unsure), required_provider_type with required_provider_type_quote, "
+                "and clarifying_question (Arabic or null). "
                 "Use documentary for documentary films, action_film for an action film, "
                 "film for other non-documentary films, exhibition for cultural exhibitions, "
                 "museum_exhibition for museum exhibitions, heritage_restoration for restoring or conserving "
@@ -166,6 +169,12 @@ class OpenAIModel:
                 "end_to_end, and anything else is unsure (the agent will choose the route later). "
                 "Preserve the requested role and "
                 "independence in the requirement note in Arabic (e.g. مونتير مستقل for film.editing). "
+                "required_provider_type is a separate hard constraint on the kind of provider: freelancer when "
+                "the user explicitly requires an individual or independent practitioner rather than a company "
+                "(e.g. مستقل وليس شركة, فريلانسر, شخص مستقل), company when the user explicitly requires a "
+                "company or registered entity; otherwise null. Never infer it from the scope, budget or "
+                "delivery preference. When it is set, copy the user's exact words that state it verbatim into "
+                "required_provider_type_quote; otherwise set the quote to null. "
                 "Use null for unknown constraints. If a budget has no currency but the project is "
                 "in Saudi Arabia, treat it as SAR. deadline_days is the time available to complete "
                 "the work, separate from the video runtime and from the wait until the start. "

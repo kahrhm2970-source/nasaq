@@ -293,13 +293,25 @@ def test_scope_preserves_grounded_exclusions_and_conditions(tmp_path):
             'requirements': [{'code': 'film.cinematography', 'state': 'confirmed'}],
         })
         assert blocked.status_code == 422
+        # The out-of-catalog request cannot disappear: confirming needs the user's explicit decision.
+        pending = client.put(endpoint + '/requirements', json={
+            'requirements': [{'code': 'film.editing', 'state': 'confirmed'}],
+        })
+        assert pending.status_code == 409
+        assert pending.json()['error']['code'] == 'unmapped_requirements_pending'
+        assert pending.json()['error']['details'] == ['تأمين مسؤولية مدنية']
         confirmed = client.put(endpoint + '/requirements', json={
             'requirements': [{'code': 'film.editing', 'state': 'confirmed'}],
+            'unmapped_decision': 'search_supported_only',
         })
         assert confirmed.status_code == 200
         assert {row['state'] for row in confirmed.json()['requirements']} == {'confirmed', 'excluded', 'conditional'}
         result = client.post(endpoint + '/match').json()
         assert result['status_run'] == 'completed'
+        # ...and it stays in the result and in the stored copy, with the user's decision.
+        kept = [{'text': 'تأمين مسؤولية مدنية', 'status': 'not_searched'}]
+        assert result['unmapped_requirements'] == kept
+        assert client.get(f"/api/matching-runs/{result['run_id']}").json()['result']['unmapped_requirements'] == kept
         assert [row['service_code'] for row in result['confirmed_requirements']] == ['film.editing']
         criteria = result['recommendations'][0]['score_criteria']
         assert sum(row['points'] for row in criteria) == 100

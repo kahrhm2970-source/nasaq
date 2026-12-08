@@ -1,4 +1,5 @@
-"""Evaluate the four contract constraints against the directory records."""
+"""Evaluate the contract constraints against the directory records: the four standard checks, plus
+provider_type when the user explicitly required a kind of provider."""
 from __future__ import annotations
 
 from nasaq_contract.cities import city_label_ar, normalize_city
@@ -44,20 +45,29 @@ def _availability(provider: dict, project: dict) -> dict:
 
 
 def _city(provider: dict, project: dict) -> dict:
+    """City policy (docs/DATA_CONTRACT.md, «فحص المدينة»):
+    - met: the provider declares coverage of the project city, or is based there (proximity of the
+      base, stated as such; not proof of on-site delivery);
+    - failed: the provider declares a list of served cities that does not include the project city
+      (a declared list is read as complete);
+    - unknown: no coverage list and a different or missing base city. Missing data is not an exclusion.
+    """
     # Both sides are normalised, so legacy rows and spelling variants compare equal.
     project_city = normalize_city(project.get("city"))
     provider_city = normalize_city(provider.get("city"))
     areas = {normalize_city(area) for area in provider.get("cities_served", [])} - {None}
     if not project_city:
         return _c("unknown", "مدينة المشروع غير محددة.")
-    if not provider_city and not areas:
-        return _c("unknown", "لا توجد بيانات مدينة لهذا المزوّد.")
     city = city_label_ar(project_city)
-    if provider_city == project_city:
-        return _c("met", f"مقر المزوّد في {city} حسب الدليل.")
     if project_city in areas:
         return _c("met", f"المزوّد يعلن تغطية {city} حسب الدليل.")
-    return _c("failed", f"تغطية {city} غير مسجّلة لهذا المزوّد.")
+    if provider_city == project_city:
+        return _c("met", f"مقر المزوّد في {city} حسب الدليل، ولا قائمة تغطية معلنة.")
+    if areas:
+        declared = "، ".join(sorted(city_label_ar(area) for area in areas))
+        return _c("failed", f"المزوّد يعلن تغطية {declared} فقط، ولا تشمل {city}.")
+    base = f"مقر المزوّد في {city_label_ar(provider_city)}، و" if provider_city else ""
+    return _c("unknown", f"{base}لا توجد بيانات تغطية مسجّلة؛ يلزم التأكد من خدمة {city}.")
 
 
 def _deadline(provider: dict, project: dict) -> dict:
@@ -71,13 +81,31 @@ def _deadline(provider: dict, project: dict) -> dict:
     return _c("met" if lead <= deadline else "failed", recorded + f"المهلة المطلوبة {number_ar(deadline)} يومًا.")
 
 
+PROVIDER_TYPE_LABELS = {"freelancer": "ممارس مستقل", "company": "شركة أو جهة"}
+
+
+def _provider_type(provider: dict, required: str) -> dict:
+    """Hard constraint, present only when the user stated it. An unrecorded type stays unknown."""
+    wanted = PROVIDER_TYPE_LABELS[required]
+    actual = provider.get("provider_type")
+    if actual not in PROVIDER_TYPE_LABELS:
+        return _c("unknown", f"طلبت {wanted}، ونوع هذا المزوّد غير مسجّل في الدليل.")
+    if actual == required:
+        return _c("met", f"طلبت {wanted}، والمزوّد مسجّل {wanted}.")
+    return _c("failed", f"طلبت {wanted}، والمزوّد مسجّل {PROVIDER_TYPE_LABELS[actual]}.")
+
+
 def check_constraints(provider: dict, project: dict) -> dict:
-    return {
+    checks = {
         "budget": _budget(provider, project),
         "availability": _availability(provider, project),
         "city": _city(provider, project),
         "deadline": _deadline(provider, project),
     }
+    required = project.get("required_provider_type")
+    if required in PROVIDER_TYPE_LABELS:
+        checks["provider_type"] = _provider_type(provider, required)
+    return checks
 
 
 def has_failed(checks: dict) -> bool:

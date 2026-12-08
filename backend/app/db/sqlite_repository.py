@@ -22,6 +22,10 @@ class SqliteRepository:
             raise KeyError(f"unknown project_id: {project_id}")
         p = rows[0]
         p["tags_type_project"] = json.loads(p["tags_type_project"])
+        p["unmapped_requirements"] = json.loads(p.pop("unmapped_requirements_json", None) or "[]")
+        p.setdefault("required_provider_type", None)
+        p.setdefault("required_provider_type_quote", None)
+        p.setdefault("clarifying_question", None)
         p["requirements"] = [
             {"code": r["service_code"], "state": r["state"], "origin": r["origin"], "note": r["note"],
              "evidence_quote": r["evidence_quote"]}

@@ -77,7 +77,7 @@ JSON Schema الرسمي لـv1.2 لم يُكتب بعد، وهو بند مفت�
     "technical_fit_score": 0-100, "score_criteria": [],
     "reasons": [], "tradeoffs": [], "difference_note": "… | null",
     "price": "…", "availability": "…",
-    "constraint_checks": {"budget|availability|city|deadline": {"status": "met|failed|unknown", "note": "…"}},
+    "constraint_checks": {"budget|availability|city|deadline|provider_type": {"status": "met|failed|unknown", "note": "…"}},
     "constraint_values": {"price_status": "quote_required", "availability_status": "…", "…": "…"},
     "refs_evidence": ["PF-…"],
     "portfolio_evidence": [{"id": "…", "title": "…", "year": 2024, "delivery": "end_to_end|specialist|unknown",
@@ -92,6 +92,31 @@ JSON Schema الرسمي لـv1.2 لم يُكتب بعد، وهو بند مفت�
               "status": "completed | failed | waiting", "is_simulated": false, "timestamp": "…"}]
 }
 ```
+
+حقول النطاق في النتيجة (2026-12-08)، تُنسخ من المشروع المحفوظ فلا يخفي أي ترشيح جزءًا من الطلب:
+
+```jsonc
+"unmapped_requirements": [{"text": "تسويق", "status": "not_searched"}],   // طلبات خارج الكتالوج وقرار المستخدم
+"required_provider_type": "freelancer | company | null",                 // شرط صريح من المستخدم
+"clarifying_question": "… | null"                                        // سؤال الوكيل عند التحليل
+```
+
+### دلالة القيود
+
+| القيد | `met` | `failed` | `unknown` |
+|---|---|---|---|
+| `city` | المزود يعلن تغطية مدينة المشروع، أو مقره فيها (دليل قرب مقر، والملاحظة تقول ذلك، وليس إثبات تنفيذ ميداني) | المزود يعلن قائمة مدن لا تشمل مدينة المشروع (القائمة المعلنة تُعد كاملة) | لا قائمة تغطية والمقر مختلف أو مجهول، أو مدينة المشروع غير محددة. نقص البيانات ليس استبعادًا |
+| `provider_type` (يظهر فقط حين يشترطه المستخدم) | النوع المسجل يطابق الشرط | النوع المسجل مختلف | النوع غير مسجل في الدليل |
+| `deadline` | مدة التنفيذ المسجلة ≤ `deadline_days` | أكبر منها | إحداهما مجهولة. `deadline_days` نافذة التنفيذ بعد البدء، ولا يُضاف إليها انتظار البدء |
+| `availability` | «متاح من» ≤ موعد البدء: توفر مبدئي مسجل، لا حجز | بعد موعد البدء | لا بيانات توفر أو لا يوم بدء |
+
+أي `failed` يستبعد المزود من البحث والترتيب، ولا يظهر في ترشيح أساسي. `unknown` لا يستبعد، ويظهر تحفظًا في البطاقة.
+
+`provider_type` قيد منفصل عن `user_delivery_preference`: تفضيل `specialists` يعني خيارًا لكل خدمة، ولا يعني «ممارسًا مستقلًا». يُحفظ الشرط فقط حين يجد الخادم كلمات المستخدم التي تنص عليه (`required_provider_type_quote`) في الوصف حرفيًا، وإلا يُسقط ويُطرح سؤال توضيح. يستطيع المستخدم إزالته أو تغييره عند الاعتماد (`required_provider_type` في `PUT …/requirements`).
+
+### الطلبات خارج الكتالوج
+
+يحفظ التحليل كل طلب لا رمز له في الكتالوج في `projects.unmapped_requirements_json` بحالة `open`. لا يقبل `PUT /api/projects/{id}/requirements` الاعتماد ما دام فيه طلب `open` إلا مع `"unmapped_decision": "search_supported_only"`، فتصير الحالة `not_searched`، وهو قرار محفوظ. البديل أن يعدّل المستخدم الوصف ويعيد التحليل.
 
 `GET /api/matching-runs/{id}` يعيد هذا الكائن داخل `result`، مع `run_id` و`status_run` و`mode_matching` و`events` في المستوى الأعلى.
 
@@ -127,7 +152,7 @@ JSON Schema الرسمي لـv1.2 لم يُكتب بعد، وهو بند مفت�
 
 ## 5. ترحيل القاعدة
 
-`ensure_demo_db` (يُستدعى عند الإقلاع وفي أمر البذر) يرحّل قاعدة v1 في مكانها: يضيف الأعمدة الناقصة، ويعيد بناء `requirements_project` إن كان ينقصها `evidence_quote`، ويبذر الكتالوج، ويحوّل الأكواد البديلة إلى المعتمدة، ويسجل `schema_version = 2` في `schema_meta`. الترحيل لا يحذف صفوفًا، ويمكن تشغيله مرتين. يغطيه الاختبار `test_v1_database_is_migrated_in_place_without_losing_rows` على نسخة من المخطط الأصلي (`backend/tests/fixtures/schema_v1.sql`).
+`ensure_demo_db` (يُستدعى عند الإقلاع وفي أمر البذر) يرحّل قاعدة v1 في مكانها: يضيف الأعمدة الناقصة (ومنها في 2026-12-08: `required_provider_type` و`required_provider_type_quote` و`unmapped_requirements_json` و`clarifying_question` في `projects`)، ويعيد بناء `requirements_project` إن كان ينقصها `evidence_quote`، ويبذر الكتالوج، ويحوّل الأكواد البديلة إلى المعتمدة، ويسجل `schema_version = 2` في `schema_meta`. الترحيل لا يحذف صفوفًا، ويمكن تشغيله مرتين. يغطيه الاختبار `test_v1_database_is_migrated_in_place_without_losing_rows` على نسخة من المخطط الأصلي (`backend/tests/fixtures/schema_v1.sql`).
 
 ## أخطاء API
 
@@ -138,6 +163,7 @@ JSON Schema الرسمي لـv1.2 لم يُكتب بعد، وهو بند مفت�
 | 404 | `project_not_found`، `run_not_found` | معرّف غير موجود |
 | 409 | `requirements_not_confirmed` | تشغيل قبل اعتماد أي خدمة |
 | 409 | `legacy_service_code` | مشروع قديم يعتمد كودًا شاملًا قديمًا |
+| 409 | `unmapped_requirements_pending` | اعتماد دون قرار بشأن طلبات خارج الكتالوج. `details` تسرد الطلبات |
 | 422 | `invalid_input` | جسم طلب غير صالح (وصف فارغ أو أطول من 2000 حرف، أو ميزانية سالبة…) |
 | 422 | `unknown_service_code`، `invalid_state`، `inactive_requirement` | اعتماد بكود أو حالة غير صالحين |
 | 422 | `mode_not_user_selectable` | محاولة فرض مسار المطابقة |

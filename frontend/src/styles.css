@@ -191,6 +191,8 @@ textarea::placeholder { color: var(--muted); }
 .requirement-list { display: flex; flex-wrap: wrap; gap: 10px; padding: 0; margin: 0; list-style: none; }
 .requirement-list:has(.requirement-note) { display: grid; }
 .requirement-note { color: var(--muted); font-size: var(--fs-sm); margin: 4px 3px 0; overflow-wrap: anywhere; }
+.decision { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; font-weight: 500; cursor: pointer; }
+.decision input { flex: none; width: 18px; height: 18px; margin-top: 3px; accent-color: var(--accent-dark); }
 .chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px 6px; min-height: 37px; border-radius: 10px; border: 1px solid var(--border); background: var(--fill); color: var(--muted); font-weight: 700; font-size: var(--fs-sm); }
 .chip:hover { border-color: var(--teal-line); }
 .chip.active { color: var(--teal); background: var(--teal-soft); border-color: var(--teal-line); }

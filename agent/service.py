@@ -30,6 +30,7 @@ from .model import ModelError, OpenAIModel
 
 # user_delivery_preference -> matching mode it binds
 DELIVERY_MODES = {"end_to_end": "project_level", "specialists": "service_level"}
+PROVIDER_TYPES = ("freelancer", "company")
 MATCHING_MODES = ("project_level", "service_level")
 MODE_LABELS = {"project_level": "مستوى المشروع (جهة واحدة تنفّذ النطاق كاملًا)",
                "service_level": "مستوى الخدمات (أفضل خيار موثّق لكل خدمة على حدة)"}
@@ -223,6 +224,20 @@ class AgentService:
             preference = proposal.get("delivery_preference", "unsure")
             # Only an explicitly stated preference is kept; it then binds the matching route.
             project["user_delivery_preference"] = preference if preference in DELIVERY_MODES else None
+            # A required kind of provider is a hard constraint, so it is kept only when the user's own
+            # words stating it are found in the description (same grounding rule as explicit services).
+            required_type = proposal.get("required_provider_type")
+            quote = proposal.get("required_provider_type_quote")
+            if required_type is not None and required_type not in PROVIDER_TYPES:
+                raise ValueError("required_provider_type")
+            quote = quote.strip() if isinstance(quote, str) else ""
+            if required_type and not (quote and quote in description):
+                required_type, quote = None, ""
+                if not project["clarifying_question"]:
+                    project["clarifying_question"] = ("هل تشترط نوعًا معينًا من المزوّدين، مثل ممارس مستقل "
+                                                      "أو شركة؟ اذكر ذلك صراحة في الوصف.")
+            project["required_provider_type"] = required_type
+            project["required_provider_type_quote"] = quote if required_type else None
             return project
         except ValueError as exc:
             raise ModelError(f"Invalid requirements analysis: {exc}.") from exc
@@ -307,7 +322,8 @@ class AgentService:
             "confirmed_services": [{"code": row["service_code"], "label_ar": self.catalog[row["service_code"]],
                                     "note": row["note"]} for row in requirements if row["state"] == "confirmed"],
             "constraints": {key: project.get(key) for key in
-                            ("city", "budget_sar", "start_in_days", "start_month", "deadline_days")},
+                            ("city", "budget_sar", "start_in_days", "start_month", "deadline_days",
+                             "required_provider_type")},
         }
 
         # 1) Strategy: a stated user preference is binding; otherwise the agent decides.

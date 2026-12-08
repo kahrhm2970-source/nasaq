@@ -32,7 +32,9 @@ def search_alternatives_impl(repo, project_id: str, strategy: str, service_codes
                 if p["id"] in excl or code not in p["services"] or p["model_delivery"] == "end_to_end":
                     continue
                 r = ev(p, [code], code)
-                if r["constraint_checks"]["city"]["status"] != "failed" and r["refs_evidence"]:
+                hard = ("city", "provider_type")
+                if r["refs_evidence"] and not any(
+                        r["constraint_checks"].get(name, {}).get("status") == "failed" for name in hard):
                     add(r, f"متخصص مستقل للخدمة {code} فقط (نموذج تنفيذ مختلف وافق عليه المستخدم)", strategy)
         return out
 

@@ -14,6 +14,7 @@ const messages = {
   project_not_found: 'المشروع غير موجود في الخادم الحالي.',
   requirements_not_confirmed: 'اعتمد خدمة واحدة على الأقل قبل البحث.',
   run_not_found: 'نتيجة البحث غير موجودة في الخادم الحالي.',
+  unmapped_requirements_pending: 'بعض طلباتك خارج دليل الخدمات. قرّر هل تبحث عن الخدمات المدعومة فقط، أو عدّل الوصف.',
 }
 
 async function request(path, method = 'GET', payload) {
@@ -40,10 +41,13 @@ export function analyze(description) {
 }
 
 // The user confirms WHAT is needed; the matching strategy is decided by the agent.
-export function confirm(projectId, requirements, projectType) {
+// `decisions` carries the user's explicit choices at review: required_provider_type (kept, changed or
+// removed) and unmapped_decision when some requests are outside the service catalog.
+export function confirm(projectId, requirements, projectType, decisions = {}) {
   return request(`/projects/${encodeURIComponent(projectId)}/requirements`, 'PUT', {
     requirements,
     project_type: projectType,
+    ...decisions,
   })
 }
 

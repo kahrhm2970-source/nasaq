@@ -18,6 +18,8 @@ CONSTRAINT_STATES = frozenset({"met", "failed", "unknown"})
 SUPPORTED_CONTRACT_VERSIONS = frozenset({"1.1", "1.2-proposed"})
 FINAL_RUN_STATUSES = frozenset({"completed", "partial_results", "no_suitable_match", "needs_input", "failed"})
 CONSTRAINT_NAMES = ("budget", "availability", "city", "deadline")
+# Present only when the user explicitly required a kind of provider (freelancer or company).
+OPTIONAL_CONSTRAINT_NAMES = ("provider_type",)
 
 
 @dataclass(frozen=True)
@@ -196,7 +198,7 @@ def validate_match_result(
                 issue(path + ".technical_fit_score", "Expected null or a finite numeric score from 0 to 100, not a probability.")
 
         checks = obj(recommendation.get("constraint_checks"), path + ".constraint_checks")
-        for name in CONSTRAINT_NAMES:
+        for name in CONSTRAINT_NAMES + tuple(n for n in OPTIONAL_CONSTRAINT_NAMES if n in checks):
             value = checks.get(name)
             enum(value, CONSTRAINT_STATES, path + ".constraint_checks." + name)
             if kind == "primary" and value == "failed":

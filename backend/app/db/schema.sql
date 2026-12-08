@@ -30,6 +30,11 @@ CREATE TABLE projects (
                                                           -- legacy fixture field; the agent now records the actual mode per run
   user_delivery_preference TEXT CHECK (user_delivery_preference IS NULL
     OR user_delivery_preference IN ('end_to_end','specialists')),  -- only when the user stated it
+  required_provider_type TEXT CHECK (required_provider_type IS NULL
+    OR required_provider_type IN ('company','freelancer')),       -- hard constraint, only when stated
+  required_provider_type_quote TEXT,                              -- the user's words that state it
+  unmapped_requirements_json TEXT NOT NULL DEFAULT '[]',          -- JSON [{text, status}] requests outside the catalog
+  clarifying_question TEXT,                                       -- the agent's open question at analysis time
   created_at TEXT NOT NULL
 );
 

@@ -22,7 +22,9 @@ log = logging.getLogger(__name__)
 # Columns added after schema v1; ALTER TABLE ADD COLUMN keeps existing rows.
 _ADDED_COLUMNS = {
     "services": [("sector", "TEXT"), ("status", "TEXT NOT NULL DEFAULT 'approved'")],
-    "projects": [("start_month", "TEXT"), ("user_delivery_preference", "TEXT")],
+    "projects": [("start_month", "TEXT"), ("user_delivery_preference", "TEXT"),
+                 ("required_provider_type", "TEXT"), ("required_provider_type_quote", "TEXT"),
+                 ("unmapped_requirements_json", "TEXT NOT NULL DEFAULT '[]'"), ("clarifying_question", "TEXT")],
     "providers": [("provider_type", "TEXT"), ("price_status", "TEXT"), ("availability_status", "TEXT"),
                   ("is_synthetic_demo", "INTEGER NOT NULL DEFAULT 1"),
                   ("source_kind", "TEXT NOT NULL DEFAULT 'synthetic_fixture'"),
@@ -107,9 +109,10 @@ def import_provider_directory(conn: sqlite3.Connection, providers: list, portfol
     for p in providers:
         conn.execute(
             "INSERT INTO providers(id,name,city,model_delivery,price_min_sar,available_from_days,"
-            "lead_time_days,tags_json,is_synthetic_demo,source_kind) VALUES (?,?,?,?,?,?,?,?,1,'synthetic_fixture')",
+            "lead_time_days,tags_json,provider_type,is_synthetic_demo,source_kind) "
+            "VALUES (?,?,?,?,?,?,?,?,?,1,'synthetic_fixture')",
             (p["id"], p["name"], p["city"], p["model_delivery"], p["price_min_sar"],
-             p["available_from_days"], p["lead_time_days"], json.dumps(p["tags"])))
+             p["available_from_days"], p["lead_time_days"], json.dumps(p["tags"]), p.get("provider_type")))
         conn.executemany("INSERT INTO services_provider VALUES (?,?)", [(p["id"], c) for c in _codes(p["services"])])
         conn.executemany("INSERT INTO areas_service_provider VALUES (?,?)",
                          [(p["id"], c) for c in p["cities_served"]])

@@ -29,13 +29,16 @@ const cities = {
 }
 // Service labels come from GET /api/catalog (data/catalog/services.json): one source of truth.
 let services = {}
-const constraintLabels = { city: 'الموقع', budget: 'الميزانية', deadline: 'المهلة', availability: 'التوفّر' }
+const constraintLabels = { city: 'الموقع', budget: 'الميزانية', deadline: 'المهلة', availability: 'التوفّر', provider_type: 'نوع المزوّد' }
+// A hard constraint only when the user stated it in the description (or kept it at review).
+const providerTypes = { freelancer: 'ممارس مستقل', company: 'شركة أو جهة' }
 // Short chip labels; the full explanation (check.note) goes to the tooltip and the details list.
 const constraintStatuses = {
   budget: { met: 'عرض سعر', unknown: 'عرض سعر', failed: 'فوق الميزانية' },
   availability: { met: 'متاح', unknown: 'غير مؤكد', failed: 'يتأخر' },
   city: { met: 'يغطي المدينة', unknown: 'غير مؤكد', failed: 'خارج التغطية' },
   deadline: { met: 'ضمن المهلة', unknown: 'غير مؤكدة', failed: 'يتجاوز المهلة' },
+  provider_type: { met: 'كما طلبت', unknown: 'غير مسجّل', failed: 'نوع مختلف' },
 }
 const resultStates = {
   completed: 'اكتملت المطابقة',
@@ -185,7 +188,7 @@ function RequirementGroup({ title, description, icon: Icon, rows, selected, togg
 
 const preferenceLabels = {
   end_to_end: 'ذكرت في وصفك أنك تريد جهة واحدة تتولى النطاق كاملًا، وسيلتزم الوكيل بذلك.',
-  specialists: 'ذكرت في وصفك أنك تريد متخصصين مستقلين، وسيلتزم الوكيل بذلك.',
+  specialists: 'ذكرت في وصفك أنك تريد متخصصًا لكل خدمة، وسيلتزم الوكيل بذلك.',
 }
 
 function StrategyNote({ preference }) {
@@ -198,7 +201,7 @@ function StrategyNote({ preference }) {
   )
 }
 
-function ProjectContext({ proposal, projectType, setProjectType, busy }) {
+function ProjectContext({ proposal, projectType, setProjectType, providerType, setProviderType, busy }) {
   const [editingType, setEditingType] = useState(false)
   const { project_type: type, project_type_label_ar: typeLabel, city, budget_sar: budget, deadline_days: deadline,
     start_in_days: start, start_month: month, duration_minutes: runtime } = proposal
@@ -245,6 +248,29 @@ function ProjectContext({ proposal, projectType, setProjectType, busy }) {
           </dd>
         </div>
         {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+        {proposal.required_provider_type && (
+          <div>
+            <dt>نوع المزوّد</dt>
+            <dd className="project-type">
+              {providerType ? (
+                <>
+                  <span>{providerTypes[providerType]} فقط</span>
+                  <button type="button" className="text-button" disabled={busy}
+                          onClick={() => setProviderType(null)}>إزالة الشرط</button>
+                </>
+              ) : (
+                <>
+                  <span>بلا شرط</span>
+                  <button type="button" className="text-button" disabled={busy}
+                          onClick={() => setProviderType(proposal.required_provider_type)}>إعادة الشرط</button>
+                </>
+              )}
+            </dd>
+            {providerType && proposal.required_provider_type_quote && (
+              <p className="requirement-note">من وصفك «{proposal.required_provider_type_quote}»</p>
+            )}
+          </div>
+        )}
       </dl>
     </section>
   )
@@ -257,7 +283,10 @@ function defaultSelection(requirements) {
     .map(row => row.code)
 }
 
-function Review({ proposal, selected, toggle, projectType, setProjectType, submit, busy }) {
+function Review({ proposal, selected, toggle, projectType, setProjectType, providerType, setProviderType,
+  supportedOnly, setSupportedOnly, editDescription, submit, busy }) {
+  const unmapped = proposal.unmapped_requirements || []
+  const decided = !unmapped.length || supportedOnly
   const selectable = proposal.requirements.filter(row => ['proposed', 'confirmed'].includes(row.state))
   const requested = selectable.filter(row => row.origin === 'explicit')
   const inferred = selectable.filter(row => row.origin === 'inferred')
@@ -274,9 +303,13 @@ function Review({ proposal, selected, toggle, projectType, setProjectType, submi
       </div>
       <form className="review-layout" onSubmit={submit}>
         <div className="review-sections">
-          <ProjectContext proposal={proposal} projectType={projectType} setProjectType={setProjectType} busy={busy} />
+          <ProjectContext proposal={proposal} projectType={projectType} setProjectType={setProjectType}
+                          providerType={providerType} setProviderType={setProviderType} busy={busy} />
           {proposal.clarifying_question && (
-            <div className="notice"><Info size={20} /><p>{proposal.clarifying_question}</p></div>
+            <div className="notice"><Info size={20} /><div><p>{proposal.clarifying_question}</p>
+              <p>للإجابة أضف التوضيح إلى الوصف، ثم أعد التحليل.{' '}
+                <button type="button" className="text-button" disabled={busy} onClick={editDescription}>تعديل الوصف</button></p>
+            </div></div>
           )}
           <RequirementGroup title="ذكرتها في طلبك" description="محددة تلقائيًا لأنك ذكرتها. ألغِ تحديد ما لا تريده."
                             icon={ClipboardList} rows={requested} selected={selected} toggle={toggle} kind="explicit" />
@@ -288,10 +321,19 @@ function Review({ proposal, selected, toggle, projectType, setProjectType, submi
                             icon={X} rows={excluded} selected={selected} toggle={toggle} kind="excluded" />
           <RequirementGroup title="خدمات مشروطة" description="أضفها إلى الوصف إن تحقق الشرط."
                             icon={Clock3} rows={conditional} selected={selected} toggle={toggle} kind="conditional" />
-          {proposal.unmapped_requirements?.length > 0 && (
-            <section className="requirement-group">
-              <h2>طلبات خارج دليل الخدمات</h2>
-              <ul>{proposal.unmapped_requirements.map(quote => <li key={quote}>{quote}</li>)}</ul>
+          {unmapped.length > 0 && (
+            <section className="requirement-group unmapped">
+              <div className="section-heading"><span className="section-icon"><Info size={20} /></span><div>
+                <h2>طلبات خارج دليل الخدمات</h2>
+                <p>لا يوجد لها رمز في الدليل، فلا يستطيع نسق البحث عن مزوّدين لها.</p></div></div>
+              <ul className="requirement-list">{unmapped.map(quote => <li key={quote}><span className="chip">«{quote}»</span></li>)}</ul>
+              <label className="decision">
+                <input type="checkbox" checked={supportedOnly} disabled={busy}
+                       onChange={event => setSupportedOnly(event.target.checked)} />
+                <span>ابحث عن الخدمات المدعومة فقط، وأبقِ هذه الطلبات ظاهرة في النتائج دون مزوّدين.</span>
+              </label>
+              <p className="requirement-note">أو <button type="button" className="text-button" disabled={busy}
+                onClick={editDescription}>عدّل الوصف</button> وأعد التحليل.</p>
             </section>
           )}
           {!requested.length && !inferred.length && (
@@ -301,7 +343,8 @@ function Review({ proposal, selected, toggle, projectType, setProjectType, submi
         <aside className="review-options">
           <h2>طريقة البحث</h2>
           <StrategyNote preference={proposal.user_delivery_preference} />
-          <Action className="full-width" icon={busy ? LoaderCircle : ArrowLeft} disabled={busy || !selected.length || !projectType}>
+          {!decided && <p className="requirement-note">قرّر أولًا ما يحدث للطلبات الخارجة عن الدليل.</p>}
+          <Action className="full-width" icon={busy ? LoaderCircle : ArrowLeft} disabled={busy || !selected.length || !projectType || !decided}>
             {busy ? 'جارٍ البحث عن المزوّدين…' : 'تأكيد وابدأ البحث'}
           </Action>
         </aside>
@@ -315,7 +358,7 @@ function ProviderIcon({ type }) {
   return <span className={`provider-icon ${type === 'primary' ? 'primary' : ''}`}><Icon size={24} /></span>
 }
 
-const constraintIcons = { budget: Wallet, availability: CalendarCheck, deadline: Hourglass, city: MapPin }
+const constraintIcons = { budget: Wallet, availability: CalendarCheck, deadline: Hourglass, city: MapPin, provider_type: UserRound }
 // Plain words for an ordinary user, not contract jargon.
 const statusMarks = {
   met: { icon: CircleCheck, label: 'مناسب' },
@@ -323,7 +366,7 @@ const statusMarks = {
   unknown: { icon: CircleHelp, label: 'يحتاج تأكيدًا' },
 }
 const SEVERITY = { failed: 0, unknown: 1, met: 2 }
-const CONSTRAINT_ORDER = ['budget', 'availability', 'deadline', 'city']
+const CONSTRAINT_ORDER = ['provider_type', 'budget', 'availability', 'deadline', 'city']
 
 // Budget is never shown as "met": a recorded minimum price is an estimate, so it needs a quote.
 const chipStyle = (name, status) => (name === 'budget' && status === 'met' ? 'unknown' : status)
@@ -447,7 +490,23 @@ function CityVisual({ values, status }) {
   )
 }
 
-const constraintVisuals = { budget: BudgetVisual, availability: AvailabilityVisual, deadline: DeadlineVisual, city: CityVisual }
+function ProviderTypeVisual({ values, status }) {
+  const { required_provider_type: required, provider_type: actual } = values
+  return (
+    <>
+      <div className="city-row">
+        <span><UserRound size={14} aria-hidden="true" /> طلبت <b>{providerTypes[required] || 'غير محدد'}</b></span>
+        <span className="city-arrow" aria-hidden="true">←</span>
+        <span><Building2 size={14} aria-hidden="true" /> المسجّل <b>{providerTypes[actual] || 'غير مسجّل'}</b></span>
+      </div>
+      <p className="tile-caption">
+        {status === 'met' ? 'يطابق شرطك' : status === 'failed' ? 'لا يطابق شرطك' : 'نوع الجهة غير مسجّل في الدليل'}
+      </p>
+    </>
+  )
+}
+
+const constraintVisuals = { budget: BudgetVisual, availability: AvailabilityVisual, deadline: DeadlineVisual, city: CityVisual, provider_type: ProviderTypeVisual }
 
 function ConstraintTile({ name, check, values }) {
   if (!check) return null
@@ -482,6 +541,12 @@ function constraintSummary(name, status, v) {
     if (status === 'failed') return gap != null ? `تتجاوز المهلة بـ${arDays.format(-gap)}` : 'تتجاوز المهلة'
     if (status === 'met') return gap != null && gap > 0 ? `تنجز قبل المهلة بـ${arDays.format(gap)}` : 'تنجز ضمن المهلة'
     return 'مدة التنفيذ تحتاج تأكيدًا'
+  }
+  if (name === 'provider_type') {
+    const wanted = providerTypes[v.required_provider_type] || 'النوع المطلوب'
+    if (status === 'met') return `${wanted} كما طلبت`
+    if (status === 'failed') return `ليست ${wanted}`
+    return 'نوع الجهة يحتاج تأكيدًا'
   }
   if (status === 'failed') return `لا تغطي ${city(v.project_city) || 'مدينة المشروع'}`
   if (status === 'met') return v.provider_city && v.provider_city === v.project_city ? `في ${city(v.project_city)}` : `تغطي ${city(v.project_city) || 'مدينتك'}`
@@ -666,6 +731,19 @@ function AgentExplanations({ strategy }) {
   )
 }
 
+// What the stored scope holds beyond the matched services, so the result never hides part of the request.
+function ScopeNotes({ result }) {
+  const unmapped = result.unmapped_requirements || []
+  const required = result.required_provider_type
+  if (!unmapped.length && !required) return null
+  return (
+    <div className="notice compact"><Info size={17} aria-hidden="true" /><div>
+      {unmapped.length > 0 && <p>طلبات لم يُبحث لها لأنها خارج دليل الخدمات، باختيارك عند الاعتماد: {unmapped.map(item => `«${item.text}»`).join('، ')}.</p>}
+      {required && <p>اشترطتَ {providerTypes[required]}؛ لا يُرشَّح من سُجّل بنوع آخر.</p>}
+    </div></div>
+  )
+}
+
 function Results({ result, onSelect, revisit, newProject, canReview, retry, busy }) {
   const recommendations = result.recommendations || []
   const serviceLevel = result.mode_matching === 'level_service'
@@ -681,6 +759,7 @@ function Results({ result, onSelect, revisit, newProject, canReview, retry, busy
         <p>{resultStates[result.status_run] || 'نتيجة البحث'}{modes[result.mode_matching] ? ` · ${modes[result.mode_matching]}` : ''}</p>
         {strategySummary(result.strategy) && <p className="subtle">{strategySummary(result.strategy)}</p>}
       </div>
+      <ScopeNotes result={result} />
       {serviceLevel && recommendations.length > 0 && (
         <p className="notice compact"><Info size={17} aria-hidden="true" /> الخيارات لكل خدمة مستقلة، وليست فريقًا متعاقدًا أو منسّقًا.
           {uncovered.length > 0 && ` خدمات بلا مرشح موثّق: ${uncovered.map(serviceLabel).join('، ')}.`}</p>
@@ -751,6 +830,8 @@ function App() {
   const [selected, setSelected] = useState([])
   const [, setCatalogVersion] = useState(null)
   const [projectType, setProjectType] = useState('')
+  const [providerType, setProviderType] = useState(null)
+  const [supportedOnly, setSupportedOnly] = useState(false)
   const [result, setResult] = useState(null)
   const [provider, setProvider] = useState(null)
   const [runId, setRunId] = useState(latestRun)
@@ -795,6 +876,8 @@ function App() {
       setProposal(next)
       setSelected(defaultSelection(next.requirements))
       setProjectType(next.project_type || '')
+      setProviderType(next.required_provider_type || null)
+      setSupportedOnly(false)
       navigate('review')
     } catch (failure) {
       setError(failure.message)
@@ -805,7 +888,8 @@ function App() {
 
   async function confirmAndMatch(event) {
     event.preventDefault()
-    if (busy || !selected.length || !projectType) return
+    const unmapped = proposal.unmapped_requirements || []
+    if (busy || !selected.length || !projectType || (unmapped.length && !supportedOnly)) return
     setBusy(true)
     setError('')
     const requirements = proposal.requirements.flatMap(row => {
@@ -813,7 +897,10 @@ function App() {
       return selected.includes(row.code) ? [{ code: row.code, state: 'confirmed' }] : []
     })
     try {
-      await api.confirm(proposal.project_id, requirements, projectType)
+      await api.confirm(proposal.project_id, requirements, projectType, {
+        required_provider_type: providerType,
+        ...(unmapped.length ? { unmapped_decision: 'search_supported_only' } : {}),
+      })
     } catch (failure) {
       setError(failure.message)
       setBusy(false)
@@ -894,7 +981,10 @@ function App() {
         {error && <p className="error" role="alert"><Info size={19} />{error}</p>}
         {stage === 'home' && <Home description={description} setDescription={setDescription} submit={submit} busy={busy} />}
         {stage === 'review' && <Review proposal={proposal} selected={selected} toggle={toggle}
-                                      projectType={projectType} setProjectType={setProjectType} submit={confirmAndMatch} busy={busy} />}
+                                      projectType={projectType} setProjectType={setProjectType}
+                                      providerType={providerType} setProviderType={setProviderType}
+                                      supportedOnly={supportedOnly} setSupportedOnly={setSupportedOnly}
+                                      editDescription={() => navigate('home')} submit={confirmAndMatch} busy={busy} />}
         {stage === 'results' && result && <Results result={result} onSelect={selectProvider} revisit={() => navigate('review')}
                                                    newProject={newProject} canReview={proposal?.project_id === result.project_id}
                                                    retry={runMatch} busy={busy} />}
