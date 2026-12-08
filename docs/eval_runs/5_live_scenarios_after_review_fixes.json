@@ -1,0 +1,3038 @@
+{
+  "started_at": "2026-12-08T05:57:12.321027+00:00",
+  "model": "default",
+  "scenarios": [
+    {
+      "id": "A_freelancer_and_unmapped",
+      "checks": [
+        {
+          "check": "film.editing explicit",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "check": "required_provider_type = freelancer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "check": "provider-type quote is the user's words",
+          "ok": true,
+          "detail": "'ويكون مستقل وليس شركة.'"
+        },
+        {
+          "check": "marketing listed as unmapped",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "check": "no inferred service substituted for marketing",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "check": "confirm without decision is refused",
+          "ok": true,
+          "detail": "unmapped_requirements_pending"
+        },
+        {
+          "check": "is_simulated is false (live model)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "check": "run did not fail",
+          "ok": true,
+          "detail": "اكتملت المطابقة بناءً على الأدلة المتاحة."
+        },
+        {
+          "check": "no failed constraint in a primary",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "check": "saved result equals returned recommendations",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "check": "no company recommended",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "check": "unmapped kept in saved result with decision",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "proposal": {
+        "project_id": "PRJ-DB2BE9B3",
+        "project_type": "documentary",
+        "project_type_label_ar": "فيلم وثائقي",
+        "city": "Riyadh",
+        "budget_sar": null,
+        "deadline_days": null,
+        "start_in_days": 0,
+        "start_month": null,
+        "duration_minutes": null,
+        "user_delivery_preference": "specialists",
+        "required_provider_type": "freelancer",
+        "required_provider_type_quote": "ويكون مستقل وليس شركة.",
+        "requirements": [
+          {
+            "code": "film.editing",
+            "origin": "explicit",
+            "state": "proposed",
+            "note": "مونتير مستقل",
+            "evidence_quote": "أحتاج مونتير لفيلم وثائقي قصير في الرياض،"
+          },
+          {
+            "code": "film.color_grading",
+            "origin": "inferred",
+            "state": "proposed",
+            "note": "تصحيح الألوان ضروري لتحسين جودة الصورة وضبط الألوان لفيلم وثائقي قصير.",
+            "evidence_quote": null
+          },
+          {
+            "code": "film.sound_post",
+            "origin": "inferred",
+            "state": "proposed",
+            "note": "معالجة الصوت النهائية لتحسين جودة الصوت وضبطه ملائمًا للحملة التسويقية.",
+            "evidence_quote": null
+          },
+          {
+            "code": "film.production_management",
+            "origin": "inferred",
+            "state": "proposed",
+            "note": "إدارة الإنتاج مهمة لضمان سير العمل بسلاسة وتحقيق مواعيد التسليم المطلوبة.",
+            "evidence_quote": null
+          }
+        ],
+        "clarifying_question": "هل يمكنك تحديد مدة الفيلم الوثائقي القصير وموعد التسليم المتوقع؟",
+        "unmapped_requirements": [
+          "حملة تسويق للفيلم على وسائل التواصل"
+        ],
+        "needs_confirmation": true
+      },
+      "result": {
+        "contract_version": "1.2-proposed",
+        "run_id": "RUN-C69DF8F5",
+        "project_id": "PRJ-DB2BE9B3",
+        "status_run": "completed",
+        "mode_matching": "level_service",
+        "strategy": {
+          "user_delivery_preference": "specialists",
+          "agent_selected_strategy": null,
+          "strategy_source": "user_preference",
+          "strategies_tried": [
+            "service_level"
+          ],
+          "replanned": false,
+          "max_strategies": 2,
+          "max_tool_calls_per_strategy": 8,
+          "agent_explanations": []
+        },
+        "confirmed_requirements": [
+          {
+            "service_code": "film.editing",
+            "origin": "explicit",
+            "state": "confirmed",
+            "note": "مونتير مستقل"
+          }
+        ],
+        "recommendations": [
+          {
+            "provider_id": "PROV-011C",
+            "name": "مونتير وثائقي 011C (تجريبي)",
+            "provider_type": "freelancer",
+            "delivery_model": "specialist",
+            "recommendation_type": "primary",
+            "target_service_code": "film.editing",
+            "covered_service_codes": [
+              "film.editing"
+            ],
+            "gap_service_codes": [],
+            "technical_fit_score": 1.0,
+            "score_criteria": [
+              {
+                "label_ar": "تغطية الخدمات المعتمدة",
+                "weight": 0.35,
+                "points": 35.0
+              },
+              {
+                "label_ar": "خبرة مثبتة بأعمال مشابهة",
+                "weight": 0.3,
+                "points": 30.0
+              },
+              {
+                "label_ar": "ملاءمة طريقة التنفيذ",
+                "weight": 0.25,
+                "points": 25.0,
+                "note_ar": "مسجّل كمختص في الخدمة، وهذا يناسب المطابقة على مستوى الخدمة."
+              },
+              {
+                "label_ar": "موقع المزوّد أو تغطيته للمدينة",
+                "weight": 0.1,
+                "points": 10.0
+              }
+            ],
+            "constraint_checks": {
+              "budget": {
+                "status": "unknown",
+                "note": "لا يوجد سعر مسجّل للمزوّد. يلزم عرض سعر للنطاق المطلوب."
+              },
+              "availability": {
+                "status": "unknown",
+                "note": "لا توجد بيانات توفّر مسجّلة لهذا المزوّد."
+              },
+              "city": {
+                "status": "met",
+                "note": "المزوّد يعلن تغطية الرياض حسب الدليل."
+              },
+              "deadline": {
+                "status": "unknown",
+                "note": "مدة تنفيذ المزوّد غير مسجّلة."
+              },
+              "provider_type": {
+                "status": "met",
+                "note": "طلبت ممارس مستقل، والمزوّد مسجّل ممارس مستقل."
+              }
+            },
+            "reasons": [
+              "يُظهر العمل «مونتاج وثائقي (تجريبي)» خبرة المزوّد في المونتاج.",
+              "المزوّد يعلن تغطية الرياض حسب الدليل."
+            ],
+            "tradeoffs": [
+              "لا يوجد سعر مسجّل للمزوّد. يلزم عرض سعر للنطاق المطلوب.",
+              "لا توجد بيانات توفّر مسجّلة لهذا المزوّد.",
+              "مدة تنفيذ المزوّد غير مسجّلة."
+            ],
+            "refs_evidence": [
+              "PF-011C-01"
+            ],
+            "difference_note": null,
+            "availability": "unknown",
+            "price": "unknown",
+            "is_simulated": false,
+            "is_synthetic_demo": true,
+            "data_source": "synthetic_fixture",
+            "source_url": null,
+            "verification": null,
+            "portfolio_evidence": [
+              {
+                "id": "PF-011C-01",
+                "title": "مونتاج وثائقي (تجريبي)",
+                "year": 2024,
+                "delivery": "specialist",
+                "service_codes": [
+                  "film.editing"
+                ],
+                "scope_ar": null,
+                "is_synthetic_demo": true,
+                "source_url": null,
+                "verification": null
+              }
+            ],
+            "constraint_values": {
+              "budget_sar": null,
+              "minimum_price_sar": null,
+              "price_status": null,
+              "start_in_days": 0,
+              "start_month": null,
+              "available_from_days": null,
+              "availability_status": null,
+              "deadline_days": null,
+              "lead_time_days": null,
+              "project_city": "Riyadh",
+              "provider_city": "Riyadh",
+              "required_provider_type": "freelancer",
+              "provider_type": "freelancer"
+            }
+          }
+        ],
+        "constraints_and_evidence": [],
+        "stop_reason_ar": "اكتملت المطابقة بناءً على الأدلة المتاحة.",
+        "events": [
+          {
+            "run_id": "RUN-C69DF8F5",
+            "sequence": 1,
+            "event_type": "plan",
+            "tool_name": null,
+            "summary_ar": "المطابقة على مستوى الخدمات (أفضل خيار موثّق لكل خدمة على حدة).",
+            "reason_summary_ar": "التزامًا بتفضيل صرّح به المستخدم في وصف المشروع.",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:57:23.697589+00:00"
+          },
+          {
+            "run_id": "RUN-C69DF8F5",
+            "sequence": 2,
+            "event_type": "tool_call",
+            "tool_name": "search_providers",
+            "summary_ar": "اكتمل تنفيذ search_providers. عدد السجلات: 1.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:57:25.539788+00:00"
+          },
+          {
+            "run_id": "RUN-C69DF8F5",
+            "sequence": 3,
+            "event_type": "tool_call",
+            "tool_name": "rank_candidates",
+            "summary_ar": "اكتمل تنفيذ rank_candidates. عدد السجلات: 1.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:57:26.585663+00:00"
+          },
+          {
+            "run_id": "RUN-C69DF8F5",
+            "sequence": 4,
+            "event_type": "evaluate",
+            "tool_name": null,
+            "summary_ar": "عدد نتائج الترتيب المؤهلة: 1.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:57:26.585663+00:00"
+          },
+          {
+            "run_id": "RUN-C69DF8F5",
+            "sequence": 5,
+            "event_type": "tool_call",
+            "tool_name": "inspect_provider",
+            "summary_ar": "اكتمل تنفيذ inspect_provider. عدد السجلات: 1.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:57:28.419847+00:00"
+          },
+          {
+            "run_id": "RUN-C69DF8F5",
+            "sequence": 6,
+            "event_type": "finish",
+            "tool_name": null,
+            "summary_ar": "اكتملت المطابقة بناءً على الأدلة المتاحة.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:57:28.419847+00:00"
+          }
+        ],
+        "is_simulated": false,
+        "is_synthetic_demo": true,
+        "unmapped_requirements": [
+          {
+            "text": "حملة تسويق للفيلم على وسائل التواصل",
+            "status": "not_searched"
+          }
+        ],
+        "required_provider_type": "freelancer",
+        "clarifying_question": "هل يمكنك تحديد مدة الفيلم الوثائقي القصير وموعد التسليم المتوقع؟"
+      }
+    },
+    {
+      "id": "B_exhibition_multi_service",
+      "checks": [
+        {
+          "check": "four exhibition services explicit",
+          "ok": true,
+          "detail": "['exhibition.fabrication', 'exhibition.installation', 'exhibition.lighting', 'exhibition.spatial_design']"
+        },
+        {
+          "check": "no stated preference",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "check": "no provider-type constraint",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "check": "is_simulated is false (live model)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "check": "run did not fail",
+          "ok": true,
+          "detail": "اكتملت المطابقة بناءً على الأدلة المتاحة."
+        },
+        {
+          "check": "no failed constraint in a primary",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "check": "saved result equals returned recommendations",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "check": "agent chose the strategy itself",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "proposal": {
+        "project_id": "PRJ-B1283FCC",
+        "project_type": "exhibition",
+        "project_type_label_ar": "معرض ثقافي",
+        "city": "Riyadh",
+        "budget_sar": 300000,
+        "deadline_days": 60,
+        "start_in_days": 30,
+        "start_month": null,
+        "duration_minutes": null,
+        "user_delivery_preference": null,
+        "required_provider_type": null,
+        "required_provider_type_quote": null,
+        "requirements": [
+          {
+            "code": "exhibition.spatial_design",
+            "origin": "explicit",
+            "state": "proposed",
+            "note": "تصميم المعرض",
+            "evidence_quote": "تصميم المعرض"
+          },
+          {
+            "code": "exhibition.fabrication",
+            "origin": "explicit",
+            "state": "proposed",
+            "note": "تنفيذه (تصنيع وتجهيز وحدات العرض)",
+            "evidence_quote": "تنفيذه"
+          },
+          {
+            "code": "exhibition.installation",
+            "origin": "explicit",
+            "state": "proposed",
+            "note": "تركيبه (تركيب التجهيزات)",
+            "evidence_quote": "تركيبه"
+          },
+          {
+            "code": "exhibition.lighting",
+            "origin": "explicit",
+            "state": "proposed",
+            "note": "الإضاءة",
+            "evidence_quote": "الإضاءة"
+          }
+        ],
+        "clarifying_question": null,
+        "unmapped_requirements": [],
+        "needs_confirmation": true
+      },
+      "result": {
+        "contract_version": "1.2-proposed",
+        "run_id": "RUN-1A4876A7",
+        "project_id": "PRJ-B1283FCC",
+        "status_run": "completed",
+        "mode_matching": "level_service",
+        "strategy": {
+          "user_delivery_preference": null,
+          "agent_selected_strategy": "project_level",
+          "strategy_source": "agent",
+          "strategies_tried": [
+            "project_level",
+            "service_level"
+          ],
+          "replanned": true,
+          "max_strategies": 2,
+          "max_tool_calls_per_strategy": 8,
+          "agent_explanations": [
+            {
+              "step": "select_matching_strategy",
+              "text_ar": "الخدمات الأربعة مترابطة وتعتمد على تنسيق متكامل بين التصميم والتصنيع والتركيب والإضاءة. لتحقيق جودة التنفيذ وسلاسة العمل، من الأفضل اختيار مقدم خدمة واحد لديه خبرة في تقديم جميع الخدمات بشكل متكامل."
+            },
+            {
+              "step": "switch_strategy",
+              "text_ar": "استراتيجية البحث على مستوى الخدمة قد توفر نتائج أكثر دقة بتحديد مزودي الخدمة المناسبين لكل خدمة من خدمات المعرض المطلوبة."
+            }
+          ]
+        },
+        "confirmed_requirements": [
+          {
+            "service_code": "exhibition.spatial_design",
+            "origin": "explicit",
+            "state": "confirmed",
+            "note": "تصميم المعرض"
+          },
+          {
+            "service_code": "exhibition.fabrication",
+            "origin": "explicit",
+            "state": "confirmed",
+            "note": "تنفيذه (تصنيع وتجهيز وحدات العرض)"
+          },
+          {
+            "service_code": "exhibition.installation",
+            "origin": "explicit",
+            "state": "confirmed",
+            "note": "تركيبه (تركيب التجهيزات)"
+          },
+          {
+            "service_code": "exhibition.lighting",
+            "origin": "explicit",
+            "state": "confirmed",
+            "note": "الإضاءة"
+          }
+        ],
+        "recommendations": [
+          {
+            "provider_id": "PUB-SARNER",
+            "name": "Sarner",
+            "provider_type": "company",
+            "delivery_model": "specialist",
+            "recommendation_type": "primary",
+            "target_service_code": "exhibition.installation",
+            "covered_service_codes": [
+              "exhibition.installation"
+            ],
+            "gap_service_codes": [],
+            "technical_fit_score": 0.9,
+            "score_criteria": [
+              {
+                "label_ar": "تغطية الخدمات المعتمدة",
+                "weight": 0.4,
+                "points": 40.0
+              },
+              {
+                "label_ar": "خبرة مثبتة بأعمال مشابهة",
+                "weight": 0.25,
+                "points": 25.0
+              },
+              {
+                "label_ar": "ملاءمة طريقة التنفيذ",
+                "weight": 0.25,
+                "points": 25.0,
+                "note_ar": "مسجّل كمختص في الخدمة، وهذا يناسب المطابقة على مستوى الخدمة."
+              },
+              {
+                "label_ar": "موقع المزوّد أو تغطيته للمدينة",
+                "weight": 0.1,
+                "points": 0.0
+              }
+            ],
+            "constraint_checks": {
+              "budget": {
+                "status": "unknown",
+                "note": "ميزانية المشروع ٣٠٠٬٠٠٠ ريال. لا يوجد سعر مسجّل للمزوّد. يلزم عرض سعر للنطاق المطلوب."
+              },
+              "availability": {
+                "status": "unknown",
+                "note": "لا توجد بيانات توفّر مسجّلة لهذا المزوّد."
+              },
+              "city": {
+                "status": "unknown",
+                "note": "لا توجد بيانات تغطية مسجّلة؛ يلزم التأكد من خدمة الرياض."
+              },
+              "deadline": {
+                "status": "unknown",
+                "note": "مدة تنفيذ المزوّد غير مسجّلة."
+              }
+            },
+            "reasons": [
+              "يُظهر العمل «واحة الملك سلمان للعلوم» خبرة المزوّد في تركيب التجهيزات."
+            ],
+            "tradeoffs": [
+              "لا يوجد سعر مسجّل للمزوّد. يلزم عرض سعر للنطاق المطلوب.",
+              "لا توجد بيانات توفّر مسجّلة لهذا المزوّد.",
+              "لا توجد بيانات تغطية مسجّلة؛ يلزم التأكد من خدمة الرياض.",
+              "مدة تنفيذ المزوّد غير مسجّلة."
+            ],
+            "refs_evidence": [
+              "PUB-SARNER-W01"
+            ],
+            "difference_note": null,
+            "availability": "unknown",
+            "price": "unknown",
+            "is_simulated": false,
+            "is_synthetic_demo": false,
+            "data_source": "public_source",
+            "source_url": "https://sarner.com/our-work/king-salman-science-oasis",
+            "verification": "self_reported",
+            "portfolio_evidence": [
+              {
+                "id": "PUB-SARNER-W01",
+                "title": "واحة الملك سلمان للعلوم",
+                "year": null,
+                "delivery": "unknown",
+                "service_codes": [
+                  "exhibition.spatial_design",
+                  "exhibition.lighting",
+                  "exhibition.interactive_media",
+                  "exhibition.installation"
+                ],
+                "scope_ar": "مصمم واستشاري رئيسي؛ تشمل قائمة النطاق تصميم الإضاءة والتقنيات التفاعلية والتركيب التقني.",
+                "is_synthetic_demo": false,
+                "source_url": "https://sarner.com/our-work/king-salman-science-oasis",
+                "verification": "self_reported"
+              }
+            ],
+            "constraint_values": {
+              "budget_sar": null,
+              "minimum_price_sar": null,
+              "price_status": "quote_required",
+              "start_in_days": 30,
+              "start_month": null,
+              "available_from_days": null,
+              "availability_status": "unknown",
+              "deadline_days": 60,
+              "lead_time_days": null,
+              "project_city": "Riyadh",
+              "provider_city": null,
+              "required_provider_type": null,
+              "provider_type": "company"
+            }
+          },
+          {
+            "provider_id": "PROV-005B",
+            "name": "شركة تنفيذ المعارض المتكاملة 005B (تجريبية)",
+            "provider_type": "company",
+            "delivery_model": "end_to_end",
+            "recommendation_type": "alternative",
+            "target_service_code": "exhibition.installation",
+            "covered_service_codes": [
+              "exhibition.installation"
+            ],
+            "gap_service_codes": [],
+            "technical_fit_score": 0.875,
+            "score_criteria": [
+              {
+                "label_ar": "تغطية الخدمات المعتمدة",
+                "weight": 0.4,
+                "points": 40.0
+              },
+              {
+                "label_ar": "خبرة مثبتة بأعمال مشابهة",
+                "weight": 0.25,
+                "points": 25.0
+              },
+              {
+                "label_ar": "ملاءمة طريقة التنفيذ",
+                "weight": 0.25,
+                "points": 12.5,
+                "note_ar": "مسجّل كجهة متكاملة. المطابقة على مستوى الخدمة تمنح المختص نقاطًا أعلى في هذا المعيار."
+              },
+              {
+                "label_ar": "موقع المزوّد أو تغطيته للمدينة",
+                "weight": 0.1,
+                "points": 10.0
+              }
+            ],
+            "constraint_checks": {
+              "budget": {
+                "status": "unknown",
+                "note": "ميزانية المشروع ٣٠٠٬٠٠٠ ريال. لا يوجد سعر مسجّل للمزوّد. يلزم عرض سعر للنطاق المطلوب."
+              },
+              "availability": {
+                "status": "unknown",
+                "note": "لا توجد بيانات توفّر مسجّلة لهذا المزوّد."
+              },
+              "city": {
+                "status": "met",
+                "note": "المزوّد يعلن تغطية الرياض حسب الدليل."
+              },
+              "deadline": {
+                "status": "unknown",
+                "note": "مدة تنفيذ المزوّد غير مسجّلة."
+              }
+            },
+            "reasons": [
+              "يُظهر العمل «تنفيذ معرض متكامل (تجريبي)» خبرة المزوّد في تركيب التجهيزات.",
+              "المزوّد يعلن تغطية الرياض حسب الدليل."
+            ],
+            "tradeoffs": [
+              "الملاءمة الفنية لهذا الخيار ٨٧٫٥٪ وللخيار الأقرب ٩٠٪. يتقدّم الخيار الأقرب في ملاءمة طريقة التنفيذ.",
+              "لا يوجد سعر مسجّل للمزوّد. يلزم عرض سعر للنطاق المطلوب.",
+              "لا توجد بيانات توفّر مسجّلة لهذا المزوّد.",
+              "مدة تنفيذ المزوّد غير مسجّلة."
+            ],
+            "refs_evidence": [
+              "PF-005B-01"
+            ],
+            "difference_note": "الملاءمة الفنية لهذا الخيار ٨٧٫٥٪ وللخيار الأقرب ٩٠٪. يتقدّم الخيار الأقرب في ملاءمة طريقة التنفيذ.",
+            "availability": "unknown",
+            "price": "unknown",
+            "is_simulated": false,
+            "is_synthetic_demo": true,
+            "data_source": "synthetic_fixture",
+            "source_url": null,
+            "verification": null,
+            "portfolio_evidence": [
+              {
+                "id": "PF-005B-01",
+                "title": "تنفيذ معرض متكامل (تجريبي)",
+                "year": 2025,
+                "delivery": "end_to_end",
+                "service_codes": [
+                  "exhibition.production",
+                  "exhibition.lighting",
+                  "exhibition.installation"
+                ],
+                "scope_ar": null,
+                "is_synthetic_demo": true,
+                "source_url": null,
+                "verification": null
+              }
+            ],
+            "constraint_values": {
+              "budget_sar": null,
+              "minimum_price_sar": null,
+              "price_status": null,
+              "start_in_days": 30,
+              "start_month": null,
+              "available_from_days": null,
+              "availability_status": null,
+              "deadline_days": 60,
+              "lead_time_days": null,
+              "project_city": "Riyadh",
+              "provider_city": "Riyadh",
+              "required_provider_type": null,
+              "provider_type": "company"
+            }
+          },
+          {
+            "provider_id": "PUB-SARNER",
+            "name": "Sarner",
+            "provider_type": "company",
+            "delivery_model": "specialist",
+            "recommendation_type": "primary",
+            "target_service_code": "exhibition.lighting",
+            "covered_service_codes": [
+              "exhibition.lighting"
+            ],
+            "gap_service_codes": [],
+            "technical_fit_score": 0.9,
+            "score_criteria": [
+              {
+                "label_ar": "تغطية الخدمات المعتمدة",
+                "weight": 0.4,
+                "points": 40.0
+              },
+              {
+                "label_ar": "خبرة مثبتة بأعمال مشابهة",
+                "weight": 0.25,
+                "points": 25.0
+              },
+              {
+                "label_ar": "ملاءمة طريقة التنفيذ",
+                "weight": 0.25,
+                "points": 25.0,
+                "note_ar": "مسجّل كمختص في الخدمة، وهذا يناسب المطابقة على مستوى الخدمة."
+              },
+              {
+                "label_ar": "موقع المزوّد أو تغطيته للمدينة",
+                "weight": 0.1,
+                "points": 0.0
+              }
+            ],
+            "constraint_checks": {
+              "budget": {
+                "status": "unknown",
+                "note": "ميزانية المشروع ٣٠٠٬٠٠٠ ريال. لا يوجد سعر مسجّل للمزوّد. يلزم عرض سعر للنطاق المطلوب."
+              },
+              "availability": {
+                "status": "unknown",
+                "note": "لا توجد بيانات توفّر مسجّلة لهذا المزوّد."
+              },
+              "city": {
+                "status": "unknown",
+                "note": "لا توجد بيانات تغطية مسجّلة؛ يلزم التأكد من خدمة الرياض."
+              },
+              "deadline": {
+                "status": "unknown",
+                "note": "مدة تنفيذ المزوّد غير مسجّلة."
+              }
+            },
+            "reasons": [
+              "يُظهر العمل «واحة الملك سلمان للعلوم» خبرة المزوّد في إضاءة المعرض."
+            ],
+            "tradeoffs": [
+              "لا يوجد سعر مسجّل للمزوّد. يلزم عرض سعر للنطاق المطلوب.",
+              "لا توجد بيانات توفّر مسجّلة لهذا المزوّد.",
+              "لا توجد بيانات تغطية مسجّلة؛ يلزم التأكد من خدمة الرياض.",
+              "مدة تنفيذ المزوّد غير مسجّلة."
+            ],
+            "refs_evidence": [
+              "PUB-SARNER-W01"
+            ],
+            "difference_note": null,
+            "availability": "unknown",
+            "price": "unknown",
+            "is_simulated": false,
+            "is_synthetic_demo": false,
+            "data_source": "public_source",
+            "source_url": "https://sarner.com/our-work/king-salman-science-oasis",
+            "verification": "self_reported",
+            "portfolio_evidence": [
+              {
+                "id": "PUB-SARNER-W01",
+                "title": "واحة الملك سلمان للعلوم",
+                "year": null,
+                "delivery": "unknown",
+                "service_codes": [
+                  "exhibition.spatial_design",
+                  "exhibition.lighting",
+                  "exhibition.interactive_media",
+                  "exhibition.installation"
+                ],
+                "scope_ar": "مصمم واستشاري رئيسي؛ تشمل قائمة النطاق تصميم الإضاءة والتقنيات التفاعلية والتركيب التقني.",
+                "is_synthetic_demo": false,
+                "source_url": "https://sarner.com/our-work/king-salman-science-oasis",
+                "verification": "self_reported"
+              }
+            ],
+            "constraint_values": {
+              "budget_sar": null,
+              "minimum_price_sar": null,
+              "price_status": "quote_required",
+              "start_in_days": 30,
+              "start_month": null,
+              "available_from_days": null,
+              "availability_status": "unknown",
+              "deadline_days": 60,
+              "lead_time_days": null,
+              "project_city": "Riyadh",
+              "provider_city": null,
+              "required_provider_type": null,
+              "provider_type": "company"
+            }
+          },
+          {
+            "provider_id": "PROV-005B",
+            "name": "شركة تنفيذ المعارض المتكاملة 005B (تجريبية)",
+            "provider_type": "company",
+            "delivery_model": "end_to_end",
+            "recommendation_type": "alternative",
+            "target_service_code": "exhibition.lighting",
+            "covered_service_codes": [
+              "exhibition.lighting"
+            ],
+            "gap_service_codes": [],
+            "technical_fit_score": 0.875,
+            "score_criteria": [
+              {
+                "label_ar": "تغطية الخدمات المعتمدة",
+                "weight": 0.4,
+                "points": 40.0
+              },
+              {
+                "label_ar": "خبرة مثبتة بأعمال مشابهة",
+                "weight": 0.25,
+                "points": 25.0
+              },
+              {
+                "label_ar": "ملاءمة طريقة التنفيذ",
+                "weight": 0.25,
+                "points": 12.5,
+                "note_ar": "مسجّل كجهة متكاملة. المطابقة على مستوى الخدمة تمنح المختص نقاطًا أعلى في هذا المعيار."
+              },
+              {
+                "label_ar": "موقع المزوّد أو تغطيته للمدينة",
+                "weight": 0.1,
+                "points": 10.0
+              }
+            ],
+            "constraint_checks": {
+              "budget": {
+                "status": "unknown",
+                "note": "ميزانية المشروع ٣٠٠٬٠٠٠ ريال. لا يوجد سعر مسجّل للمزوّد. يلزم عرض سعر للنطاق المطلوب."
+              },
+              "availability": {
+                "status": "unknown",
+                "note": "لا توجد بيانات توفّر مسجّلة لهذا المزوّد."
+              },
+              "city": {
+                "status": "met",
+                "note": "المزوّد يعلن تغطية الرياض حسب الدليل."
+              },
+              "deadline": {
+                "status": "unknown",
+                "note": "مدة تنفيذ المزوّد غير مسجّلة."
+              }
+            },
+            "reasons": [
+              "يُظهر العمل «تنفيذ معرض متكامل (تجريبي)» خبرة المزوّد في إضاءة المعرض.",
+              "المزوّد يعلن تغطية الرياض حسب الدليل."
+            ],
+            "tradeoffs": [
+              "الملاءمة الفنية لهذا الخيار ٨٧٫٥٪ وللخيار الأقرب ٩٠٪. يتقدّم الخيار الأقرب في ملاءمة طريقة التنفيذ.",
+              "لا يوجد سعر مسجّل للمزوّد. يلزم عرض سعر للنطاق المطلوب.",
+              "لا توجد بيانات توفّر مسجّلة لهذا المزوّد.",
+              "مدة تنفيذ المزوّد غير مسجّلة."
+            ],
+            "refs_evidence": [
+              "PF-005B-01"
+            ],
+            "difference_note": "الملاءمة الفنية لهذا الخيار ٨٧٫٥٪ وللخيار الأقرب ٩٠٪. يتقدّم الخيار الأقرب في ملاءمة طريقة التنفيذ.",
+            "availability": "unknown",
+            "price": "unknown",
+            "is_simulated": false,
+            "is_synthetic_demo": true,
+            "data_source": "synthetic_fixture",
+            "source_url": null,
+            "verification": null,
+            "portfolio_evidence": [
+              {
+                "id": "PF-005B-01",
+                "title": "تنفيذ معرض متكامل (تجريبي)",
+                "year": 2025,
+                "delivery": "end_to_end",
+                "service_codes": [
+                  "exhibition.production",
+                  "exhibition.lighting",
+                  "exhibition.installation"
+                ],
+                "scope_ar": null,
+                "is_synthetic_demo": true,
+                "source_url": null,
+                "verification": null
+              }
+            ],
+            "constraint_values": {
+              "budget_sar": null,
+              "minimum_price_sar": null,
+              "price_status": null,
+              "start_in_days": 30,
+              "start_month": null,
+              "available_from_days": null,
+              "availability_status": null,
+              "deadline_days": 60,
+              "lead_time_days": null,
+              "project_city": "Riyadh",
+              "provider_city": "Riyadh",
+              "required_provider_type": null,
+              "provider_type": "company"
+            }
+          },
+          {
+            "provider_id": "PUB-SARNER",
+            "name": "Sarner",
+            "provider_type": "company",
+            "delivery_model": "specialist",
+            "recommendation_type": "primary",
+            "target_service_code": "exhibition.spatial_design",
+            "covered_service_codes": [
+              "exhibition.spatial_design"
+            ],
+            "gap_service_codes": [],
+            "technical_fit_score": 0.9,
+            "score_criteria": [
+              {
+                "label_ar": "تغطية الخدمات المعتمدة",
+                "weight": 0.4,
+                "points": 40.0
+              },
+              {
+                "label_ar": "خبرة مثبتة بأعمال مشابهة",
+                "weight": 0.25,
+                "points": 25.0
+              },
+              {
+                "label_ar": "ملاءمة طريقة التنفيذ",
+                "weight": 0.25,
+                "points": 25.0,
+                "note_ar": "مسجّل كمختص في الخدمة، وهذا يناسب المطابقة على مستوى الخدمة."
+              },
+              {
+                "label_ar": "موقع المزوّد أو تغطيته للمدينة",
+                "weight": 0.1,
+                "points": 0.0
+              }
+            ],
+            "constraint_checks": {
+              "budget": {
+                "status": "unknown",
+                "note": "ميزانية المشروع ٣٠٠٬٠٠٠ ريال. لا يوجد سعر مسجّل للمزوّد. يلزم عرض سعر للنطاق المطلوب."
+              },
+              "availability": {
+                "status": "unknown",
+                "note": "لا توجد بيانات توفّر مسجّلة لهذا المزوّد."
+              },
+              "city": {
+                "status": "unknown",
+                "note": "لا توجد بيانات تغطية مسجّلة؛ يلزم التأكد من خدمة الرياض."
+              },
+              "deadline": {
+                "status": "unknown",
+                "note": "مدة تنفيذ المزوّد غير مسجّلة."
+              }
+            },
+            "reasons": [
+              "يُظهر العمل «واحة الملك سلمان للعلوم» خبرة المزوّد في تصميم مساحات المعرض."
+            ],
+            "tradeoffs": [
+              "لا يوجد سعر مسجّل للمزوّد. يلزم عرض سعر للنطاق المطلوب.",
+              "لا توجد بيانات توفّر مسجّلة لهذا المزوّد.",
+              "لا توجد بيانات تغطية مسجّلة؛ يلزم التأكد من خدمة الرياض.",
+              "مدة تنفيذ المزوّد غير مسجّلة."
+            ],
+            "refs_evidence": [
+              "PUB-SARNER-W01"
+            ],
+            "difference_note": null,
+            "availability": "unknown",
+            "price": "unknown",
+            "is_simulated": false,
+            "is_synthetic_demo": false,
+            "data_source": "public_source",
+            "source_url": "https://sarner.com/our-work/king-salman-science-oasis",
+            "verification": "self_reported",
+            "portfolio_evidence": [
+              {
+                "id": "PUB-SARNER-W01",
+                "title": "واحة الملك سلمان للعلوم",
+                "year": null,
+                "delivery": "unknown",
+                "service_codes": [
+                  "exhibition.spatial_design",
+                  "exhibition.lighting",
+                  "exhibition.interactive_media",
+                  "exhibition.installation"
+                ],
+                "scope_ar": "مصمم واستشاري رئيسي؛ تشمل قائمة النطاق تصميم الإضاءة والتقنيات التفاعلية والتركيب التقني.",
+                "is_synthetic_demo": false,
+                "source_url": "https://sarner.com/our-work/king-salman-science-oasis",
+                "verification": "self_reported"
+              }
+            ],
+            "constraint_values": {
+              "budget_sar": null,
+              "minimum_price_sar": null,
+              "price_status": "quote_required",
+              "start_in_days": 30,
+              "start_month": null,
+              "available_from_days": null,
+              "availability_status": "unknown",
+              "deadline_days": 60,
+              "lead_time_days": null,
+              "project_city": "Riyadh",
+              "provider_city": null,
+              "required_provider_type": null,
+              "provider_type": "company"
+            }
+          },
+          {
+            "provider_id": "PUB-DEEP",
+            "name": "Deep Vision",
+            "provider_type": "company",
+            "delivery_model": "end_to_end",
+            "recommendation_type": "primary",
+            "target_service_code": "exhibition.fabrication",
+            "covered_service_codes": [
+              "exhibition.fabrication"
+            ],
+            "gap_service_codes": [],
+            "technical_fit_score": 0.775,
+            "score_criteria": [
+              {
+                "label_ar": "تغطية الخدمات المعتمدة",
+                "weight": 0.4,
+                "points": 40.0
+              },
+              {
+                "label_ar": "خبرة مثبتة بأعمال مشابهة",
+                "weight": 0.25,
+                "points": 25.0
+              },
+              {
+                "label_ar": "ملاءمة طريقة التنفيذ",
+                "weight": 0.25,
+                "points": 12.5,
+                "note_ar": "مسجّل كجهة متكاملة. المطابقة على مستوى الخدمة تمنح المختص نقاطًا أعلى في هذا المعيار."
+              },
+              {
+                "label_ar": "موقع المزوّد أو تغطيته للمدينة",
+                "weight": 0.1,
+                "points": 0.0
+              }
+            ],
+            "constraint_checks": {
+              "budget": {
+                "status": "unknown",
+                "note": "ميزانية المشروع ٣٠٠٬٠٠٠ ريال. لا يوجد سعر مسجّل للمزوّد. يلزم عرض سعر للنطاق المطلوب."
+              },
+              "availability": {
+                "status": "unknown",
+                "note": "لا توجد بيانات توفّر مسجّلة لهذا المزوّد."
+              },
+              "city": {
+                "status": "unknown",
+                "note": "لا توجد بيانات تغطية مسجّلة؛ يلزم التأكد من خدمة الرياض."
+              },
+              "deadline": {
+                "status": "unknown",
+                "note": "مدة تنفيذ المزوّد غير مسجّلة."
+              }
+            },
+            "reasons": [
+              "يُظهر العمل «جناح الجزيرة تكافل» خبرة المزوّد في تصنيع وتجهيز وحدات العرض."
+            ],
+            "tradeoffs": [
+              "لا يوجد سعر مسجّل للمزوّد. يلزم عرض سعر للنطاق المطلوب.",
+              "لا توجد بيانات توفّر مسجّلة لهذا المزوّد.",
+              "لا توجد بيانات تغطية مسجّلة؛ يلزم التأكد من خدمة الرياض.",
+              "مدة تنفيذ المزوّد غير مسجّلة."
+            ],
+            "refs_evidence": [
+              "PUB-DEEP-W02"
+            ],
+            "difference_note": null,
+            "availability": "unknown",
+            "price": "unknown",
+            "is_simulated": false,
+            "is_synthetic_demo": false,
+            "data_source": "public_source",
+            "source_url": "https://deepvision.sa/en/our-work/",
+            "verification": "self_reported",
+            "portfolio_evidence": [
+              {
+                "id": "PUB-DEEP-W02",
+                "title": "جناح الجزيرة تكافل",
+                "year": null,
+                "delivery": "end_to_end",
+                "service_codes": [
+                  "exhibition.spatial_design",
+                  "exhibition.fabrication"
+                ],
+                "scope_ar": "تصميم وبناء الجناح، نوفمبر 2025.",
+                "is_synthetic_demo": false,
+                "source_url": "https://deepvision.sa/en/our-work/",
+                "verification": "self_reported"
+              }
+            ],
+            "constraint_values": {
+              "budget_sar": null,
+              "minimum_price_sar": null,
+              "price_status": "quote_required",
+              "start_in_days": 30,
+              "start_month": null,
+              "available_from_days": null,
+              "availability_status": "unknown",
+              "deadline_days": 60,
+              "lead_time_days": null,
+              "project_city": "Riyadh",
+              "provider_city": null,
+              "required_provider_type": null,
+              "provider_type": "company"
+            }
+          },
+          {
+            "provider_id": "PUB-PRIMIA",
+            "name": "PRIMIA International",
+            "provider_type": "company",
+            "delivery_model": "end_to_end",
+            "recommendation_type": "alternative",
+            "target_service_code": "exhibition.fabrication",
+            "covered_service_codes": [
+              "exhibition.fabrication"
+            ],
+            "gap_service_codes": [],
+            "technical_fit_score": 0.775,
+            "score_criteria": [
+              {
+                "label_ar": "تغطية الخدمات المعتمدة",
+                "weight": 0.4,
+                "points": 40.0
+              },
+              {
+                "label_ar": "خبرة مثبتة بأعمال مشابهة",
+                "weight": 0.25,
+                "points": 25.0
+              },
+              {
+                "label_ar": "ملاءمة طريقة التنفيذ",
+                "weight": 0.25,
+                "points": 12.5,
+                "note_ar": "مسجّل كجهة متكاملة. المطابقة على مستوى الخدمة تمنح المختص نقاطًا أعلى في هذا المعيار."
+              },
+              {
+                "label_ar": "موقع المزوّد أو تغطيته للمدينة",
+                "weight": 0.1,
+                "points": 0.0
+              }
+            ],
+            "constraint_checks": {
+              "budget": {
+                "status": "unknown",
+                "note": "ميزانية المشروع ٣٠٠٬٠٠٠ ريال. لا يوجد سعر مسجّل للمزوّد. يلزم عرض سعر للنطاق المطلوب."
+              },
+              "availability": {
+                "status": "unknown",
+                "note": "لا توجد بيانات توفّر مسجّلة لهذا المزوّد."
+              },
+              "city": {
+                "status": "unknown",
+                "note": "لا توجد بيانات تغطية مسجّلة؛ يلزم التأكد من خدمة الرياض."
+              },
+              "deadline": {
+                "status": "unknown",
+                "note": "مدة تنفيذ المزوّد غير مسجّلة."
+              }
+            },
+            "reasons": [
+              "يُظهر العمل «الهجرة – على خطى الرسول» خبرة المزوّد في تصنيع وتجهيز وحدات العرض."
+            ],
+            "tradeoffs": [
+              "الملاءمة الفنية مماثلة للخيار الأقرب.",
+              "لا يوجد سعر مسجّل للمزوّد. يلزم عرض سعر للنطاق المطلوب.",
+              "لا توجد بيانات توفّر مسجّلة لهذا المزوّد.",
+              "لا توجد بيانات تغطية مسجّلة؛ يلزم التأكد من خدمة الرياض.",
+              "مدة تنفيذ المزوّد غير مسجّلة."
+            ],
+            "refs_evidence": [
+              "PUB-PRIMIA-W01",
+              "PUB-PRIMIA-W02"
+            ],
+            "difference_note": "الملاءمة الفنية مماثلة للخيار الأقرب.",
+            "availability": "unknown",
+            "price": "unknown",
+            "is_simulated": false,
+            "is_synthetic_demo": false,
+            "data_source": "public_source",
+            "source_url": "https://primiainternational.com/projects.html",
+            "verification": "self_reported",
+            "portfolio_evidence": [
+              {
+                "id": "PUB-PRIMIA-W01",
+                "title": "الهجرة – على خطى الرسول",
+                "year": null,
+                "delivery": "end_to_end",
+                "service_codes": [
+                  "exhibition.spatial_design",
+                  "exhibition.fabrication"
+                ],
+                "scope_ar": "معرض متحفي مدرج؛ نطاق التصميم والتصنيع تدعمه إفادة الشركة العامة عن جميع الأعمال.",
+                "is_synthetic_demo": false,
+                "source_url": "https://primiainternational.com/projects.html",
+                "verification": "self_reported"
+              },
+              {
+                "id": "PUB-PRIMIA-W02",
+                "title": "معرض أرامكو الدائم في الملعب",
+                "year": null,
+                "delivery": "end_to_end",
+                "service_codes": [
+                  "exhibition.spatial_design",
+                  "exhibition.fabrication"
+                ],
+                "scope_ar": "معرض دائم مدرج ضمن الأعمال المنفذة داخليًا.",
+                "is_synthetic_demo": false,
+                "source_url": "https://primiainternational.com/projects.html",
+                "verification": "self_reported"
+              }
+            ],
+            "constraint_values": {
+              "budget_sar": null,
+              "minimum_price_sar": null,
+              "price_status": "quote_required",
+              "start_in_days": 30,
+              "start_month": null,
+              "available_from_days": null,
+              "availability_status": "unknown",
+              "deadline_days": 60,
+              "lead_time_days": null,
+              "project_city": "Riyadh",
+              "provider_city": null,
+              "required_provider_type": null,
+              "provider_type": "company"
+            }
+          }
+        ],
+        "constraints_and_evidence": [],
+        "stop_reason_ar": "اكتملت المطابقة بناءً على الأدلة المتاحة.",
+        "events": [
+          {
+            "run_id": "RUN-1A4876A7",
+            "sequence": 1,
+            "event_type": "plan",
+            "tool_name": "select_matching_strategy",
+            "summary_ar": "اختار الوكيل المطابقة على مستوى المشروع (جهة واحدة تنفّذ النطاق كاملًا).",
+            "reason_summary_ar": "الخدمات المعتمدة مترابطة وتستفيد من جهة واحدة أثبتت تنفيذ نطاق مماثل متكاملًا.",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:57:37.772120+00:00"
+          },
+          {
+            "run_id": "RUN-1A4876A7",
+            "sequence": 2,
+            "event_type": "tool_call",
+            "tool_name": "search_providers",
+            "summary_ar": "اكتمل تنفيذ search_providers. عدد السجلات: 5.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:57:39.495316+00:00"
+          },
+          {
+            "run_id": "RUN-1A4876A7",
+            "sequence": 3,
+            "event_type": "tool_call",
+            "tool_name": "rank_candidates",
+            "summary_ar": "اكتمل تنفيذ rank_candidates. عدد السجلات: 5.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:57:41.563929+00:00"
+          },
+          {
+            "run_id": "RUN-1A4876A7",
+            "sequence": 4,
+            "event_type": "evaluate",
+            "tool_name": null,
+            "summary_ar": "عدد نتائج الترتيب المؤهلة: 0.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:57:41.564928+00:00"
+          },
+          {
+            "run_id": "RUN-1A4876A7",
+            "sequence": 5,
+            "event_type": "search_revised",
+            "tool_name": "search_providers",
+            "summary_ar": "اكتمل تنفيذ search_providers. عدد السجلات: 7.",
+            "reason_summary_ar": "تم توسيع البحث بعد تقييم النتائج الأولية.",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:57:43.281892+00:00"
+          },
+          {
+            "run_id": "RUN-1A4876A7",
+            "sequence": 6,
+            "event_type": "tool_call",
+            "tool_name": "rank_candidates",
+            "summary_ar": "اكتمل تنفيذ rank_candidates. عدد السجلات: 7.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:57:44.727842+00:00"
+          },
+          {
+            "run_id": "RUN-1A4876A7",
+            "sequence": 7,
+            "event_type": "evaluate",
+            "tool_name": null,
+            "summary_ar": "عدد نتائج الترتيب المؤهلة: 0.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:57:44.727842+00:00"
+          },
+          {
+            "run_id": "RUN-1A4876A7",
+            "sequence": 8,
+            "event_type": "replan",
+            "tool_name": "switch_strategy",
+            "summary_ar": "أعاد الوكيل التخطيط: المطابقة على مستوى الخدمات (أفضل خيار موثّق لكل خدمة على حدة).",
+            "reason_summary_ar": "لم تكفِ أدلة المسار الأول لتغطية النطاق المعتمد.",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:57:46.452227+00:00"
+          },
+          {
+            "run_id": "RUN-1A4876A7",
+            "sequence": 9,
+            "event_type": "tool_call",
+            "tool_name": "search_providers",
+            "summary_ar": "اكتمل تنفيذ search_providers. عدد السجلات: 12.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:57:48.280247+00:00"
+          },
+          {
+            "run_id": "RUN-1A4876A7",
+            "sequence": 10,
+            "event_type": "tool_call",
+            "tool_name": "rank_candidates",
+            "summary_ar": "اكتمل تنفيذ rank_candidates. عدد السجلات: 12.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:57:49.473870+00:00"
+          },
+          {
+            "run_id": "RUN-1A4876A7",
+            "sequence": 11,
+            "event_type": "evaluate",
+            "tool_name": null,
+            "summary_ar": "عدد نتائج الترتيب المؤهلة: 11.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:57:49.473870+00:00"
+          },
+          {
+            "run_id": "RUN-1A4876A7",
+            "sequence": 12,
+            "event_type": "tool_call",
+            "tool_name": "inspect_provider",
+            "summary_ar": "اكتمل تنفيذ inspect_provider. عدد السجلات: 1.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:57:50.876818+00:00"
+          },
+          {
+            "run_id": "RUN-1A4876A7",
+            "sequence": 13,
+            "event_type": "tool_call",
+            "tool_name": "inspect_provider",
+            "summary_ar": "اكتمل تنفيذ inspect_provider. عدد السجلات: 2.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:57:52.312652+00:00"
+          },
+          {
+            "run_id": "RUN-1A4876A7",
+            "sequence": 14,
+            "event_type": "tool_call",
+            "tool_name": "inspect_provider",
+            "summary_ar": "اكتمل تنفيذ inspect_provider. عدد السجلات: 1.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:57:53.855661+00:00"
+          },
+          {
+            "run_id": "RUN-1A4876A7",
+            "sequence": 15,
+            "event_type": "tool_call",
+            "tool_name": "inspect_provider",
+            "summary_ar": "اكتمل تنفيذ inspect_provider. عدد السجلات: 2.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:57:55.465543+00:00"
+          },
+          {
+            "run_id": "RUN-1A4876A7",
+            "sequence": 16,
+            "event_type": "evaluate",
+            "tool_name": "finish_matching",
+            "summary_ar": "اكتفى الوكيل بالخيارات التي تحقّق منها.",
+            "reason_summary_ar": "توجد نتائج موثقة لكل الخدمات المعتمدة.",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:57:57.094793+00:00"
+          },
+          {
+            "run_id": "RUN-1A4876A7",
+            "sequence": 17,
+            "event_type": "evaluate",
+            "tool_name": null,
+            "summary_ar": "اعتمد الوكيل نتيجة المسار الثاني لأنها أوفى بالأدلة.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:57:57.095792+00:00"
+          },
+          {
+            "run_id": "RUN-1A4876A7",
+            "sequence": 18,
+            "event_type": "finish",
+            "tool_name": null,
+            "summary_ar": "اكتملت المطابقة بناءً على الأدلة المتاحة.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:57:57.095792+00:00"
+          }
+        ],
+        "is_simulated": false,
+        "is_synthetic_demo": true,
+        "unmapped_requirements": [],
+        "required_provider_type": null,
+        "clarifying_question": null
+      }
+    },
+    {
+      "id": "C_film_low_budget_replan",
+      "checks": [
+        {
+          "check": "no provider-type constraint",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "check": "is_simulated is false (live model)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "check": "run did not fail",
+          "ok": true,
+          "detail": "اكتملت المطابقة بناءً على الأدلة المتاحة."
+        },
+        {
+          "check": "no failed constraint in a primary",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "check": "saved result equals returned recommendations",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "check": "replanning observed (informational)",
+          "ok": true,
+          "detail": "not a failure if evidence was sufficient at first"
+        }
+      ],
+      "proposal": {
+        "project_id": "PRJ-735395D8",
+        "project_type": "action_film",
+        "project_type_label_ar": "فيلم أكشن",
+        "city": "Jeddah",
+        "budget_sar": 25000,
+        "deadline_days": 60,
+        "start_in_days": 21,
+        "start_month": null,
+        "duration_minutes": null,
+        "user_delivery_preference": null,
+        "required_provider_type": null,
+        "required_provider_type_quote": null,
+        "requirements": [
+          {
+            "code": "film.production_management",
+            "origin": "explicit",
+            "state": "proposed",
+            "note": "",
+            "evidence_quote": "نحتاج فريقًا لإنتاج فيلم أكشن قصير في جدة يشمل إدارة الإنتاج"
+          },
+          {
+            "code": "film.directing",
+            "origin": "explicit",
+            "state": "proposed",
+            "note": "",
+            "evidence_quote": "نحتاج فريقًا لإنتاج فيلم أكشن قصير في جدة يشمل إدارة الإنتاج والإخراج والتصوير السينمائي وتسجيل الصوت في الموقع والمونتاج."
+          },
+          {
+            "code": "film.cinematography",
+            "origin": "explicit",
+            "state": "proposed",
+            "note": "",
+            "evidence_quote": "نحتاج فريقًا لإنتاج فيلم أكشن قصير في جدة يشمل إدارة الإنتاج والإخراج والتصوير السينمائي وتسجيل الصوت في الموقع والمونتاج."
+          },
+          {
+            "code": "film.location_sound",
+            "origin": "explicit",
+            "state": "proposed",
+            "note": "",
+            "evidence_quote": "نحتاج فريقًا لإنتاج فيلم أكشن قصير في جدة يشمل إدارة الإنتاج والإخراج والتصوير السينمائي وتسجيل الصوت في الموقع والمونتاج."
+          },
+          {
+            "code": "film.editing",
+            "origin": "explicit",
+            "state": "proposed",
+            "note": "",
+            "evidence_quote": "نحتاج فريقًا لإنتاج فيلم أكشن قصير في جدة يشمل إدارة الإنتاج والإخراج والتصوير السينمائي وتسجيل الصوت في الموقع والمونتاج."
+          }
+        ],
+        "clarifying_question": null,
+        "unmapped_requirements": [],
+        "needs_confirmation": true
+      },
+      "result": {
+        "contract_version": "1.2-proposed",
+        "run_id": "RUN-9166AE7D",
+        "project_id": "PRJ-735395D8",
+        "status_run": "completed",
+        "mode_matching": "level_service",
+        "strategy": {
+          "user_delivery_preference": null,
+          "agent_selected_strategy": "project_level",
+          "strategy_source": "agent",
+          "strategies_tried": [
+            "project_level",
+            "service_level"
+          ],
+          "replanned": true,
+          "max_strategies": 2,
+          "max_tool_calls_per_strategy": 8,
+          "agent_explanations": [
+            {
+              "step": "select_matching_strategy",
+              "text_ar": "المشروع يتطلب تنسيقًا وثيقًا بين جميع الخدمات لضمان تنفيذ مشاهد الحركة بكفاءة. التنسيق بين الإنتاج والإخراج والتصوير والمونتاج أمر حيوي لتحقيق نتائج متكاملة وناجحة."
+            },
+            {
+              "step": "switch_strategy",
+              "text_ar": "نظرًا لعدم وجود تطابق مناسب في الاستراتيجية الأولى على مستوى المشروع، من الأفضل تجربة الاستراتيجية الثانية التي تركز على كل خدمة على حدة لتوفير نتائج دقيقة ومبنية على الأدلة لكل خدمة مطلوبة."
+            }
+          ]
+        },
+        "confirmed_requirements": [
+          {
+            "service_code": "film.production_management",
+            "origin": "explicit",
+            "state": "confirmed",
+            "note": ""
+          },
+          {
+            "service_code": "film.directing",
+            "origin": "explicit",
+            "state": "confirmed",
+            "note": ""
+          },
+          {
+            "service_code": "film.cinematography",
+            "origin": "explicit",
+            "state": "confirmed",
+            "note": ""
+          },
+          {
+            "service_code": "film.location_sound",
+            "origin": "explicit",
+            "state": "confirmed",
+            "note": ""
+          },
+          {
+            "service_code": "film.editing",
+            "origin": "explicit",
+            "state": "confirmed",
+            "note": ""
+          }
+        ],
+        "recommendations": [
+          {
+            "provider_id": "DEMO-ACT-05",
+            "name": "ريم السَّمعان – مهندسة صوت (تجريبية)",
+            "provider_type": null,
+            "delivery_model": "specialist",
+            "recommendation_type": "primary",
+            "target_service_code": "film.location_sound",
+            "covered_service_codes": [
+              "film.location_sound"
+            ],
+            "gap_service_codes": [],
+            "technical_fit_score": 1.0,
+            "score_criteria": [
+              {
+                "label_ar": "تغطية الخدمات المعتمدة",
+                "weight": 0.35,
+                "points": 35.0
+              },
+              {
+                "label_ar": "خبرة مثبتة بأعمال مشابهة",
+                "weight": 0.3,
+                "points": 30.0
+              },
+              {
+                "label_ar": "ملاءمة طريقة التنفيذ",
+                "weight": 0.25,
+                "points": 25.0,
+                "note_ar": "مسجّل كمختص في الخدمة، وهذا يناسب المطابقة على مستوى الخدمة."
+              },
+              {
+                "label_ar": "موقع المزوّد أو تغطيته للمدينة",
+                "weight": 0.1,
+                "points": 10.0
+              }
+            ],
+            "constraint_checks": {
+              "budget": {
+                "status": "unknown",
+                "note": "ميزانية المشروع ٢٥٬٠٠٠ ريال. الحد الأدنى المسجّل ٦٬٢٠٠ ريال. الفارق بين الميزانية والحد الأدنى ١٨٬٨٠٠ ريال. التكلفة النهائية تحتاج عرض سعر للنطاق المطلوب."
+              },
+              "availability": {
+                "status": "met",
+                "note": "التوفّر المسجّل بعد ٧ يومًا. موعد بدء المشروع بعد ٢١ يومًا."
+              },
+              "city": {
+                "status": "met",
+                "note": "المزوّد يعلن تغطية جدة حسب الدليل."
+              },
+              "deadline": {
+                "status": "met",
+                "note": "مدة التنفيذ المسجّلة ١٠ يومًا. المهلة المطلوبة ٦٠ يومًا."
+              }
+            },
+            "reasons": [
+              "يُظهر العمل «صدى الشارع» خبرة المزوّد في تسجيل الصوت الميداني.",
+              "المزوّد يعلن تغطية جدة حسب الدليل."
+            ],
+            "tradeoffs": [
+              "الحد الأدنى المسجّل ٦٬٢٠٠ ريال. التكلفة النهائية تحتاج عرض سعر للنطاق المطلوب."
+            ],
+            "refs_evidence": [
+              "DEMO-PF-A501"
+            ],
+            "difference_note": null,
+            "availability": "met",
+            "price": "unknown",
+            "is_simulated": false,
+            "is_synthetic_demo": true,
+            "data_source": "synthetic_fixture",
+            "source_url": null,
+            "verification": null,
+            "portfolio_evidence": [
+              {
+                "id": "DEMO-PF-A501",
+                "title": "صدى الشارع",
+                "year": 2025,
+                "delivery": "specialist",
+                "service_codes": [
+                  "film.location_sound",
+                  "film.sound_post"
+                ],
+                "scope_ar": null,
+                "is_synthetic_demo": true,
+                "source_url": null,
+                "verification": null
+              }
+            ],
+            "constraint_values": {
+              "budget_sar": null,
+              "minimum_price_sar": 6200.0,
+              "price_status": null,
+              "start_in_days": 21,
+              "start_month": null,
+              "available_from_days": 7,
+              "availability_status": null,
+              "deadline_days": 60,
+              "lead_time_days": 10,
+              "project_city": "Jeddah",
+              "provider_city": "Jeddah",
+              "required_provider_type": null,
+              "provider_type": null
+            }
+          },
+          {
+            "provider_id": "DEMO-ACT-01",
+            "name": "استوديو الكادر السابع للإنتاج (تجريبي)",
+            "provider_type": null,
+            "delivery_model": "end_to_end",
+            "recommendation_type": "alternative",
+            "target_service_code": "film.location_sound",
+            "covered_service_codes": [
+              "film.location_sound"
+            ],
+            "gap_service_codes": [],
+            "technical_fit_score": 0.875,
+            "score_criteria": [
+              {
+                "label_ar": "تغطية الخدمات المعتمدة",
+                "weight": 0.35,
+                "points": 35.0
+              },
+              {
+                "label_ar": "خبرة مثبتة بأعمال مشابهة",
+                "weight": 0.3,
+                "points": 30.0
+              },
+              {
+                "label_ar": "ملاءمة طريقة التنفيذ",
+                "weight": 0.25,
+                "points": 12.5,
+                "note_ar": "مسجّل كجهة متكاملة. المطابقة على مستوى الخدمة تمنح المختص نقاطًا أعلى في هذا المعيار."
+              },
+              {
+                "label_ar": "موقع المزوّد أو تغطيته للمدينة",
+                "weight": 0.1,
+                "points": 10.0
+              }
+            ],
+            "constraint_checks": {
+              "budget": {
+                "status": "unknown",
+                "note": ""
+              },
+              "availability": {
+                "status": "met",
+                "note": "التوفّر المسجّل بعد ١٢ يومًا. موعد بدء المشروع بعد ٢١ يومًا."
+              },
+              "city": {
+                "status": "met",
+                "note": "المزوّد يعلن تغطية جدة حسب الدليل."
+              },
+              "deadline": {
+                "status": "met",
+                "note": "مدة التنفيذ المسجّلة ٤٥ يومًا. المهلة المطلوبة ٦٠ يومًا."
+              }
+            },
+            "reasons": [
+              "يُظهر العمل «المنعطف الأخير» خبرة المزوّد في تسجيل الصوت الميداني.",
+              "المزوّد يعلن تغطية جدة حسب الدليل."
+            ],
+            "tradeoffs": [
+              "الملاءمة الفنية لهذا الخيار ٨٧٫٥٪ وللخيار الأقرب ١٠٠٪. يتقدّم الخيار الأقرب في ملاءمة طريقة التنفيذ. الحد الأدنى المسجّل أعلى بـ٦١٬٨٠٠ ريال. التوفّر المسجّل متأخر بـ٥ أيام.",
+              "الحد الأدنى المسجّل ٦٨٬٠٠٠ ريال. التكلفة النهائية تحتاج عرض سعر للنطاق المطلوب."
+            ],
+            "refs_evidence": [
+              "DEMO-PF-A101",
+              "DEMO-PF-A102"
+            ],
+            "difference_note": "الملاءمة الفنية لهذا الخيار ٨٧٫٥٪ وللخيار الأقرب ١٠٠٪. يتقدّم الخيار الأقرب في ملاءمة طريقة التنفيذ. الحد الأدنى المسجّل أعلى بـ٦١٬٨٠٠ ريال. التوفّر المسجّل متأخر بـ٥ أيام.",
+            "availability": "met",
+            "price": "unknown",
+            "is_simulated": false,
+            "is_synthetic_demo": true,
+            "data_source": "synthetic_fixture",
+            "source_url": null,
+            "verification": null,
+            "portfolio_evidence": [
+              {
+                "id": "DEMO-PF-A101",
+                "title": "المنعطف الأخير",
+                "year": 2025,
+                "delivery": "end_to_end",
+                "service_codes": [
+                  "film.scriptwriting",
+                  "film.production_management",
+                  "film.directing",
+                  "film.cinematography",
+                  "film.location_sound",
+                  "film.editing",
+                  "film.color_grading",
+                  "film.sound_post",
+                  "film.music_composition",
+                  "film.production_logistics"
+                ],
+                "scope_ar": null,
+                "is_synthetic_demo": true,
+                "source_url": null,
+                "verification": null
+              },
+              {
+                "id": "DEMO-PF-A102",
+                "title": "دقيقة على الرصيف",
+                "year": 2024,
+                "delivery": "end_to_end",
+                "service_codes": [
+                  "film.production_management",
+                  "film.directing",
+                  "film.cinematography",
+                  "film.location_sound",
+                  "film.editing"
+                ],
+                "scope_ar": null,
+                "is_synthetic_demo": true,
+                "source_url": null,
+                "verification": null
+              }
+            ],
+            "constraint_values": {
+              "budget_sar": null,
+              "minimum_price_sar": 68000.0,
+              "price_status": null,
+              "start_in_days": 21,
+              "start_month": null,
+              "available_from_days": 12,
+              "availability_status": null,
+              "deadline_days": 60,
+              "lead_time_days": 45,
+              "project_city": "Jeddah",
+              "provider_city": "Jeddah",
+              "required_provider_type": null,
+              "provider_type": null
+            }
+          },
+          {
+            "provider_id": "DEMO-ACT-04",
+            "name": "مازن المشهدي – مونتير أفلام (تجريبي)",
+            "provider_type": null,
+            "delivery_model": "specialist",
+            "recommendation_type": "primary",
+            "target_service_code": "film.editing",
+            "covered_service_codes": [
+              "film.editing"
+            ],
+            "gap_service_codes": [],
+            "technical_fit_score": 1.0,
+            "score_criteria": [
+              {
+                "label_ar": "تغطية الخدمات المعتمدة",
+                "weight": 0.35,
+                "points": 35.0
+              },
+              {
+                "label_ar": "خبرة مثبتة بأعمال مشابهة",
+                "weight": 0.3,
+                "points": 30.0
+              },
+              {
+                "label_ar": "ملاءمة طريقة التنفيذ",
+                "weight": 0.25,
+                "points": 25.0,
+                "note_ar": "مسجّل كمختص في الخدمة، وهذا يناسب المطابقة على مستوى الخدمة."
+              },
+              {
+                "label_ar": "موقع المزوّد أو تغطيته للمدينة",
+                "weight": 0.1,
+                "points": 10.0
+              }
+            ],
+            "constraint_checks": {
+              "budget": {
+                "status": "unknown",
+                "note": "ميزانية المشروع ٢٥٬٠٠٠ ريال. الحد الأدنى المسجّل ٧٬٨٠٠ ريال. الفارق بين الميزانية والحد الأدنى ١٧٬٢٠٠ ريال. التكلفة النهائية تحتاج عرض سعر للنطاق المطلوب."
+              },
+              "availability": {
+                "status": "met",
+                "note": "التوفّر المسجّل بعد ٥ يومًا. موعد بدء المشروع بعد ٢١ يومًا."
+              },
+              "city": {
+                "status": "met",
+                "note": "المزوّد يعلن تغطية جدة حسب الدليل."
+              },
+              "deadline": {
+                "status": "met",
+                "note": "مدة التنفيذ المسجّلة ١٤ يومًا. المهلة المطلوبة ٦٠ يومًا."
+              }
+            },
+            "reasons": [
+              "يُظهر العمل «بعد الإشارة» خبرة المزوّد في المونتاج.",
+              "المزوّد يعلن تغطية جدة حسب الدليل."
+            ],
+            "tradeoffs": [
+              "الحد الأدنى المسجّل ٧٬٨٠٠ ريال. التكلفة النهائية تحتاج عرض سعر للنطاق المطلوب."
+            ],
+            "refs_evidence": [
+              "DEMO-PF-A401",
+              "DEMO-PF-A402"
+            ],
+            "difference_note": null,
+            "availability": "met",
+            "price": "unknown",
+            "is_simulated": false,
+            "is_synthetic_demo": true,
+            "data_source": "synthetic_fixture",
+            "source_url": null,
+            "verification": null,
+            "portfolio_evidence": [
+              {
+                "id": "DEMO-PF-A401",
+                "title": "بعد الإشارة",
+                "year": 2025,
+                "delivery": "specialist",
+                "service_codes": [
+                  "film.editing",
+                  "film.color_grading"
+                ],
+                "scope_ar": null,
+                "is_synthetic_demo": true,
+                "source_url": null,
+                "verification": null
+              },
+              {
+                "id": "DEMO-PF-A402",
+                "title": "خطّ العودة",
+                "year": 2024,
+                "delivery": "specialist",
+                "service_codes": [
+                  "film.editing"
+                ],
+                "scope_ar": null,
+                "is_synthetic_demo": true,
+                "source_url": null,
+                "verification": null
+              }
+            ],
+            "constraint_values": {
+              "budget_sar": null,
+              "minimum_price_sar": 7800.0,
+              "price_status": null,
+              "start_in_days": 21,
+              "start_month": null,
+              "available_from_days": 5,
+              "availability_status": null,
+              "deadline_days": 60,
+              "lead_time_days": 14,
+              "project_city": "Jeddah",
+              "provider_city": "Jeddah",
+              "required_provider_type": null,
+              "provider_type": null
+            }
+          },
+          {
+            "provider_id": "DEMO-ACT-01",
+            "name": "استوديو الكادر السابع للإنتاج (تجريبي)",
+            "provider_type": null,
+            "delivery_model": "end_to_end",
+            "recommendation_type": "alternative",
+            "target_service_code": "film.editing",
+            "covered_service_codes": [
+              "film.editing"
+            ],
+            "gap_service_codes": [],
+            "technical_fit_score": 0.875,
+            "score_criteria": [
+              {
+                "label_ar": "تغطية الخدمات المعتمدة",
+                "weight": 0.35,
+                "points": 35.0
+              },
+              {
+                "label_ar": "خبرة مثبتة بأعمال مشابهة",
+                "weight": 0.3,
+                "points": 30.0
+              },
+              {
+                "label_ar": "ملاءمة طريقة التنفيذ",
+                "weight": 0.25,
+                "points": 12.5,
+                "note_ar": "مسجّل كجهة متكاملة. المطابقة على مستوى الخدمة تمنح المختص نقاطًا أعلى في هذا المعيار."
+              },
+              {
+                "label_ar": "موقع المزوّد أو تغطيته للمدينة",
+                "weight": 0.1,
+                "points": 10.0
+              }
+            ],
+            "constraint_checks": {
+              "budget": {
+                "status": "unknown",
+                "note": ""
+              },
+              "availability": {
+                "status": "met",
+                "note": "التوفّر المسجّل بعد ١٢ يومًا. موعد بدء المشروع بعد ٢١ يومًا."
+              },
+              "city": {
+                "status": "met",
+                "note": "المزوّد يعلن تغطية جدة حسب الدليل."
+              },
+              "deadline": {
+                "status": "met",
+                "note": "مدة التنفيذ المسجّلة ٤٥ يومًا. المهلة المطلوبة ٦٠ يومًا."
+              }
+            },
+            "reasons": [
+              "يُظهر العمل «المنعطف الأخير» خبرة المزوّد في المونتاج.",
+              "المزوّد يعلن تغطية جدة حسب الدليل."
+            ],
+            "tradeoffs": [
+              "الملاءمة الفنية لهذا الخيار ٨٧٫٥٪ وللخيار الأقرب ١٠٠٪. يتقدّم الخيار الأقرب في ملاءمة طريقة التنفيذ. الحد الأدنى المسجّل أعلى بـ٦٠٬٢٠٠ ريال. التوفّر المسجّل متأخر بـ٧ أيام.",
+              "الحد الأدنى المسجّل ٦٨٬٠٠٠ ريال. التكلفة النهائية تحتاج عرض سعر للنطاق المطلوب."
+            ],
+            "refs_evidence": [
+              "DEMO-PF-A101",
+              "DEMO-PF-A102"
+            ],
+            "difference_note": "الملاءمة الفنية لهذا الخيار ٨٧٫٥٪ وللخيار الأقرب ١٠٠٪. يتقدّم الخيار الأقرب في ملاءمة طريقة التنفيذ. الحد الأدنى المسجّل أعلى بـ٦٠٬٢٠٠ ريال. التوفّر المسجّل متأخر بـ٧ أيام.",
+            "availability": "met",
+            "price": "unknown",
+            "is_simulated": false,
+            "is_synthetic_demo": true,
+            "data_source": "synthetic_fixture",
+            "source_url": null,
+            "verification": null,
+            "portfolio_evidence": [
+              {
+                "id": "DEMO-PF-A101",
+                "title": "المنعطف الأخير",
+                "year": 2025,
+                "delivery": "end_to_end",
+                "service_codes": [
+                  "film.scriptwriting",
+                  "film.production_management",
+                  "film.directing",
+                  "film.cinematography",
+                  "film.location_sound",
+                  "film.editing",
+                  "film.color_grading",
+                  "film.sound_post",
+                  "film.music_composition",
+                  "film.production_logistics"
+                ],
+                "scope_ar": null,
+                "is_synthetic_demo": true,
+                "source_url": null,
+                "verification": null
+              },
+              {
+                "id": "DEMO-PF-A102",
+                "title": "دقيقة على الرصيف",
+                "year": 2024,
+                "delivery": "end_to_end",
+                "service_codes": [
+                  "film.production_management",
+                  "film.directing",
+                  "film.cinematography",
+                  "film.location_sound",
+                  "film.editing"
+                ],
+                "scope_ar": null,
+                "is_synthetic_demo": true,
+                "source_url": null,
+                "verification": null
+              }
+            ],
+            "constraint_values": {
+              "budget_sar": null,
+              "minimum_price_sar": 68000.0,
+              "price_status": null,
+              "start_in_days": 21,
+              "start_month": null,
+              "available_from_days": 12,
+              "availability_status": null,
+              "deadline_days": 60,
+              "lead_time_days": 45,
+              "project_city": "Jeddah",
+              "provider_city": "Jeddah",
+              "required_provider_type": null,
+              "provider_type": null
+            }
+          },
+          {
+            "provider_id": "DEMO-ACT-03",
+            "name": "سارة المرسى – مصوّرة سينمائية (تجريبية)",
+            "provider_type": null,
+            "delivery_model": "specialist",
+            "recommendation_type": "primary",
+            "target_service_code": "film.cinematography",
+            "covered_service_codes": [
+              "film.cinematography"
+            ],
+            "gap_service_codes": [],
+            "technical_fit_score": 1.0,
+            "score_criteria": [
+              {
+                "label_ar": "تغطية الخدمات المعتمدة",
+                "weight": 0.35,
+                "points": 35.0
+              },
+              {
+                "label_ar": "خبرة مثبتة بأعمال مشابهة",
+                "weight": 0.3,
+                "points": 30.0
+              },
+              {
+                "label_ar": "ملاءمة طريقة التنفيذ",
+                "weight": 0.25,
+                "points": 25.0,
+                "note_ar": "مسجّل كمختص في الخدمة، وهذا يناسب المطابقة على مستوى الخدمة."
+              },
+              {
+                "label_ar": "موقع المزوّد أو تغطيته للمدينة",
+                "weight": 0.1,
+                "points": 10.0
+              }
+            ],
+            "constraint_checks": {
+              "budget": {
+                "status": "unknown",
+                "note": "ميزانية المشروع ٢٥٬٠٠٠ ريال. الحد الأدنى المسجّل ٩٬٥٠٠ ريال. الفارق بين الميزانية والحد الأدنى ١٥٬٥٠٠ ريال. التكلفة النهائية تحتاج عرض سعر للنطاق المطلوب."
+              },
+              "availability": {
+                "status": "met",
+                "note": "التوفّر المسجّل بعد ٦ يومًا. موعد بدء المشروع بعد ٢١ يومًا."
+              },
+              "city": {
+                "status": "met",
+                "note": "المزوّد يعلن تغطية جدة حسب الدليل."
+              },
+              "deadline": {
+                "status": "met",
+                "note": "مدة التنفيذ المسجّلة ١٠ يومًا. المهلة المطلوبة ٦٠ يومًا."
+              }
+            },
+            "reasons": [
+              "يُظهر العمل «عبور الواجهة» خبرة المزوّد في التصوير السينمائي.",
+              "المزوّد يعلن تغطية جدة حسب الدليل."
+            ],
+            "tradeoffs": [
+              "الحد الأدنى المسجّل ٩٬٥٠٠ ريال. التكلفة النهائية تحتاج عرض سعر للنطاق المطلوب."
+            ],
+            "refs_evidence": [
+              "DEMO-PF-A301",
+              "DEMO-PF-A302"
+            ],
+            "difference_note": null,
+            "availability": "met",
+            "price": "unknown",
+            "is_simulated": false,
+            "is_synthetic_demo": true,
+            "data_source": "synthetic_fixture",
+            "source_url": null,
+            "verification": null,
+            "portfolio_evidence": [
+              {
+                "id": "DEMO-PF-A301",
+                "title": "عبور الواجهة",
+                "year": 2025,
+                "delivery": "specialist",
+                "service_codes": [
+                  "film.cinematography"
+                ],
+                "scope_ar": null,
+                "is_synthetic_demo": true,
+                "source_url": null,
+                "verification": null
+              },
+              {
+                "id": "DEMO-PF-A302",
+                "title": "نافذة المرفأ",
+                "year": 2024,
+                "delivery": "specialist",
+                "service_codes": [
+                  "film.cinematography"
+                ],
+                "scope_ar": null,
+                "is_synthetic_demo": true,
+                "source_url": null,
+                "verification": null
+              }
+            ],
+            "constraint_values": {
+              "budget_sar": null,
+              "minimum_price_sar": 9500.0,
+              "price_status": null,
+              "start_in_days": 21,
+              "start_month": null,
+              "available_from_days": 6,
+              "availability_status": null,
+              "deadline_days": 60,
+              "lead_time_days": 10,
+              "project_city": "Jeddah",
+              "provider_city": "Jeddah",
+              "required_provider_type": null,
+              "provider_type": null
+            }
+          },
+          {
+            "provider_id": "DEMO-ACT-01",
+            "name": "استوديو الكادر السابع للإنتاج (تجريبي)",
+            "provider_type": null,
+            "delivery_model": "end_to_end",
+            "recommendation_type": "alternative",
+            "target_service_code": "film.cinematography",
+            "covered_service_codes": [
+              "film.cinematography"
+            ],
+            "gap_service_codes": [],
+            "technical_fit_score": 0.875,
+            "score_criteria": [
+              {
+                "label_ar": "تغطية الخدمات المعتمدة",
+                "weight": 0.35,
+                "points": 35.0
+              },
+              {
+                "label_ar": "خبرة مثبتة بأعمال مشابهة",
+                "weight": 0.3,
+                "points": 30.0
+              },
+              {
+                "label_ar": "ملاءمة طريقة التنفيذ",
+                "weight": 0.25,
+                "points": 12.5,
+                "note_ar": "مسجّل كجهة متكاملة. المطابقة على مستوى الخدمة تمنح المختص نقاطًا أعلى في هذا المعيار."
+              },
+              {
+                "label_ar": "موقع المزوّد أو تغطيته للمدينة",
+                "weight": 0.1,
+                "points": 10.0
+              }
+            ],
+            "constraint_checks": {
+              "budget": {
+                "status": "unknown",
+                "note": ""
+              },
+              "availability": {
+                "status": "met",
+                "note": "التوفّر المسجّل بعد ١٢ يومًا. موعد بدء المشروع بعد ٢١ يومًا."
+              },
+              "city": {
+                "status": "met",
+                "note": "المزوّد يعلن تغطية جدة حسب الدليل."
+              },
+              "deadline": {
+                "status": "met",
+                "note": "مدة التنفيذ المسجّلة ٤٥ يومًا. المهلة المطلوبة ٦٠ يومًا."
+              }
+            },
+            "reasons": [
+              "يُظهر العمل «المنعطف الأخير» خبرة المزوّد في التصوير السينمائي.",
+              "المزوّد يعلن تغطية جدة حسب الدليل."
+            ],
+            "tradeoffs": [
+              "الملاءمة الفنية لهذا الخيار ٨٧٫٥٪ وللخيار الأقرب ١٠٠٪. يتقدّم الخيار الأقرب في ملاءمة طريقة التنفيذ. الحد الأدنى المسجّل أعلى بـ٥٨٬٥٠٠ ريال. التوفّر المسجّل متأخر بـ٦ أيام.",
+              "الحد الأدنى المسجّل ٦٨٬٠٠٠ ريال. التكلفة النهائية تحتاج عرض سعر للنطاق المطلوب."
+            ],
+            "refs_evidence": [
+              "DEMO-PF-A101",
+              "DEMO-PF-A102"
+            ],
+            "difference_note": "الملاءمة الفنية لهذا الخيار ٨٧٫٥٪ وللخيار الأقرب ١٠٠٪. يتقدّم الخيار الأقرب في ملاءمة طريقة التنفيذ. الحد الأدنى المسجّل أعلى بـ٥٨٬٥٠٠ ريال. التوفّر المسجّل متأخر بـ٦ أيام.",
+            "availability": "met",
+            "price": "unknown",
+            "is_simulated": false,
+            "is_synthetic_demo": true,
+            "data_source": "synthetic_fixture",
+            "source_url": null,
+            "verification": null,
+            "portfolio_evidence": [
+              {
+                "id": "DEMO-PF-A101",
+                "title": "المنعطف الأخير",
+                "year": 2025,
+                "delivery": "end_to_end",
+                "service_codes": [
+                  "film.scriptwriting",
+                  "film.production_management",
+                  "film.directing",
+                  "film.cinematography",
+                  "film.location_sound",
+                  "film.editing",
+                  "film.color_grading",
+                  "film.sound_post",
+                  "film.music_composition",
+                  "film.production_logistics"
+                ],
+                "scope_ar": null,
+                "is_synthetic_demo": true,
+                "source_url": null,
+                "verification": null
+              },
+              {
+                "id": "DEMO-PF-A102",
+                "title": "دقيقة على الرصيف",
+                "year": 2024,
+                "delivery": "end_to_end",
+                "service_codes": [
+                  "film.production_management",
+                  "film.directing",
+                  "film.cinematography",
+                  "film.location_sound",
+                  "film.editing"
+                ],
+                "scope_ar": null,
+                "is_synthetic_demo": true,
+                "source_url": null,
+                "verification": null
+              }
+            ],
+            "constraint_values": {
+              "budget_sar": null,
+              "minimum_price_sar": 68000.0,
+              "price_status": null,
+              "start_in_days": 21,
+              "start_month": null,
+              "available_from_days": 12,
+              "availability_status": null,
+              "deadline_days": 60,
+              "lead_time_days": 45,
+              "project_city": "Jeddah",
+              "provider_city": "Jeddah",
+              "required_provider_type": null,
+              "provider_type": null
+            }
+          },
+          {
+            "provider_id": "DEMO-ACT-01",
+            "name": "استوديو الكادر السابع للإنتاج (تجريبي)",
+            "provider_type": null,
+            "delivery_model": "end_to_end",
+            "recommendation_type": "primary",
+            "target_service_code": "film.directing",
+            "covered_service_codes": [
+              "film.directing"
+            ],
+            "gap_service_codes": [],
+            "technical_fit_score": 0.875,
+            "score_criteria": [
+              {
+                "label_ar": "تغطية الخدمات المعتمدة",
+                "weight": 0.35,
+                "points": 35.0
+              },
+              {
+                "label_ar": "خبرة مثبتة بأعمال مشابهة",
+                "weight": 0.3,
+                "points": 30.0
+              },
+              {
+                "label_ar": "ملاءمة طريقة التنفيذ",
+                "weight": 0.25,
+                "points": 12.5,
+                "note_ar": "مسجّل كجهة متكاملة. المطابقة على مستوى الخدمة تمنح المختص نقاطًا أعلى في هذا المعيار."
+              },
+              {
+                "label_ar": "موقع المزوّد أو تغطيته للمدينة",
+                "weight": 0.1,
+                "points": 10.0
+              }
+            ],
+            "constraint_checks": {
+              "budget": {
+                "status": "unknown",
+                "note": ""
+              },
+              "availability": {
+                "status": "met",
+                "note": "التوفّر المسجّل بعد ١٢ يومًا. موعد بدء المشروع بعد ٢١ يومًا."
+              },
+              "city": {
+                "status": "met",
+                "note": "المزوّد يعلن تغطية جدة حسب الدليل."
+              },
+              "deadline": {
+                "status": "met",
+                "note": "مدة التنفيذ المسجّلة ٤٥ يومًا. المهلة المطلوبة ٦٠ يومًا."
+              }
+            },
+            "reasons": [
+              "يُظهر العمل «المنعطف الأخير» خبرة المزوّد في الإخراج.",
+              "المزوّد يعلن تغطية جدة حسب الدليل."
+            ],
+            "tradeoffs": [
+              "الحد الأدنى المسجّل ٦٨٬٠٠٠ ريال. التكلفة النهائية تحتاج عرض سعر للنطاق المطلوب."
+            ],
+            "refs_evidence": [
+              "DEMO-PF-A101",
+              "DEMO-PF-A102"
+            ],
+            "difference_note": null,
+            "availability": "met",
+            "price": "unknown",
+            "is_simulated": false,
+            "is_synthetic_demo": true,
+            "data_source": "synthetic_fixture",
+            "source_url": null,
+            "verification": null,
+            "portfolio_evidence": [
+              {
+                "id": "DEMO-PF-A101",
+                "title": "المنعطف الأخير",
+                "year": 2025,
+                "delivery": "end_to_end",
+                "service_codes": [
+                  "film.scriptwriting",
+                  "film.production_management",
+                  "film.directing",
+                  "film.cinematography",
+                  "film.location_sound",
+                  "film.editing",
+                  "film.color_grading",
+                  "film.sound_post",
+                  "film.music_composition",
+                  "film.production_logistics"
+                ],
+                "scope_ar": null,
+                "is_synthetic_demo": true,
+                "source_url": null,
+                "verification": null
+              },
+              {
+                "id": "DEMO-PF-A102",
+                "title": "دقيقة على الرصيف",
+                "year": 2024,
+                "delivery": "end_to_end",
+                "service_codes": [
+                  "film.production_management",
+                  "film.directing",
+                  "film.cinematography",
+                  "film.location_sound",
+                  "film.editing"
+                ],
+                "scope_ar": null,
+                "is_synthetic_demo": true,
+                "source_url": null,
+                "verification": null
+              }
+            ],
+            "constraint_values": {
+              "budget_sar": null,
+              "minimum_price_sar": 68000.0,
+              "price_status": null,
+              "start_in_days": 21,
+              "start_month": null,
+              "available_from_days": 12,
+              "availability_status": null,
+              "deadline_days": 60,
+              "lead_time_days": 45,
+              "project_city": "Jeddah",
+              "provider_city": "Jeddah",
+              "required_provider_type": null,
+              "provider_type": null
+            }
+          },
+          {
+            "provider_id": "DEMO-ACT-02",
+            "name": "شركة روافد المشهد للإنتاج (تجريبية)",
+            "provider_type": null,
+            "delivery_model": "end_to_end",
+            "recommendation_type": "alternative",
+            "target_service_code": "film.directing",
+            "covered_service_codes": [
+              "film.directing"
+            ],
+            "gap_service_codes": [],
+            "technical_fit_score": 0.875,
+            "score_criteria": [
+              {
+                "label_ar": "تغطية الخدمات المعتمدة",
+                "weight": 0.35,
+                "points": 35.0
+              },
+              {
+                "label_ar": "خبرة مثبتة بأعمال مشابهة",
+                "weight": 0.3,
+                "points": 30.0
+              },
+              {
+                "label_ar": "ملاءمة طريقة التنفيذ",
+                "weight": 0.25,
+                "points": 12.5,
+                "note_ar": "مسجّل كجهة متكاملة. المطابقة على مستوى الخدمة تمنح المختص نقاطًا أعلى في هذا المعيار."
+              },
+              {
+                "label_ar": "موقع المزوّد أو تغطيته للمدينة",
+                "weight": 0.1,
+                "points": 10.0
+              }
+            ],
+            "constraint_checks": {
+              "budget": {
+                "status": "unknown",
+                "note": ""
+              },
+              "availability": {
+                "status": "met",
+                "note": "التوفّر المسجّل بعد ٧ يومًا. موعد بدء المشروع بعد ٢١ يومًا."
+              },
+              "city": {
+                "status": "met",
+                "note": "المزوّد يعلن تغطية جدة حسب الدليل."
+              },
+              "deadline": {
+                "status": "met",
+                "note": "مدة التنفيذ المسجّلة ٥٥ يومًا. المهلة المطلوبة ٦٠ يومًا."
+              }
+            },
+            "reasons": [
+              "يُظهر العمل «ظلّ الميناء» خبرة المزوّد في الإخراج.",
+              "المزوّد يعلن تغطية جدة حسب الدليل."
+            ],
+            "tradeoffs": [
+              "الملاءمة الفنية مماثلة للخيار الأقرب. الحد الأدنى المسجّل أعلى بـ٢٤٬٠٠٠ ريال. التوفّر المسجّل أسبق بـ٥ أيام.",
+              "الحد الأدنى المسجّل ٩٢٬٠٠٠ ريال. التكلفة النهائية تحتاج عرض سعر للنطاق المطلوب."
+            ],
+            "refs_evidence": [
+              "DEMO-PF-A201",
+              "DEMO-PF-A202"
+            ],
+            "difference_note": "الملاءمة الفنية مماثلة للخيار الأقرب. الحد الأدنى المسجّل أعلى بـ٢٤٬٠٠٠ ريال. التوفّر المسجّل أسبق بـ٥ أيام.",
+            "availability": "met",
+            "price": "unknown",
+            "is_simulated": false,
+            "is_synthetic_demo": true,
+            "data_source": "synthetic_fixture",
+            "source_url": null,
+            "verification": null,
+            "portfolio_evidence": [
+              {
+                "id": "DEMO-PF-A201",
+                "title": "ظلّ الميناء",
+                "year": 2025,
+                "delivery": "end_to_end",
+                "service_codes": [
+                  "film.production_management",
+                  "film.directing",
+                  "film.cinematography",
+                  "film.location_sound",
+                  "film.editing",
+                  "film.sound_post"
+                ],
+                "scope_ar": null,
+                "is_synthetic_demo": true,
+                "source_url": null,
+                "verification": null
+              },
+              {
+                "id": "DEMO-PF-A202",
+                "title": "العودة قبل الفجر",
+                "year": 2024,
+                "delivery": "end_to_end",
+                "service_codes": [
+                  "film.production_management",
+                  "film.directing",
+                  "film.cinematography",
+                  "film.location_sound",
+                  "film.editing"
+                ],
+                "scope_ar": null,
+                "is_synthetic_demo": true,
+                "source_url": null,
+                "verification": null
+              }
+            ],
+            "constraint_values": {
+              "budget_sar": null,
+              "minimum_price_sar": 92000.0,
+              "price_status": null,
+              "start_in_days": 21,
+              "start_month": null,
+              "available_from_days": 7,
+              "availability_status": null,
+              "deadline_days": 60,
+              "lead_time_days": 55,
+              "project_city": "Jeddah",
+              "provider_city": "Jeddah",
+              "required_provider_type": null,
+              "provider_type": null
+            }
+          },
+          {
+            "provider_id": "DEMO-ACT-01",
+            "name": "استوديو الكادر السابع للإنتاج (تجريبي)",
+            "provider_type": null,
+            "delivery_model": "end_to_end",
+            "recommendation_type": "primary",
+            "target_service_code": "film.production_management",
+            "covered_service_codes": [
+              "film.production_management"
+            ],
+            "gap_service_codes": [],
+            "technical_fit_score": 0.875,
+            "score_criteria": [
+              {
+                "label_ar": "تغطية الخدمات المعتمدة",
+                "weight": 0.35,
+                "points": 35.0
+              },
+              {
+                "label_ar": "خبرة مثبتة بأعمال مشابهة",
+                "weight": 0.3,
+                "points": 30.0
+              },
+              {
+                "label_ar": "ملاءمة طريقة التنفيذ",
+                "weight": 0.25,
+                "points": 12.5,
+                "note_ar": "مسجّل كجهة متكاملة. المطابقة على مستوى الخدمة تمنح المختص نقاطًا أعلى في هذا المعيار."
+              },
+              {
+                "label_ar": "موقع المزوّد أو تغطيته للمدينة",
+                "weight": 0.1,
+                "points": 10.0
+              }
+            ],
+            "constraint_checks": {
+              "budget": {
+                "status": "unknown",
+                "note": ""
+              },
+              "availability": {
+                "status": "met",
+                "note": "التوفّر المسجّل بعد ١٢ يومًا. موعد بدء المشروع بعد ٢١ يومًا."
+              },
+              "city": {
+                "status": "met",
+                "note": "المزوّد يعلن تغطية جدة حسب الدليل."
+              },
+              "deadline": {
+                "status": "met",
+                "note": "مدة التنفيذ المسجّلة ٤٥ يومًا. المهلة المطلوبة ٦٠ يومًا."
+              }
+            },
+            "reasons": [
+              "يُظهر العمل «المنعطف الأخير» خبرة المزوّد في إدارة الإنتاج.",
+              "المزوّد يعلن تغطية جدة حسب الدليل."
+            ],
+            "tradeoffs": [
+              "الحد الأدنى المسجّل ٦٨٬٠٠٠ ريال. التكلفة النهائية تحتاج عرض سعر للنطاق المطلوب."
+            ],
+            "refs_evidence": [
+              "DEMO-PF-A101",
+              "DEMO-PF-A102"
+            ],
+            "difference_note": null,
+            "availability": "met",
+            "price": "unknown",
+            "is_simulated": false,
+            "is_synthetic_demo": true,
+            "data_source": "synthetic_fixture",
+            "source_url": null,
+            "verification": null,
+            "portfolio_evidence": [
+              {
+                "id": "DEMO-PF-A101",
+                "title": "المنعطف الأخير",
+                "year": 2025,
+                "delivery": "end_to_end",
+                "service_codes": [
+                  "film.scriptwriting",
+                  "film.production_management",
+                  "film.directing",
+                  "film.cinematography",
+                  "film.location_sound",
+                  "film.editing",
+                  "film.color_grading",
+                  "film.sound_post",
+                  "film.music_composition",
+                  "film.production_logistics"
+                ],
+                "scope_ar": null,
+                "is_synthetic_demo": true,
+                "source_url": null,
+                "verification": null
+              },
+              {
+                "id": "DEMO-PF-A102",
+                "title": "دقيقة على الرصيف",
+                "year": 2024,
+                "delivery": "end_to_end",
+                "service_codes": [
+                  "film.production_management",
+                  "film.directing",
+                  "film.cinematography",
+                  "film.location_sound",
+                  "film.editing"
+                ],
+                "scope_ar": null,
+                "is_synthetic_demo": true,
+                "source_url": null,
+                "verification": null
+              }
+            ],
+            "constraint_values": {
+              "budget_sar": null,
+              "minimum_price_sar": 68000.0,
+              "price_status": null,
+              "start_in_days": 21,
+              "start_month": null,
+              "available_from_days": 12,
+              "availability_status": null,
+              "deadline_days": 60,
+              "lead_time_days": 45,
+              "project_city": "Jeddah",
+              "provider_city": "Jeddah",
+              "required_provider_type": null,
+              "provider_type": null
+            }
+          },
+          {
+            "provider_id": "DEMO-ACT-02",
+            "name": "شركة روافد المشهد للإنتاج (تجريبية)",
+            "provider_type": null,
+            "delivery_model": "end_to_end",
+            "recommendation_type": "alternative",
+            "target_service_code": "film.production_management",
+            "covered_service_codes": [
+              "film.production_management"
+            ],
+            "gap_service_codes": [],
+            "technical_fit_score": 0.875,
+            "score_criteria": [
+              {
+                "label_ar": "تغطية الخدمات المعتمدة",
+                "weight": 0.35,
+                "points": 35.0
+              },
+              {
+                "label_ar": "خبرة مثبتة بأعمال مشابهة",
+                "weight": 0.3,
+                "points": 30.0
+              },
+              {
+                "label_ar": "ملاءمة طريقة التنفيذ",
+                "weight": 0.25,
+                "points": 12.5,
+                "note_ar": "مسجّل كجهة متكاملة. المطابقة على مستوى الخدمة تمنح المختص نقاطًا أعلى في هذا المعيار."
+              },
+              {
+                "label_ar": "موقع المزوّد أو تغطيته للمدينة",
+                "weight": 0.1,
+                "points": 10.0
+              }
+            ],
+            "constraint_checks": {
+              "budget": {
+                "status": "unknown",
+                "note": ""
+              },
+              "availability": {
+                "status": "met",
+                "note": "التوفّر المسجّل بعد ٧ يومًا. موعد بدء المشروع بعد ٢١ يومًا."
+              },
+              "city": {
+                "status": "met",
+                "note": "المزوّد يعلن تغطية جدة حسب الدليل."
+              },
+              "deadline": {
+                "status": "met",
+                "note": "مدة التنفيذ المسجّلة ٥٥ يومًا. المهلة المطلوبة ٦٠ يومًا."
+              }
+            },
+            "reasons": [
+              "يُظهر العمل «ظلّ الميناء» خبرة المزوّد في إدارة الإنتاج.",
+              "المزوّد يعلن تغطية جدة حسب الدليل."
+            ],
+            "tradeoffs": [
+              "الملاءمة الفنية مماثلة للخيار الأقرب. الحد الأدنى المسجّل أعلى بـ٢٤٬٠٠٠ ريال. التوفّر المسجّل أسبق بـ٥ أيام.",
+              "الحد الأدنى المسجّل ٩٢٬٠٠٠ ريال. التكلفة النهائية تحتاج عرض سعر للنطاق المطلوب."
+            ],
+            "refs_evidence": [
+              "DEMO-PF-A201",
+              "DEMO-PF-A202"
+            ],
+            "difference_note": "الملاءمة الفنية مماثلة للخيار الأقرب. الحد الأدنى المسجّل أعلى بـ٢٤٬٠٠٠ ريال. التوفّر المسجّل أسبق بـ٥ أيام.",
+            "availability": "met",
+            "price": "unknown",
+            "is_simulated": false,
+            "is_synthetic_demo": true,
+            "data_source": "synthetic_fixture",
+            "source_url": null,
+            "verification": null,
+            "portfolio_evidence": [
+              {
+                "id": "DEMO-PF-A201",
+                "title": "ظلّ الميناء",
+                "year": 2025,
+                "delivery": "end_to_end",
+                "service_codes": [
+                  "film.production_management",
+                  "film.directing",
+                  "film.cinematography",
+                  "film.location_sound",
+                  "film.editing",
+                  "film.sound_post"
+                ],
+                "scope_ar": null,
+                "is_synthetic_demo": true,
+                "source_url": null,
+                "verification": null
+              },
+              {
+                "id": "DEMO-PF-A202",
+                "title": "العودة قبل الفجر",
+                "year": 2024,
+                "delivery": "end_to_end",
+                "service_codes": [
+                  "film.production_management",
+                  "film.directing",
+                  "film.cinematography",
+                  "film.location_sound",
+                  "film.editing"
+                ],
+                "scope_ar": null,
+                "is_synthetic_demo": true,
+                "source_url": null,
+                "verification": null
+              }
+            ],
+            "constraint_values": {
+              "budget_sar": null,
+              "minimum_price_sar": 92000.0,
+              "price_status": null,
+              "start_in_days": 21,
+              "start_month": null,
+              "available_from_days": 7,
+              "availability_status": null,
+              "deadline_days": 60,
+              "lead_time_days": 55,
+              "project_city": "Jeddah",
+              "provider_city": "Jeddah",
+              "required_provider_type": null,
+              "provider_type": null
+            }
+          }
+        ],
+        "constraints_and_evidence": [],
+        "stop_reason_ar": "اكتملت المطابقة بناءً على الأدلة المتاحة.",
+        "events": [
+          {
+            "run_id": "RUN-9166AE7D",
+            "sequence": 1,
+            "event_type": "plan",
+            "tool_name": "select_matching_strategy",
+            "summary_ar": "اختار الوكيل المطابقة على مستوى المشروع (جهة واحدة تنفّذ النطاق كاملًا).",
+            "reason_summary_ar": "الخدمات المعتمدة مترابطة وتستفيد من جهة واحدة أثبتت تنفيذ نطاق مماثل متكاملًا.",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:58:08.415238+00:00"
+          },
+          {
+            "run_id": "RUN-9166AE7D",
+            "sequence": 2,
+            "event_type": "tool_call",
+            "tool_name": "search_providers",
+            "summary_ar": "اكتمل تنفيذ search_providers. عدد السجلات: 0.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:58:09.550650+00:00"
+          },
+          {
+            "run_id": "RUN-9166AE7D",
+            "sequence": 3,
+            "event_type": "search_revised",
+            "tool_name": "search_providers",
+            "summary_ar": "اكتمل تنفيذ search_providers. عدد السجلات: 3.",
+            "reason_summary_ar": "تم توسيع البحث بعد تقييم النتائج الأولية.",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:58:11.243752+00:00"
+          },
+          {
+            "run_id": "RUN-9166AE7D",
+            "sequence": 4,
+            "event_type": "tool_call",
+            "tool_name": "rank_candidates",
+            "summary_ar": "اكتمل تنفيذ rank_candidates. عدد السجلات: 3.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:58:12.278553+00:00"
+          },
+          {
+            "run_id": "RUN-9166AE7D",
+            "sequence": 5,
+            "event_type": "evaluate",
+            "tool_name": null,
+            "summary_ar": "عدد نتائج الترتيب المؤهلة: 0.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:58:12.278553+00:00"
+          },
+          {
+            "run_id": "RUN-9166AE7D",
+            "sequence": 6,
+            "event_type": "replan",
+            "tool_name": "switch_strategy",
+            "summary_ar": "أعاد الوكيل التخطيط: المطابقة على مستوى الخدمات (أفضل خيار موثّق لكل خدمة على حدة).",
+            "reason_summary_ar": "لم تكفِ أدلة المسار الأول لتغطية النطاق المعتمد.",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:58:13.793641+00:00"
+          },
+          {
+            "run_id": "RUN-9166AE7D",
+            "sequence": 7,
+            "event_type": "tool_call",
+            "tool_name": "search_providers",
+            "summary_ar": "اكتمل تنفيذ search_providers. عدد السجلات: 3.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:58:15.023464+00:00"
+          },
+          {
+            "run_id": "RUN-9166AE7D",
+            "sequence": 8,
+            "event_type": "search_revised",
+            "tool_name": "search_providers",
+            "summary_ar": "اكتمل تنفيذ search_providers. عدد السجلات: 13.",
+            "reason_summary_ar": "تم توسيع البحث بعد تقييم النتائج الأولية.",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:58:17.005556+00:00"
+          },
+          {
+            "run_id": "RUN-9166AE7D",
+            "sequence": 9,
+            "event_type": "tool_call",
+            "tool_name": "rank_candidates",
+            "summary_ar": "اكتمل تنفيذ rank_candidates. عدد السجلات: 13.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:58:18.391507+00:00"
+          },
+          {
+            "run_id": "RUN-9166AE7D",
+            "sequence": 10,
+            "event_type": "evaluate",
+            "tool_name": null,
+            "summary_ar": "عدد نتائج الترتيب المؤهلة: 13.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:58:18.391507+00:00"
+          },
+          {
+            "run_id": "RUN-9166AE7D",
+            "sequence": 11,
+            "event_type": "tool_call",
+            "tool_name": "inspect_provider",
+            "summary_ar": "اكتمل تنفيذ inspect_provider. عدد السجلات: 2.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:58:20.142213+00:00"
+          },
+          {
+            "run_id": "RUN-9166AE7D",
+            "sequence": 12,
+            "event_type": "tool_call",
+            "tool_name": "inspect_provider",
+            "summary_ar": "اكتمل تنفيذ inspect_provider. عدد السجلات: 2.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:58:21.884165+00:00"
+          },
+          {
+            "run_id": "RUN-9166AE7D",
+            "sequence": 13,
+            "event_type": "tool_call",
+            "tool_name": "inspect_provider",
+            "summary_ar": "اكتمل تنفيذ inspect_provider. عدد السجلات: 2.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:58:23.444723+00:00"
+          },
+          {
+            "run_id": "RUN-9166AE7D",
+            "sequence": 14,
+            "event_type": "tool_call",
+            "tool_name": "inspect_provider",
+            "summary_ar": "اكتمل تنفيذ inspect_provider. عدد السجلات: 2.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:58:25.024192+00:00"
+          },
+          {
+            "run_id": "RUN-9166AE7D",
+            "sequence": 15,
+            "event_type": "tool_call",
+            "tool_name": "inspect_provider",
+            "summary_ar": "اكتمل تنفيذ inspect_provider. عدد السجلات: 2.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:58:26.764221+00:00"
+          },
+          {
+            "run_id": "RUN-9166AE7D",
+            "sequence": 16,
+            "event_type": "evaluate",
+            "tool_name": null,
+            "summary_ar": "اعتمد الوكيل نتيجة المسار الثاني لأنها أوفى بالأدلة.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:58:26.764221+00:00"
+          },
+          {
+            "run_id": "RUN-9166AE7D",
+            "sequence": 17,
+            "event_type": "finish",
+            "tool_name": null,
+            "summary_ar": "اكتملت المطابقة بناءً على الأدلة المتاحة.",
+            "reason_summary_ar": "",
+            "status": "completed",
+            "is_simulated": false,
+            "timestamp": "2026-12-08T05:58:26.764221+00:00"
+          }
+        ],
+        "is_simulated": false,
+        "is_synthetic_demo": true,
+        "unmapped_requirements": [],
+        "required_provider_type": null,
+        "clarifying_question": null
+      }
+    }
+  ]
+}
