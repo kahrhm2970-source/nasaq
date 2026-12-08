@@ -161,4 +161,5 @@ docs/             المعمارية، والعقد، وجمع البيانات�
 - [الحسين علي أبو طالب](https://github.com/kahrhm2970-source)
 - [هدى](https://github.com/hudaalamr)
 - [لمى العنزي](https://github.com/lama-pulse)
+- رنا البقمي
 - [يوسف العتيبي](https://github.com/YousefAl0taibi)
